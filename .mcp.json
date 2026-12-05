@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "Documentação Docs": {
+      "type": "http",
+      "url": "https://plain-english.gitbook.io/documentacao/~gitbook/mcp"
+    }
+  }
+}

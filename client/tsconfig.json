@@ -3,12 +3,13 @@
 		"module": "commonjs",
 		"target": "ES2024",
 		"lib": [
-			"ES2024"
+			"ES2024",
+			"DOM"
 		],
+		"composite": true,
 		"outDir": "out",
 		"rootDir": "src",
-		"sourceMap": true,
-		"strict": true
+		"sourceMap": true
 	},
 	"include": [
 		"src"

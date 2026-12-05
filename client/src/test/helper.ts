@@ -11,24 +11,52 @@ export let editor: vscode.TextEditor;
 export let documentEol: string;
 export let platformEol: string;
 
+let extensionActivation: Thenable<unknown> | undefined;
+let languageServerReadiness: Promise<void> | undefined;
+const editors = new Map<string, vscode.TextEditor>();
+
 /**
  * Activates the vscode.lsp-sample extension
  */
 export async function activate(docUri: vscode.Uri) {
-	// The extensionId is `publisher.name` from package.json
-	const ext = vscode.extensions.getExtension('vscode-samples.lsp-sample')!;
-	await ext.activate();
-	try {
-		doc = await vscode.workspace.openTextDocument(docUri);
-		editor = await vscode.window.showTextDocument(doc);
-		await sleep(2000); // Wait for server activation
-	} catch (e) {
-		console.error(e);
+	const ext = vscode.extensions.getExtension('Elender.lsp-sample');
+	if (!ext) {
+		throw new Error('The Plain English extension is not available in the test host.');
 	}
+	extensionActivation ??= ext.activate();
+	await extensionActivation;
+
+	doc = await vscode.workspace.openTextDocument(docUri);
+	const key = docUri.toString();
+	const cachedEditor = editors.get(key);
+	editor = cachedEditor?.document === doc &&
+		vscode.window.visibleTextEditors.includes(cachedEditor)
+		? cachedEditor
+		: await vscode.window.showTextDocument(doc);
+	editors.set(key, editor);
+
+	languageServerReadiness ??= waitForLanguageServer(docUri);
+	await languageServerReadiness;
 }
 
-async function sleep(ms: number) {
-	return new Promise(resolve => setTimeout(resolve, ms));
+async function waitForLanguageServer(uri: vscode.Uri): Promise<void> {
+	const token = Math.random().toString(36).replace(/[^a-z]/gu, '') || 'probe';
+	const missingType = `tipoAusenteProntidao${token}`;
+	const markerType = `testeProntidao${token}`;
+	const expectedDiagnostic = `Unknown base type "${missingType}".`;
+	const diagnosticsUpdated = waitForDiagnostic(
+		uri,
+		diagnostics => diagnostics.some(diagnostic =>
+			diagnostic.message === expectedDiagnostic
+		)
+	);
+	const changed = await setTestContent(
+		`Uma ${markerType} é um ${missingType}.`
+	);
+	if (!changed) {
+		throw new Error('Could not update the readiness probe document.');
+	}
+	await diagnosticsUpdated;
 }
 
 export const getDocPath = (p: string) => {
@@ -44,4 +72,73 @@ export async function setTestContent(content: string): Promise<boolean> {
 		doc.positionAt(doc.getText().length)
 	);
 	return editor.edit(eb => eb.replace(all, content));
+}
+
+export function waitForDiagnosticsUpdate(
+	uri: vscode.Uri,
+	predicate?: (diagnostics: readonly vscode.Diagnostic[]) => boolean
+): Promise<void> {
+	return waitForDiagnostic(uri, predicate);
+}
+
+function waitForDiagnostic(
+    uri: vscode.Uri,
+    predicate?: (diagnostics: readonly vscode.Diagnostic[]) => boolean
+): Promise<void> {
+    return new Promise((resolve, reject) => {
+        let settled = false;
+        const diagnosticsAreComplete = (
+            diagnostics: readonly vscode.Diagnostic[]
+        ) => !diagnostics.some(diagnostic =>
+            diagnostic.message ===
+            'A análise semântica deste documento está incompleta; alguns diagnósticos podem ainda não estar disponíveis.'
+        );
+        let sawIncompleteDiagnostics = !diagnosticsAreComplete(
+            vscode.languages.getDiagnostics(uri)
+        );
+        const isReady = (diagnostics: readonly vscode.Diagnostic[]) =>
+            sawIncompleteDiagnostics &&
+            diagnosticsAreComplete(diagnostics) &&
+            (!predicate || predicate(diagnostics));
+
+        const timeout = setTimeout(() => {
+            finish(new Error(`Timed out waiting for diagnostics for ${uri.toString()}.`));
+        }, 15000);
+
+        const finish = (error?: Error) => {
+            if (settled) {
+                return;
+            }
+
+            settled = true;
+            clearTimeout(timeout);
+            listener.dispose();
+
+            if (error) {
+                reject(error);
+            } else {
+                resolve();
+            }
+        };
+
+        const listener = vscode.languages.onDidChangeDiagnostics(event => {
+            if (!event.uris.some(changedUri => changedUri.toString() === uri.toString())) {
+                return;
+            }
+
+            const diagnostics = vscode.languages.getDiagnostics(uri);
+            if (!diagnosticsAreComplete(diagnostics)) {
+                sawIncompleteDiagnostics = true;
+            } else if (isReady(diagnostics)) {
+                finish();
+            }
+        });
+
+        const diagnostics = vscode.languages.getDiagnostics(uri);
+        if (!diagnosticsAreComplete(diagnostics)) {
+            sawIncompleteDiagnostics = true;
+        } else if (isReady(diagnostics)) {
+            finish();
+        }
+    });
 }

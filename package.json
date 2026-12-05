@@ -1,26 +1,136 @@
 {
-  "name": "lsp-sample",
-  "description": "A language server example",
-  "author": "Microsoft Corporation",
+  "name": "plain-english-language-server",
+  "displayName": "Servidor de Linguagem Plain English",
+  "description": "Servidor de Linguagem (LSP) para Plain English, com recursos de navegação, análise e edição inteligente de código no Visual Studio Code.",
+  "author": {
+    "name": "Elender Góis Gallas e Élisson Góis Gallas",
+    "email": "help@osmosian.com"
+  },
+  "contributors": [
+    "Elender Góis Gallas",
+    "Élisson Góis Gallas"
+  ],
   "license": "MIT",
-  "version": "1.0.0",
+  "version": "1.1.1",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Microsoft/vscode-extension-samples"
+    "url": "https://github.com/elenderg/plain-LSP"
   },
-  "publisher": "vscode-samples",
-  "categories": [],
+  "homepage": "https://github.com/elenderg/plain-LSP/blob/main/README.md",
+  "publisher": "ElenderGoisGallas",
+  "categories": [
+    "Education",
+    "Formatters",
+    "Linters",
+    "Programming Languages"
+  ],
+  "sponsor": {
+    "url": "https://github.com/sponsors/elenderg"
+  },
+  "funding": [
+    {
+      "type": "individual",
+      "url": "https://github.com/sponsors/elenderg"
+    },
+    {
+      "type": "patreon",
+      "url": "https://patreon.com/portuguespuro"
+    },
+    {
+      "type": "individual",
+      "url": "https://ko-fi.com/elenderg"
+    },
+    {
+      "type": "individual",
+      "url": "https://liberapay.com/elenderg"
+    },
+    {
+      "type": "individual",
+      "url": "https://issuehunt.io/r/elenderg"
+    },
+    {
+      "type": "individual",
+      "url": "https://nubank.com.br/pagar/2n151/CZUtEKCn2r"
+    }
+  ],
   "keywords": [
-    "multi-root ready"
+    "Plain English",
+    "plain-english",
+    "plain"
   ],
-  "engines": {
-    "vscode": "^1.100.0"
+  "galleryBanner": {
+    "color": "#0062c8",
+    "theme": "dark"
   },
-  "activationEvents": [
-    "onLanguage:plaintext"
-  ],
+  "bugs": {
+    "url": "https://github.com/elenderg/plain-LSP/issues",
+    "email": "help@osmosian.com"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
   "main": "./client/out/extension",
   "contributes": {
+    "languages": [
+      {
+        "id": "plain",
+        "aliases": [
+          "Plain English",
+          "Plain English",
+          "plain-english",
+          "plain"
+        ],
+        "extensions": [
+          ".plain"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "plain",
+        "scopeName": "source.escopo.plain",
+        "path": "./syntaxes/plain-english.tmLanguage.json"
+      },
+      {
+        "scopeName": "markdown.plain",
+        "path": "./syntaxes/markdown_plain.json",
+        "injectTo": [
+          "text.html.markdown"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.escopo.plain": "plain"
+        }
+      }
+    ],
+    "markdown.markdownItPlugins": true,
+    "markdown.previewStyles": [
+      "./syntaxes/markdown_plain.css"
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "plain",
+        "scopes": {
+          "plainTypeArticle": [
+            "storage.type.language.article.plain"
+          ],
+          "plainTypeDeclarationName": [
+            "entity.name.type.plain"
+          ],
+          "plainSimpleTypeOperator": [
+            "meta.type.declaration.simple.plain"
+          ],
+          "plainTypeTerminator": [
+            "punctuation.terminator.plain"
+          ]
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "[plain-english]": {
+        "files.encoding": "windows1252"
+      }
+    },
     "configuration": {
       "type": "object",
       "title": "Example configuration",
@@ -46,27 +156,47 @@
     }
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
+    "vscode:prepublish": "npm run compile && npm run bundle",
     "compile": "tsc -b",
+    "bundle": "node esbuild.mjs",
     "watch": "tsc -b -w",
-    "lint": "eslint",
+    "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
+    "lint:fix": "eslint . --ext .ts,.tsx,.js,.jsx --fix",
     "postinstall": "cd client && npm install && cd ../server && npm install && cd ..",
-    "test": "sh ./scripts/e2e.sh"
+    "test": "npm run compile && node --test server/test/*.test.js && node ./client/out/test/runTest.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.13.0",
     "@stylistic/eslint-plugin": "^2.9.0",
     "@types/mocha": "^10.0.6",
-    "@types/node": "^22",
-    "eslint": "^9.13.0",
+    "@types/node": "^22.20.7",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "globals": "^17.14.0",
     "mocha": "^12.0.3",
     "typescript": "^5.9.2",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.39.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.3.2"
   },
+  "dependencies": {
+    "lodash": "^4.18.1",
+    "vscode-languageserver": "^11.0.0"
+  },
+  "icon": "icone.png",
   "overrides": {
     "mocha": {
       "glob": "14.0.6",
+      "minimatch": "11.0.9"
+    },
+    "@vscode/vsce": {
       "minimatch": "11.0.10"
     }
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "@vscode/vsce-sign@2.1.1": true,
+    "keytar@7.9.0": true
   }
 }

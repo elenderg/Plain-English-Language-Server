@@ -1,0 +1,39 @@
+.plain-token {
+  color: var(--vscode-editor-foreground);
+}
+
+.plain-keyword {
+  color: var(--vscode-symbolIcon-keywordForeground);
+  font-weight: 600;
+}
+
+.plain-string {
+  color: var(--vscode-debugTokenExpression-string);
+}
+
+.plain-number,
+.plain-constant {
+  color: var(--vscode-debugTokenExpression-number);
+}
+
+.plain-type {
+  color: var(--vscode-symbolIcon-classForeground);
+}
+
+.plain-variable {
+  color: var(--vscode-symbolIcon-variableForeground);
+}
+
+.plain-comment {
+  color: var(--vscode-editorComments-foreground);
+  font-style: italic;
+}
+
+.plain-punctuation {
+  color: var(--vscode-editor-foreground);
+}
+
+.plain-link {
+  color: var(--vscode-textLink-foreground);
+  text-decoration: underline;
+}
