@@ -339,29 +339,29 @@ async function stopCpuProfiler(): Promise<void> {
 
 
 if (cpuProfileEnabled) {
-/*
-console.error('[plain-LSP startup]', JSON.stringify({
-  execPath: process.execPath,
-  execArgv: process.execArgv,
-  electronRunAsNode: process.env.ELECTRON_RUN_AS_NODE,
-  cpuProfSupported: process.allowedNodeEnvironmentFlags.has('--cpu-prof'),
-  argv: process.argv,
-  versions: process.versions
-}, null, 2));*/
+  /*
+  console.error('[plain-LSP startup]', JSON.stringify({
+    execPath: process.execPath,
+    execArgv: process.execArgv,
+    electronRunAsNode: process.env.ELECTRON_RUN_AS_NODE,
+    cpuProfSupported: process.allowedNodeEnvironmentFlags.has('--cpu-prof'),
+    argv: process.argv,
+    versions: process.versions
+  }, null, 2));*/
 
-process.on('beforeExit', (code) => {
-  console.error('[plain-LSP CPU PROF] beforeExit:', code);
-});
+  process.on('beforeExit', (code) => {
+    console.error('[plain-LSP CPU PROF] beforeExit:', code);
+  });
 
-process.on('exit', (code) => {
-  console.error('[plain-LSP CPU PROF] exit:', code);
-});
+  process.on('exit', (code) => {
+    console.error('[plain-LSP CPU PROF] exit:', code);
+  });
 
-process.on('uncaughtExceptionMonitor', (error, origin) => {
-  console.error('[plain-LSP CPU PROF] uncaughtException:', origin, error);
-});
+  process.on('uncaughtExceptionMonitor', (error, origin) => {
+    console.error('[plain-LSP CPU PROF] uncaughtException:', origin, error);
+  });
 
-// fim
+  // fim
 }
 
 
@@ -1097,7 +1097,7 @@ function getWorkspaceCompletions(
         `type:${type.normalizedName}`,
         type.name,
         CompletionItemKind.Class,
-        type.kind === 'primitive' ? 'Tipo primitivo' : 'Tipo',
+        type.kind === 'primitive' ? 'Primitive type' : 'Tipo',
         '0'
       );
       if (type.pluralName !== type.name) {
@@ -1673,14 +1673,14 @@ function getReservedInstructionHover(
     }
     return {
       value: [
-        'A instrução *Aloque memória* aloca memória para um parâmetro, uma variável local ou global, ou um tipo derivado de `ponteiro`, `lista` ou `listas`.',
+        'The *Allocate memory* instruction allocates memory for a parameter, a local or global variable, or a type derived from `pointer`, `list` or `lists`.',
         '',
-        '**Exemplos**',
+        '**Examples**',
         '',
         '```plain',
-        'Aloque memória para um ponteiro.',
-        'Aloque memória para a lista.',
-        'Aloque memória para as listas.',
+        'Allocate memory for a pointer.',
+        'Allocate memory for the list.',
+        'Allocate memory for the lists.',
         '```'
       ].join('\n'),
       start,
@@ -1692,14 +1692,14 @@ function getReservedInstructionHover(
       .match(/^\p{L}+/u)?.[0]
       .toLocaleLowerCase('pt-BR');
     value = [
-      'As palavras-chave *Desaloque*, *Destrua* e *Desassocie* liberam a memória previamente alocada para um tipo.',
+      'The keywords *Deallocate*, *Destroy* and *Unassign* release the memory previously allocated for a type.',
       '',
-      '**Exemplos**',
+      '**Examples**',
       '',
       '```plain',
-      'Desassocie o ponteiro.',
-      'Desaloque a lista.',
-      'Destrua as listas.',
+      'Unassign the pointer.',
+      'Deallocate the list.',
+      'Destroy the lists.',
       '```'
     ].join('\n');
   } else if (node.simpleInstruction?.kind === 'decode') {
@@ -1757,7 +1757,7 @@ function getReservedInstructionHover(
 const definiteArticleHover =
   'The article *the* are used for:\n\n1. Declaring a global variable.\n2. Referencing a parameter, type or global variable declared previously.\n\n**Examples**\n\n```plain\nThe value is a byte.\nIncrement the value.\n```';
 const indefiniteArticleHover =
-  'The articles *a*, *an*, *some* and *another* are used to declare a new type.\n\n**Examples**\n\n```plain\nA value is a byte.\nIncrement a value.\nRoutine for doing something with a byte named value:\n```';
+  'The articles *a*, *an*, *some* and *another* are used to declare a new type.\n\n**Examples**\n\n```plain\nA value is a byte.\nIncrement a value.\nRoutine to do something with a byte named value:\n```';
 const languageKeywordHovers = new Map<string, string>([
   ...['the'].map(word =>
     [word, definiteArticleHover] as const
@@ -1765,9 +1765,9 @@ const languageKeywordHovers = new Map<string, string>([
   ...['a', 'an', 'some', 'another'].map(word =>
     [word, indefiniteArticleHover] as const
   ),
-  ...['denominado', 'denominada', 'denominados', 'denominadas'].map(word => [
+  ...['called'].map(word => [
     word,
-    'As palavras-chave *denominado*, *denominada*, *denominados* e *denominadas* nomeiam campos de estruturas, variáveis locais e parâmetros em cabeçalhos de rotinas e funções.\n\n**Exemplos**\n\n```plain\nUm tipo é uma estrutura com\n  Um campo denominado nome.\n\nRotina para que se use um parâmetro denominado x:\n  Atribua o x para uma variável local denominada y.\n```'
+    'The keyword *called* is used to name fields of structures, local variables and parameters in routine and function headers.\n\n**Examples**\n\n```plain\nA type is a structure with\n  A field called name.\n\nRoutine to use a parameter called x:\n  Assign the x to a local variable called y.\n```'
   ] as const),
   [
     'original',
@@ -1775,30 +1775,26 @@ const languageKeywordHovers = new Map<string, string>([
   ],
   [
     'whereabouts',
-    'The *whereabouts* keyword is used to obtain the address of a type or variable.\n\n**Examples**\n\n```plain\nthe whereabouts of a byte.\nthe whereabouts of this number.\n```'
+    'The *whereabouts* keyword is used to obtain the address of a type or variable.\n\n**Examples**\n\n```plain\nthe byte\'s whereabouts.\nthe number\'s whereabouts.\n```'
   ],
   [
     'magnitude',
-    'The *magnitude* keyword is used to obtain the size (in bytes) of a type or variable.\n\n**Examples**\n\n```plain\nthe magnitude of a byte.\nthe magnitude of this number.\n```'
+    'The *magnitude* keyword is used to obtain the size (in bytes) of a type or variable.\n\n**Examples**\n\n```plain\nthe byte\'s magnitude.\nthe number\'s magnitude.\n```'
   ],
   ...['as', 'like'].map(word => [
     word,
     'In Plain English, data conversion is usually done explicitly.\n\n**Examples**\n\n```plain\nConvert the number to a string named value.\nConvert the string to a number named quantity.\n```\n\nDespite this, it is possible to "force" the compiler to treat a data type as another type.\nTo do this, it is necessary to use the expression *as* or *like*.\n\n**Examples**\n\n```plain\nAssign the byte to a binary figure as [if it were] a byte.\nConvert the string like a hexadecimal figure to a hexadecimal text.\nConvert the pointer to a string like a hexadecimal figure.\nConvert the segment as [if it were] a hexadecimal figure to a hexadecimal text.\nDissect the global variable as [if it were] a variable.\nDissect the field as [if it were] a variable.\nLogically disjoin the pointer as [if it were] a number with the number.\nInitiate the sheet as [if it were] a sheet in portrait mode.\nResize the rounded box as [if it were] a box using the fraction.\n```'
   ] as const),
-  ...['deste', 'desta', 'destes', 'destas'].map(word => [
+  ...['\'s'].map(word => [
     word,
-    'Os operadores *deste*, *desta*, *destes* e *destas* são utilizados para se acessar um campo de lista ou estrutura.\n\n**Exemplos**\n\n```plain\no nome deste cliente.\no caractere inicial desta string.\na primeira aba destas abas.\no próximo item destes itens.\n```'
-  ] as const),
-  ...['dum', 'duma', 'duns', 'dumas'].map(word => [
-    word,
-    'Os operadores *dum*, *duma*, *duns* e *dumas* são utilizados para criar um tipo estruturado (lista ou estrutura) e acessar seu campo em seguida.\n\n**Exemplos**\n\n```plain\no nome dum cliente.\no caractere inicial duma string.\na primeira aba dumas abas.\no próximo item duns itens.\n```'
+    'The ""\'s" is used to access a field of a list or structure.\n\n**Examples**\n\n```plain\nthe client\'s name.\nthe string\'s first byte.\nthe tabs\'s first tab.\nthe items\'s next item.\n```'
   ] as const)
 ]);
 const listFieldOperatorWords = new Set([
-  'primeiro', 'primeira', 'próximo', 'próxima', 'anterior', 'último', 'última'
+  'first', 'next', 'previous', 'last'
 ]);
 const listFieldOperatorHover =
-  'Os operadores *primeiro*, *primeira*, *próximo*, *próxima*, *anterior*, *último* e *última* são utilizados para se acessar campos de listas.\n\n**Exemplos**\n\n```plain\nA primeira aba destas abas.\nO primeiro item destes itens.\nA próxima aba destas abas.\nA última aba destas abas.\nA aba anterior destas abas.\n```';
+  'The *first*, *next*, *previous*, and *last* operators are used to access fields of lists.\n\n**Examples**\n\n```plain\nThe tab\'s first tab.\nThe items\'s first item.\nThe tabs\'s next tab.\nThe tabs\'s last tab.\nThe tabs\'s previous tab.\n```';
 
 function getLanguageKeywordHover(
   parsedDocument: ParsedDocument,
@@ -1884,7 +1880,7 @@ function getDerivedTypeHoverDetails(
   const fields = getTypeHoverFields(type, symbols);
 
   if (fields.length > 0) {
-    details.push('', '**Campos**', ...fields);
+    details.push('', '**Fields**', ...fields);
   }
   return details;
 }
@@ -1926,7 +1922,7 @@ function getVariableHoverFieldDetails(
   if (type) {
     fields.push(...getTypeHoverFields(type, symbols));
   }
-  return fields.length > 0 ? ['', '**Campos**', ...fields] : [];
+  return fields.length > 0 ? ['', '**Fields**', ...fields] : [];
 }
 
 connection.onHover(params => profileRequest('hover', async requestId => {
@@ -2025,34 +2021,34 @@ connection.onHover(params => profileRequest('hover', async requestId => {
     const normalizedName = normalizeTypeName(reference.name);
     const primitiveName = normalizedName === 'byte' || normalizedName === 'bytes'
       ? 'byte'
-      : normalizedName === 'estrutura' || normalizedName === 'estruturas'
-        ? 'estrutura'
+      : normalizedName === 'record' || normalizedName === 'records'
+        ? 'record'
         : undefined;
     if (primitiveName === 'byte') {
       contents = [
         '*byte*',
         '',
-        'Tipo primitivo',
-        'Representa um valor inteiro sem sinal de 8 bits.',
+        'Primitive type',
+        'Represents an unsigned 8-bit integer value.',
         '',
-        '*Intervalo de valores*',
-        '`0` a `255`',
+        '*Value Range*',
+        '`0` to `255`',
         '',
-        '*Tamanho*',
+        '*Size*',
         '`1 byte`'
       ].join('\n');
-    } else if (primitiveName === 'estrutura') {
+    } else if (primitiveName === 'record') {
       contents = [
-        '*estrutura*',
+        '*record*',
         '',
-        'Tipo primitivo',
-        'Representa um tipo de dado composto, formado por um conjunto de campos que podem possuir diferentes tipos de dados.',
+        'Primitive type',
+        'Represents a composite data type, formed by a set of fields that can have different data types.',
         '',
-        '*Características*',
+        '*Characteristics*',
         '',
-        '- Permite agrupar diferentes campos em uma única unidade de dados.',
-        '- Cada campo possui seu próprio tipo.',
-        '- Os campos são acessíveis individualmente.'
+        '- Allows grouping different fields into a single data unit.',
+        '- Each field has its own type.',
+        '- Fields are accessible individually.'
       ].join('\n');
     } else {
       const type = parsedDocument.symbols.lookup(reference.name);
@@ -2080,9 +2076,9 @@ connection.onHover(params => profileRequest('hover', async requestId => {
       contents = [
         `**${variable.name.name}**`,
         '',
-        'Variável global',
+        'Global variable',
         '',
-        `Tipo: \`${typeName}\``,
+        `Type: \`${typeName}\``,
         ...getVariableHoverFieldDetails(
           typeName,
           parsedDocument.symbols,
@@ -2098,9 +2094,9 @@ connection.onHover(params => profileRequest('hover', async requestId => {
       contents = [
         `**${parameter.name.name}**`,
         '',
-        'Parâmetro',
+        'Parameter',
         '',
-        `Tipo: \`${parameter.type.name}\``,
+        `Type: \`${parameter.type.name}\``,
         ...(typeDetails.length > 0 ? ['', ...typeDetails] : [])
       ].join('\n');
     } else if (declarationNode?.localVariableDeclaration) {
@@ -2108,9 +2104,9 @@ connection.onHover(params => profileRequest('hover', async requestId => {
       contents = [
         `**${variable.name.name}**`,
         '',
-        'Variável local',
+        'Local variable',
         '',
-        `Tipo: \`${variable.type.name}\``,
+        `Type: \`${variable.type.name}\``,
         ...getVariableHoverFieldDetails(
           variable.type.name,
           parsedDocument.symbols
@@ -2122,9 +2118,9 @@ connection.onHover(params => profileRequest('hover', async requestId => {
         ? [
           `**${field.name.name}**`,
           '',
-          'Campo',
+          'Field of structure',
           '',
-          `Tipo: \`${field.type.name}\``,
+          `Type: \`${field.type.name}\``,
           ...getVariableHoverFieldDetails(
             field.type.name,
             parsedDocument.symbols
@@ -2134,11 +2130,11 @@ connection.onHover(params => profileRequest('hover', async requestId => {
           ? [
             `**${field.name.name}**`,
             '',
-            'Campo de lista',
+            'Field of list',
             '',
-            `Tipo dos elementos: \`${field.elementType.name}\``,
+            `Type of elements: \`${field.elementType.name}\``,
             '',
-            `Quantidade: \`${field.count}\``,
+            `Quantity: \`${field.count}\``,
             ...getVariableHoverFieldDetails(
               field.elementType.name,
               parsedDocument.symbols
@@ -2148,7 +2144,7 @@ connection.onHover(params => profileRequest('hover', async requestId => {
     } else if (declarationNode?.computedFieldDeclaration) {
       const computedField = declarationNode.computedFieldDeclaration;
       contents = computedField
-        ? `**${computedField.name.name}**\n\nCampo calculado\n\nEstrutura: \`${computedField.structureType.name}\`${computedField.valueType ? `\n\nTipo do valor: \`${computedField.valueType.name}\`` : ''}`
+        ? `**${computedField.name.name}**\nCalculated field\n\nStructure: \`${computedField.structureType.name}\`${computedField.valueType ? `\n\nValue type: \`${computedField.valueType.name}\`` : ''}`
         : undefined;
     } else {
       let owner: SyntaxNode | undefined = declarationNode;
@@ -2162,14 +2158,14 @@ connection.onHover(params => profileRequest('hover', async requestId => {
       const routine = owner?.routineDeclaration;
       if (routine) {
         const routineKind = routine.isBooleanFunction
-          ? 'Função para que se determine se'
+          ? 'Routine to decide if'
           : routine.computedField
-            ? 'Função para que se'
-            : 'Rotina para que se';
+            ? 'Routine to put'
+            : 'Routine to';
         const parameters = routine.parameters.map(parameter =>
-          `um(a) ${parameter.type.name}${parameter.name.name !== parameter.type.name ? ` denominado(a) ${parameter.name.name}` : ''}`
+          `a(an) ${parameter.type.name}${parameter.name.name !== parameter.type.name ? ` called ${parameter.name.name}` : ''}`
         );
-        contents = `**${routineKind} ${routine.name.name.trim()}**${routine.qualifier ? ` ${routine.qualifier}` : ''}${parameters.length > 0 ? `\n\nParâmetros: ${parameters.join(' e ')}` : ''}`;
+        contents = `**${routineKind} ${routine.name.name.trim()}**${routine.qualifier ? ` ${routine.qualifier}` : ''}${parameters.length > 0 ? `\n\nParameters: ${parameters.join(' and ')}` : ''}`;
       }
     }
   }
@@ -2245,7 +2241,7 @@ connection.onCompletion((params: CompletionParams) =>
         items.push({
           label: variable.name.name,
           kind: CompletionItemKind.Variable,
-          detail: `Variável local: ${variable.type.name}`,
+          detail: `Local variable: ${variable.type.name}`,
           filterText: key,
           sortText: `0-${key}`
         });
@@ -2482,7 +2478,7 @@ function publishDiagnostics(
         start: document.positionAt(duplicate.range.start),
         end: document.positionAt(duplicate.range.end)
       },
-      message: `Identificador "${duplicate.name}" (${duplicate.kind}) já declarado neste diretório.`,
+      message: `Identifier "${duplicate.name}" (${duplicate.kind}) already declared in this directory.`,
       source: 'plain'
     });
   }
@@ -2539,7 +2535,7 @@ documents.onDidOpen(({ document }) => {
     );
   void updateDocumentSymbols(
     extname(documentPath).toLocaleLowerCase() === '.plain' &&
-      !directoryAlreadyIndexed
+    !directoryAlreadyIndexed
   );
   if (extname(documentPath).toLocaleLowerCase() === '.plain') {
     scheduleIdleSemanticSweep(documentDirectory);
@@ -2633,8 +2629,7 @@ connection.onNotification(
       );
     } catch (error) {
       connection.console.error(
-        `Could not process semantic viewport for ${params.uri}: ${
-          error instanceof Error ? error.message : String(error)
+        `Could not process semantic viewport for ${params.uri}: ${error instanceof Error ? error.message : String(error)
         }`
       );
     }
@@ -3433,9 +3428,9 @@ async function getWorkspaceDocuments(
     const directories = [...snapshot.entries()];
     const [changedDirectory, changedOpenSource] = await Promise.all([
       Promise.all(directories.map(async ([directory, stamp]) => {
-      const current = await stat(directory);
-      return current.mtimeMs !== stamp.modificationTime ||
-        current.ctimeMs !== stamp.changeTime;
+        const current = await stat(directory);
+        return current.mtimeMs !== stamp.modificationTime ||
+          current.ctimeMs !== stamp.changeTime;
       })).then(changes => changes.some(Boolean)),
       Promise.resolve(hasOpenDocumentSourceChanges())
     ]);
@@ -3564,13 +3559,13 @@ async function buildWorkspaceDocumentIndex(
       event: 'stage-progress',
       requestId,
       requestDocumentUri,
-      message: 'Iniciando a atualização do catálogo do workspace.'
+      message: 'Starting the workspace catalog update.'
     });
     logProfile({
       event: 'stage-progress',
       requestId,
       requestDocumentUri,
-      message: 'Iniciando a descoberta dos documentos do workspace.'
+      message: 'Starting the workspace discovery.'
     });
     const sourceDocuments = new Map<string, {
       document: TextDocument;
@@ -3662,7 +3657,7 @@ async function buildWorkspaceDocumentIndex(
       requestId,
       requestDocumentUri,
       durationMs: sourceDiscoveryMs,
-      message: `Finalizada a descoberta dos documentos do workspace. Esta etapa levou ${sourceDiscoveryMs.toFixed(2)
+      message: `Finalized the workspace document discovery. This step took ${sourceDiscoveryMs.toFixed(2)
         } ms.`
     });
 
@@ -4073,7 +4068,7 @@ async function buildWorkspaceDocumentIndex(
         requestId,
         requestDocumentUri,
         durationMs: endTimeMs - startedAt,
-        message: `Finalizada a atualização do catálogo do workspace. Esta etapa levou ${(endTimeMs - startedAt).toFixed(2)
+        message: `Finished the workspace catalog update. This step took ${(endTimeMs - startedAt).toFixed(2)
           } ms.`
       });
     }
@@ -4215,8 +4210,7 @@ function pumpSemanticQueue(): void {
           previousStatement,
           statement.priority
         ).catch(error => connection.console.error(
-          `Could not schedule a semantic dependency for ${statement.uri}: ${
-            error instanceof Error ? error.message : String(error)
+          `Could not schedule a semantic dependency for ${statement.uri}: ${error instanceof Error ? error.message : String(error)
           }`
         ));
         semanticQueue.push({
@@ -4249,7 +4243,7 @@ function pumpSemanticQueue(): void {
           statement.routineState.declaration,
           statement.workItem,
           semantics.routineCandidates ??=
-            semantics.createRoutineCandidates(),
+          semantics.createRoutineCandidates(),
           semantics.globalVariables,
           parsed.symbols,
           statement.routineState.state,
@@ -4381,8 +4375,7 @@ function enqueueSemanticAtOffset(
       routine.statements[index],
       priority
     ).catch(error => connection.console.error(
-      `Could not resolve a queued statement in ${uri}: ${
-        error instanceof Error ? error.message : String(error)
+      `Could not resolve a queued statement in ${uri}: ${error instanceof Error ? error.message : String(error)
       }`
     ));
   }
@@ -4525,8 +4518,7 @@ function queueNextIdleSemanticStatement(): void {
         semanticIdleTimer.unref();
       })
       .catch(error => connection.console.error(
-        `Idle semantic resolution failed: ${
-          error instanceof Error ? error.message : String(error)
+        `Idle semantic resolution failed: ${error instanceof Error ? error.message : String(error)
         }`
       ));
     return;
@@ -4616,9 +4608,9 @@ function reuseResolvedSemanticPrefix(
     const oldRoutine = previous.routines.find(candidate =>
       candidate.declaration.range.start === routine.declaration.range.start &&
       candidate.declaration.bodyRange.start ===
-        routine.declaration.bodyRange.start &&
+      routine.declaration.bodyRange.start &&
       candidate.declaration.name.normalizedName ===
-        routine.declaration.name.normalizedName &&
+      routine.declaration.name.normalizedName &&
       candidate.declaration.qualifier === routine.declaration.qualifier
     );
     if (!oldRoutine) {
