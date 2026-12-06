@@ -14,33 +14,33 @@ function typeName(value) {
         suffix = String.fromCharCode(97 + value % 26) + suffix;
         value = Math.floor(value / 26) - 1;
     } while (value >= 0);
-    return `tipo${suffix}`;
+    return `type${suffix}`;
 }
 suite('Plain English definitions', () => {
     const docUri = (0, helper_1.getDocUri)('definitions/definition.plain');
     // Symbols, navigation, and workspace references.
     test('Provides document symbols for an open source document', async () => {
         await (0, helper_1.activate)(docUri);
-        const missingType = `tipoAusente${Date.now()}`;
+        const missingType = `missingType${Date.now()}`;
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri, diagnostics => diagnostics.some(diagnostic => diagnostic.message === `Unknown base type "${missingType}".`));
         await (0, helper_1.setTestContent)([
-            'Um tipo é um byte.',
-            `Uma sonda é um ${missingType}.`
+            'An type is an byte.',
+            `An sonda is an ${missingType}.`
         ].join('\n'));
         await diagnosticsUpdated;
         const symbols = await vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', docUri);
-        assert.ok(symbols?.some(symbol => symbol.name === 'tipo'));
+        assert.ok(symbols?.some(symbol => symbol.name === 'type'));
     });
     test('Completes declared symbols and locates routine implementations', async () => {
         await (0, helper_1.activate)(docUri);
         const source = [
-            'Uma caixa é uma estrutura com um byte denominado idade.',
-            'A janela é uma caixa.',
-            'Uma testeCompletion é um tipoCompletionAusente.',
-            'Rotina para que se centralize uma caixa:',
+            'An caixa is an record com an byte called age.',
+            'The janela is an caixa.',
+            'An testeCompletion is an tipoCompletionAusente.',
+            'Rotina To centralize an caixa:',
             '  Retorne.',
-            'Rotina para que se teste:',
-            '  Atribua 0 para um byte denominado total.',
+            'Rotina To teste:',
+            '  Atribua 0 para an byte called total.',
             '  Centralize a janela.',
             '  '
         ].join('\n');
@@ -55,7 +55,7 @@ suite('Plain English definitions', () => {
             : completionResult?.items ?? [];
         const labels = new Set(completions.map(item => item.label));
         assert.ok(labels.has('caixa'));
-        assert.ok(labels.has('idade'));
+        assert.ok(labels.has('age'));
         assert.ok(labels.has('janela'));
         assert.ok(labels.has('centralize'));
         assert.ok(labels.has('total'));
@@ -65,8 +65,8 @@ suite('Plain English definitions', () => {
         assert.match(document.getText(implementationResults[0].range), /Retorne\./u);
         const routineHover = await vscode.commands.executeCommand('vscode.executeHoverProvider', docUri, document.positionAt(document.getText().indexOf('centralize') + 1));
         const routineHoverText = routineHover?.[0]?.contents.map(content => typeof content === 'string' ? content : content.value).join('\n') ?? '';
-        assert.match(routineHoverText, /Rotina para que se centralize/u);
-        assert.match(routineHoverText, /Parâmetros: um\(a\) caixa/u);
+        assert.match(routineHoverText, /Rotina To centralize/u);
+        assert.match(routineHoverText, /Parâmetros: an\(a\) caixa/u);
         const localHover = await vscode.commands.executeCommand('vscode.executeHoverProvider', docUri, document.positionAt(document.getText().indexOf('total') + 1));
         const localHoverText = localHover?.[0]?.contents.map(content => typeof content === 'string' ? content : content.value).join('\n') ?? '';
         assert.match(localHoverText, /Variável local/u);
@@ -77,20 +77,20 @@ suite('Plain English definitions', () => {
         const externalPath = (0, helper_1.getDocPath)('definitions/cross-file-types.plain');
         const externalUri = vscode.Uri.file(externalPath);
         await (0, promises_1.writeFile)(externalPath, [
-            'Um caractere é um byte.',
-            'O símbolo externo é um caractere.',
-            'para que se conte um caractere:',
+            'An caractere is an byte.',
+            'The símbolo externo is an caractere.',
+            'To conte an caractere:',
             '  Retorne.'
         ].join('\n'), 'latin1');
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri, diagnostics => diagnostics.some(diagnostic => diagnostic.message === 'Routine "marcador de sincronização" has no statements.'));
         try {
             await (0, helper_1.setTestContent)([
-                'Uma letra é um caractere.',
-                'O símbolo local é um caractere.',
-                'Rotina para que se teste:',
-                '  Conte um caractere.',
+                'An letra is an caractere.',
+                'The símbolo local is an caractere.',
+                'Rotina To teste:',
+                '  Conte an caractere.',
                 '  Atribua 1 para o símbolo externo.',
-                'para que se marcador de sincronização:'
+                'To marcador de sincronização:'
             ].join('\n'));
             await diagnosticsUpdated;
             const document = await vscode.workspace.openTextDocument(docUri);
@@ -131,7 +131,7 @@ suite('Plain English definitions', () => {
         const typeName = `tipoDuplicado${Date.now()}`;
         const externalPath = (0, helper_1.getDocPath)('definitions/duplicate-type-test.plain');
         const externalUri = vscode.Uri.file(externalPath);
-        await (0, promises_1.writeFile)(externalPath, `Um ${typeName} é um byte.`, 'latin1');
+        await (0, promises_1.writeFile)(externalPath, `An ${typeName} is an byte.`, 'latin1');
         let externalDocument;
         try {
             externalDocument = await vscode.workspace.openTextDocument(externalUri);
@@ -151,7 +151,7 @@ suite('Plain English definitions', () => {
                     }
                 });
             });
-            await (0, helper_1.setTestContent)(`Um ${typeName} é um byte.`);
+            await (0, helper_1.setTestContent)(`An ${typeName} is an byte.`);
             await duplicateDiagnosticUpdated;
             const diagnostics = [
                 ...vscode.languages.getDiagnostics(docUri),
@@ -175,9 +175,9 @@ suite('Plain English definitions', () => {
         const indentedPath = (0, helper_1.getDocPath)('definitions/routine-indented.plain');
         const unindentedUri = vscode.Uri.file(unindentedPath);
         const indentedUri = vscode.Uri.file(indentedPath);
-        const routine = 'para que se faça algo com um caractere: Foo.';
-        await (0, promises_1.writeFile)(unindentedPath, `Um caractere é um byte. ${routine}`, 'latin1');
-        await (0, promises_1.writeFile)(indentedPath, `Um caractere é um byte.       ${routine}`, 'latin1');
+        const routine = 'To faça algo com an caractere: Foo.';
+        await (0, promises_1.writeFile)(unindentedPath, `An caractere is an byte. ${routine}`, 'latin1');
+        await (0, promises_1.writeFile)(indentedPath, `An caractere is an byte.       ${routine}`, 'latin1');
         try {
             const unindentedDiagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(unindentedUri);
             const unindentedDocument = await vscode.workspace.openTextDocument(unindentedUri);
@@ -208,10 +208,10 @@ suite('Plain English definitions', () => {
         assert.equal(document.languageId, 'plain');
         assert.equal(vscode.workspace.getConfiguration('files', document).get('encoding'), 'windows1252');
         const source = [
-            'Um carro branco é uma estrutura.',
-            'Um tipo de carro é um carro branco.',
-            'Um carro azul é um byte.',
-            'Um transporte é um carro azul.'
+            'An carro branco is an record.',
+            'An type de carro is an carro branco.',
+            'An carro azul is an byte.',
+            'An transporte is an carro azul.'
         ].join('\n');
         await (0, helper_1.setTestContent)(source);
         const referenceOffset = document.getText().indexOf('branco', document.getText().indexOf('\n')) + 2;
@@ -225,9 +225,9 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um caractere é um byte.',
-            'Uma pessoa é uma estrutura com um byte denominado idade.',
-            'O usuário é uma pessoa.'
+            'An caractere is an byte.',
+            'An person is an record com an byte called age.',
+            'The usuário is an person.'
         ].join('\n'));
         await diagnosticsUpdated;
         const document = await vscode.workspace.openTextDocument(docUri);
@@ -239,49 +239,49 @@ suite('Plain English definitions', () => {
         const hoverText = (hover) => hover?.contents.map(content => typeof content === 'string' ? content : content.value).join('\n') ?? '';
         const byteHover = (await hoverAt('byte'))?.[0];
         assert.ok(byteHover);
-        assert.match(hoverText(byteHover), /Representa um valor inteiro sem sinal de 8 bits/u);
-        assert.match(hoverText(byteHover), /`0` a `255`/u);
+        assert.match(hoverText(byteHover), /Represents an unsigned 8-bit integer value/u);
+        assert.match(hoverText(byteHover), /`0` to `255`/u);
         assert.match(hoverText(byteHover), /`1 byte`/u);
-        const structureHover = (await hoverAt('estrutura'))?.[0];
+        const structureHover = (await hoverAt('record'))?.[0];
         assert.ok(structureHover);
-        assert.match(hoverText(structureHover), /tipo de dado composto/u);
-        assert.match(hoverText(structureHover), /Permite agrupar diferentes campos/u);
-        const typeHover = (await hoverAt('pessoa'))?.[0];
+        assert.match(hoverText(structureHover), /type de dado composto/u);
+        assert.match(hoverText(structureHover), /Allows grouping different fields into a single data unit/u);
+        const typeHover = (await hoverAt('person'))?.[0];
         assert.ok(typeHover);
-        assert.match(hoverText(typeHover), /\*\*pessoa\*\*/u);
-        assert.match(hoverText(typeHover), /Tipo base: `estrutura`/u);
-        assert.match(hoverText(typeHover), /`byte` idade/u);
-        const fieldHover = (await hoverAt('idade'))?.[0];
+        assert.match(hoverText(typeHover), /\*\*person\*\*/u);
+        assert.match(hoverText(typeHover), /Tipo base: `record`/u);
+        assert.match(hoverText(typeHover), /`byte` age/u);
+        const fieldHover = (await hoverAt('age'))?.[0];
         assert.ok(fieldHover);
-        assert.match(hoverText(fieldHover), /\*\*idade\*\*/u);
+        assert.match(hoverText(fieldHover), /\*\*age\*\*/u);
         assert.match(hoverText(fieldHover), /Tipo: `byte`/u);
         const variableHover = (await hoverAt('usuário'))?.[0];
         assert.ok(variableHover);
         assert.match(hoverText(variableHover), /\*\*usuário\*\*/u);
         assert.match(hoverText(variableHover), /Variável global/u);
-        assert.match(hoverText(variableHover), /Tipo: `pessoa`/u);
+        assert.match(hoverText(variableHover), /Tipo: `person`/u);
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
     });
     test('Shows documentation for naming and memory instructions on hover', async () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um tipo é uma estrutura com',
-            '  Um byte denominado nome,',
-            '  Um byte denominada descrição,',
-            '  Uns bytes denominados valores,',
-            '  Umas estruturas denominadas estruturas.',
-            'Um ponteiro é uma estrutura.',
-            'Uma lista é um ponteiro para uma lista estruturada.',
-            'Uma lista estruturada é uma estrutura.',
-            'Umas listas são uma estrutura.',
-            'Uma imagem é uma lista.',
-            'A imagem é uma imagem.',
-            'Rotina para que se use um byte denominado x:',
+            'An type is an record com',
+            '  An byte called nome,',
+            '  An byte called descrição,',
+            '  Some bytes called valores,',
+            '  Some estruturas called estruturas.',
+            'An ponteiro is an record.',
+            'An thing is an ponteiro para an thing estruturada.',
+            'An thing estruturada is an record.',
+            'Some listas são an record.',
+            'An imagem is an thing.',
+            'The imagem is an imagem.',
+            'Rotina To use an byte called x:',
             '  Preserve o x.',
             '  Empilhe o x original.',
-            'Rotina para que se aloque:',
-            '  Aloque memória para um ponteiro.',
+            'Rotina To aloque:',
+            '  Aloque memória para an ponteiro.',
             '  Aloque memória para a imagem.',
             '  Aloque memória para umas listas.',
             '  Desassocie o ponteiro.',
@@ -298,33 +298,33 @@ suite('Plain English definitions', () => {
             return hovers?.[0]?.contents.map(content => typeof content === 'string' ? content : content.value).join('\n') ?? '';
         };
         for (const word of [
-            'denominado',
-            'denominada',
-            'denominados',
-            'denominadas'
+            'called',
+            'called',
+            'called',
+            'called'
         ]) {
             assert.match(await hoverAt(word), /nomeiam campos de estruturas/u);
         }
         for (const term of [
-            'Aloque memória para um ponteiro',
+            'Aloque memória para an ponteiro',
             'Aloque memória para a imagem',
             'Aloque memória para umas listas'
         ]) {
             const hover = await hoverAt(term);
-            assert.match(hover, /aloca memória para um parâmetro/u);
-            assert.match(hover, /`ponteiro`, `lista` ou `listas`/u);
+            assert.match(hover, /aloca memória para an parâmetro/u);
+            assert.match(hover, /`ponteiro`, `thing` ou `listas`/u);
         }
         assert.match(await hoverAt('Desassocie o ponteiro'), /liberam a memória previamente alocada/u);
         assert.match(await hoverAt('Desaloque a imagem'), /liberam a memória previamente alocada/u);
         assert.match(await hoverAt('Destrua as listas'), /liberam a memória previamente alocada/u);
-        assert.match(await hoverAt('original'), /acessa a cópia de uma variável ou parâmetro/u);
+        assert.match(await hoverAt('original'), /acessa a cópia de an variável ou parâmetro/u);
     });
     test('Resolves definitions of global variables in assignment targets', async () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'A variável global é um byte.',
-            'rotina para que se faça algo:',
+            'The variável global is an byte.',
+            'rotina To faça algo:',
             '  Atribua 1 para a variável global.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -340,14 +340,14 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um contador é um byte.',
-            'rotina para que se exemplifique:',
-            '  Foo um contador.',
-            '  Atribua 0 para um contador denominado segundo contador.',
+            'An contador is an byte.',
+            'rotina To exemplifique:',
+            '  Foo an contador.',
+            '  Atribua 0 para an contador called segundo contador.',
             '  Foo para o segundo contador.',
-            'para que se foo um contador:',
+            'To foo an contador:',
             '  Retorne.',
-            'para que se foo para um contador:',
+            'To foo para an contador:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -380,24 +380,24 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         const source = [
-            'Uma string é uma estrutura.',
-            'Um número é uma estrutura.',
+            'An string is an record.',
+            'An número is an record.',
             '',
-            'Uma pessoa é uma estrutura com',
-            '  Uma string denominada nome,',
-            '  Um número denominado idade,',
-            '  Um endereço.',
+            'An person is an record com',
+            '  An string called nome,',
+            '  An número called age,',
+            '  An endereço.',
             '',
-            'Um endereço é uma estrutura com',
-            '  Uma string denominada logradouro,',
-            '  Um número denominado número da casa.',
+            'An endereço is an record com',
+            '  An string called logradouro,',
+            '  An número called número da casa.',
             '',
-            'O cliente é uma pessoa.',
+            'The cliente is an person.',
             '',
-            'Rotina para que se consuma uma pessoa:',
+            'Rotina To consuma an person:',
             '  Retorne.',
             '',
-            'Rotina para que se exemplifique:',
+            'Rotina To exemplifique:',
             '  Consuma o cliente.',
             '  Atribua "João" para o nome deste cliente.',
             '  Atribua "Rua José da Silva" para o logradouro deste endereço deste cliente.'
@@ -432,16 +432,16 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         const source = [
-            'Uma lista é uma estrutura.',
-            'Uma coordenada é uma estrutura.',
-            'Uma localização é uma estrutura.',
+            'An thing is an record.',
+            'An coordenada is an record.',
+            'An localização is an record.',
             '',
-            'Um vértice é uma lista com',
-            '  Uma coordenada denominada ordenada X,',
-            '  Uma coordenada denominada ordenada Y,',
-            '  Uma localização sob a ordenada X.',
+            'An vértice is an thing com',
+            '  An coordenada called ordenada X,',
+            '  An coordenada called ordenada Y,',
+            '  An localização sob a ordenada X.',
             '',
-            'Um polígono é uma lista com uns vértices.'
+            'An polígono is an thing com uns vértices.'
         ].join('\n');
         await (0, helper_1.setTestContent)(source);
         await diagnosticsUpdated;
@@ -455,35 +455,35 @@ suite('Plain English definitions', () => {
     });
     test('Provides hierarchical document symbols for declarations and fields', async () => {
         await (0, helper_1.activate)(docUri);
-        const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri, diagnostics => diagnostics.some(diagnostic => diagnostic.message === 'Unknown base type "tipo inexistente".'));
+        const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri, diagnostics => diagnostics.some(diagnostic => diagnostic.message === 'Unknown base type "type inexistente".'));
         await (0, helper_1.setTestContent)([
-            'Uma pessoa é uma estrutura com',
-            '  Um número denominado idade.',
-            'O cliente é uma pessoa.',
-            'Rotina para que se exemplifique com uma pessoa:',
+            'An person is an record com',
+            '  An número called age.',
+            'The cliente is an person.',
+            'Rotina To exemplifique com an person:',
             '  Retorne.',
-            'Uma sonda é um tipo inexistente.'
+            'An sonda is an type inexistente.'
         ].join('\n'));
         await diagnosticsUpdated;
         const symbols = await vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', docUri);
         assert.ok(symbols);
         assert.deepEqual(symbols.map(symbol => symbol.name), [
-            'pessoa',
+            'person',
             'cliente',
             'exemplifique com',
             'sonda'
         ]);
         assert.equal(symbols[0].kind, vscode.SymbolKind.Struct);
-        assert.equal(symbols[0].children?.[0].name, 'idade');
+        assert.equal(symbols[0].children?.[0].name, 'age');
         assert.equal(symbols[1].kind, vscode.SymbolKind.Variable);
         assert.equal(symbols[2].kind, vscode.SymbolKind.Function);
-        assert.equal(symbols[2].children?.[0].name, 'pessoa');
+        assert.equal(symbols[2].children?.[0].name, 'person');
     });
     test('Searches symbols in closed workspace source files', async () => {
         await (0, helper_1.activate)(docUri);
         const filePath = (0, helper_1.getDocPath)('definitions/workspace-symbol-test.plain');
         const fileUri = vscode.Uri.file(filePath);
-        await (0, promises_1.writeFile)(filePath, 'Um WorkspaceSymbolProbe é uma estrutura.\n', 'ascii');
+        await (0, promises_1.writeFile)(filePath, 'An WorkspaceSymbolProbe is an record.\n', 'ascii');
         try {
             const symbols = await vscode.commands.executeCommand('vscode.executeWorkspaceSymbolProvider', 'WorkspaceSymbolProbe');
             const match = symbols?.find(symbol => symbol.name === 'WorkspaceSymbolProbe');
@@ -498,14 +498,14 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         const source = [
-            'Um carro é uma estrutura.',
-            'Um esportivo é um carro.',
-            'Uma garagem é uma estrutura com um carro denominado veículo.',
-            'O carro atual é um carro.',
-            'O carro destino é um carro.',
-            'Rotina para que se conduza um carro:',
+            'An carro is an record.',
+            'An esportivo is an carro.',
+            'An garagem is an record com an carro called veículo.',
+            'The carro atual is an carro.',
+            'The carro destino is an carro.',
+            'Rotina To conduza an carro:',
             '  Retorne.',
-            'Rotina para que se teste:',
+            'Rotina To teste:',
             '  Conduza o carro atual.',
             '  Atribua o carro atual para o carro destino.'
         ].join('\n');
@@ -515,7 +515,7 @@ suite('Plain English definitions', () => {
         const text = document.getText();
         const externalPath = (0, helper_1.getDocPath)('definitions/references-test.plain');
         const externalUri = vscode.Uri.file(externalPath);
-        await (0, promises_1.writeFile)(externalPath, 'Um conversivel é um carro.\n', 'latin1');
+        await (0, promises_1.writeFile)(externalPath, 'An conversivel is an carro.\n', 'latin1');
         try {
             const referencesAt = (offset) => vscode.commands.executeCommand('vscode.executeReferenceProvider', docUri, document.positionAt(offset), true);
             const typeOffset = text.indexOf('carro') + 1;
@@ -540,14 +540,14 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um veiculo é uma estrutura.',
-            'Um esportivo é um veiculo.',
-            'Um carro é uma estrutura com um byte denominado cor.',
-            'O veiculo atual é um carro.',
-            'O carro destino é um carro.',
-            'Rotina para que se conduza um carro:',
+            'An veiculo is an record.',
+            'An esportivo is an veiculo.',
+            'An carro is an record com an byte called cor.',
+            'The veiculo atual is an carro.',
+            'The carro destino is an carro.',
+            'Rotina To conduza an carro:',
             '  Retorne.',
-            'Rotina para que se teste:',
+            'Rotina To teste:',
             '  Conduza o veiculo atual.',
             '  Atribua o veiculo atual para o carro destino.',
             '  Atribua 1 para a cor deste veiculo atual.'
@@ -557,7 +557,7 @@ suite('Plain English definitions', () => {
         const text = document.getText();
         const externalPath = (0, helper_1.getDocPath)('definitions/rename-test.plain');
         const externalUri = vscode.Uri.file(externalPath);
-        await (0, promises_1.writeFile)(externalPath, 'Um caminhao é um veiculo.\n', 'latin1');
+        await (0, promises_1.writeFile)(externalPath, 'An caminhao is an veiculo.\n', 'latin1');
         try {
             const renameAt = (offset, newName) => vscode.commands.executeCommand('vscode.executeDocumentRenameProvider', docUri, document.positionAt(offset), newName);
             const typeRename = await renameAt(text.indexOf('veiculo') + 1, 'transporte');
@@ -582,8 +582,8 @@ suite('Plain English definitions', () => {
     test('Resolves a user-defined type whose name includes a primitive type word', async () => {
         await (0, helper_1.activate)(docUri);
         const source = [
-            'Um byte novo é um byte.',
-            'Um caractere é um byte novo.'
+            'An byte novo is an byte.',
+            'An caractere is an byte novo.'
         ].join('\n');
         await (0, helper_1.setTestContent)(source);
         const document = await vscode.workspace.openTextDocument(docUri);
@@ -596,10 +596,10 @@ suite('Plain English definitions', () => {
     test('Resolves both the pointer base type and its pointed-to type', async () => {
         await (0, helper_1.activate)(docUri);
         const source = [
-            'Um caractere é um byte.',
-            'Um ponteiro é uma estrutura.',
-            'Um pchar é um ponteiro para um caractere.',
-            'Um índice é um pchar.'
+            'An caractere is an byte.',
+            'An ponteiro is an record.',
+            'An pchar is an ponteiro para an caractere.',
+            'An índice is an pchar.'
         ].join('\n');
         await (0, helper_1.setTestContent)(source);
         const document = await vscode.workspace.openTextDocument(docUri);
@@ -623,10 +623,10 @@ suite('Plain English definitions', () => {
     test('Updates definition locations after declarations are moved', async () => {
         await (0, helper_1.activate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um caractere é um byte.',
-            'Um ponteiro é uma estrutura.',
-            'Um pchar é um ponteiro para um caractere.',
-            'Um índice é um pchar.'
+            'An caractere is an byte.',
+            'An ponteiro is an record.',
+            'An pchar is an ponteiro para an caractere.',
+            'An índice is an pchar.'
         ].join('\n'));
         const document = await vscode.workspace.openTextDocument(docUri);
         const originalText = document.getText();
@@ -636,10 +636,10 @@ suite('Plain English definitions', () => {
         assert.equal(originalDefinition.length, 1);
         assert.equal(originalDefinition[0].range.start.line, 2);
         await (0, helper_1.setTestContent)([
-            'Um caractere é um byte.',
-            'Um ponteiro é uma estrutura.',
-            'Um índice é um pchar.',
-            'Um pchar é um ponteiro para um caractere.'
+            'An caractere is an byte.',
+            'An ponteiro is an record.',
+            'An índice is an pchar.',
+            'An pchar is an ponteiro para an caractere.'
         ].join('\n'));
         const text = document.getText();
         const pcharOffset = text.indexOf('pchar', text.indexOf('índice')) + 2;
@@ -652,8 +652,8 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma letra é um byte.',
-            'Um símbolo é uma letra.'
+            'An letra is an byte.',
+            'An símbolo is an letra.'
         ].join('\n'));
         await diagnosticsUpdated;
         const document = await vscode.workspace.openTextDocument(docUri);
@@ -684,8 +684,8 @@ suite('Plain English definitions', () => {
         for (const size of [20, 1000, 6000]) {
             const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
             const source = Array.from({ length: size }, (_, index) => index === 0
-                ? `Um ${typeName(index)} é uma estrutura.`
-                : `Um ${typeName(index)} é uma estrutura com um ${typeName(index - 1)} denominado campo.`).join('\n');
+                ? `An ${typeName(index)} is an record.`
+                : `An ${typeName(index)} is an record com an ${typeName(index - 1)} called campo.`).join('\n');
             await (0, helper_1.setTestContent)(source);
             await diagnosticsUpdated;
             const symbols = await vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', docUri);
@@ -699,8 +699,8 @@ suite('Plain English definitions', () => {
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         const size = 6000;
         const source = Array.from({ length: size }, (_, index) => index === 0
-            ? `Um ${typeName(index)} é uma estrutura.`
-            : `Um ${typeName(index)} é um ${typeName(index - 1)}.`).join('\n');
+            ? `An ${typeName(index)} is an record.`
+            : `An ${typeName(index)} is an ${typeName(index - 1)}.`).join('\n');
         await (0, helper_1.setTestContent)(source);
         await diagnosticsUpdated;
         const symbols = await vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', docUri);
@@ -710,10 +710,10 @@ suite('Plain English definitions', () => {
     test('Resolves a reference when the cursor is immediately after its final character', async () => {
         await (0, helper_1.activate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um caractere é um byte.',
-            'Um ponteiro é uma estrutura.',
-            'Um pchar é um ponteiro para um caractere.',
-            'Um índice é um pchar.'
+            'An caractere is an byte.',
+            'An ponteiro is an record.',
+            'An pchar is an ponteiro para an caractere.',
+            'An índice is an pchar.'
         ].join('\n'));
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
@@ -726,15 +726,15 @@ suite('Plain English definitions', () => {
     test('Resolves plural scalar base names to their singular declarations', async () => {
         await (0, helper_1.activate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Uma unidade é um número.',
-            'Uma dezena são 10 unidades.',
-            'Uma centena são 10 dezenas.',
-            'Um milissegundo é um número.',
-            'Um segundo são 1000 milissegundos.',
-            'Um minuto são 60 segundos.',
-            'Uma hora são 60 minutos.',
-            'Um dia são 24 horas.'
+            'An número is an record.',
+            'An unidade is an número.',
+            'An dezena são 10 unidades.',
+            'An centena são 10 dezenas.',
+            'An milissegundo is an número.',
+            'An segundo são 1000 milissegundos.',
+            'An minuto são 60 segundos.',
+            'An hora são 60 minutos.',
+            'An dia são 24 horas.'
         ].join('\n'));
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
@@ -753,10 +753,10 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Uma polegada é um número.',
-            'Um centímetro são 254/100 polegadas.',
-            'Um milímetro é 1/10 centímetros.'
+            'An número is an record.',
+            'An polegada is an número.',
+            'An centímetro são 254/100 polegadas.',
+            'An milímetro is 1/10 centímetros.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -771,13 +771,13 @@ suite('Plain English definitions', () => {
     test('Pluralizes every word in compound type names except after "de"', async () => {
         await (0, helper_1.activate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma casa do pato é uma estrutura.',
-            'Uma casa da Maria são umas casas dos patos.',
-            'Um conjunto são umas casas das Marias.',
-            'Uma escova de dente é uma estrutura.',
-            'Uma caixa de texto são umas escovas de dente.',
-            'Um ponto osmosiano é uma estrutura.',
-            'Uns extra pontos osmosianos são uns pontos osmosianos.'
+            'An casa do pato is an record.',
+            'An casa da Maria são umas casas dos patos.',
+            'An conjunto são umas casas das Marias.',
+            'An escova de dente is an record.',
+            'An caixa de texto são umas escovas de dente.',
+            'An ponto osmosiano is an record.',
+            'Some extra pontos osmosianos são uns pontos osmosianos.'
         ].join('\n'));
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
@@ -798,9 +798,9 @@ suite('Plain English definitions', () => {
     test('Requires a final period and treats line breaks as whitespace', async () => {
         await (0, helper_1.activate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma unidade',
-            'é um número.',
-            'Uma incompleta é um número'
+            'An unidade',
+            'is an número.',
+            'An incompleta is an número'
         ].join('\n'));
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
@@ -815,19 +815,19 @@ suite('Plain English definitions', () => {
     test('Parses structure fields separated by commas and conjunctions', async () => {
         await (0, helper_1.activate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um octeto é um byte.',
-            'Um número é uma estrutura com',
-            '  Um octeto denominado primeiro byte,',
-            '  Um octeto denominado segundo byte,',
-            '  Um octeto denominado terceiro byte e',
-            '  Um octeto denominado quarto byte.',
-            'Uma word é uma estrutura com',
-            '  Um byte denominado byte inicial e',
-            '  Um byte denominado byte final .'
+            'An octeto is an byte.',
+            'An número is an record com',
+            '  An octeto called primeiro byte,',
+            '  An octeto called segundo byte,',
+            '  An octeto called terceiro byte e',
+            '  An octeto called quarto byte.',
+            'An word is an record com',
+            '  An byte called byte inicial e',
+            '  An byte called byte final .'
         ].join('\n'));
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
-        const fieldTypeOffsets = [...text.matchAll(/octeto denominado/gu)]
+        const fieldTypeOffsets = [...text.matchAll(/octeto called/gu)]
             .map(match => match.index);
         assert.equal(fieldTypeOffsets.length, 4);
         for (const offset of fieldTypeOffsets) {
@@ -840,15 +840,15 @@ suite('Plain English definitions', () => {
     test('Parses singular and plural field markers and type names', async () => {
         await (0, helper_1.activate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma unidade é uma estrutura.',
-            'Uma medida é uma estrutura com',
-            '  Uma unidade denominada unidade base,',
-            '  Umas unidades denominadas unidades adicionais e',
-            '  Uma unidade denominada unidade final.'
+            'An unidade is an record.',
+            'An medida is an record com',
+            '  An unidade called unidade base,',
+            '  Some unidades called unidades adicionais e',
+            '  An unidade called unidade final.'
         ].join('\n'));
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
-        const pluralTypeOffset = text.indexOf('unidades denominadas') + 3;
+        const pluralTypeOffset = text.indexOf('unidades called') + 3;
         const definitions = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, document.positionAt(pluralTypeOffset));
         assert.ok(definitions);
         assert.equal(definitions.length, 1);
@@ -858,15 +858,15 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma posição é uma estrutura.',
-            'Uma localização é uma estrutura com Uma posição denominada posição X, Uma posição denominada posição Y.',
-            'Um retângulo é uma estrutura com Uma posição denominada posição X1, Uma posição denominada posição X2.',
-            'A localização é uma localização.',
-            'Função para que se atribua o centro dum retângulo para uma localização:',
+            'An posição is an record.',
+            'An localização is an record com An posição called posição X, An posição called posição Y.',
+            'An retângulo is an record com An posição called posição X1, An posição called posição X2.',
+            'The localização is an localização.',
+            'Função To atribua o centro dum retângulo para an localização:',
             '  Atribua a posição X1 deste retângulo mais a posição X2 deste retângulo à posição X desta localização.',
-            'para que se consuma uma localização:',
+            'To consuma an localização:',
             '  Retorne.',
-            'para que se faça algo com um retângulo:',
+            'To faça algo com an retângulo:',
             '  Consuma o centro deste retângulo.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -876,30 +876,30 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um ponteiro é uma estrutura.',
-            'Uma lista é um ponteiro para uma lista estruturada.',
-            'Uma lista estruturada é uma estrutura com',
-            '  Uma lista denominada lista posterior e',
-            '  Uma lista denominada lista anterior.',
-            'Um número é uma estrutura.',
-            'Um twip é um número.',
-            'Uma coordenada é um twip.',
-            'Uma caixa é uma estrutura com',
-            '  Uma coordenada denominada coordenada X e',
-            '  Uma coordenada denominada coordenada Y.',
-            'Uma localização é uma estrutura com',
-            '  Uma coordenada denominada coordenada X e',
-            '  Uma coordenada denominada coordenada Y.',
-            'Um polígono é uma lista com uns vértices.',
-            'Um vértice é uma lista com',
-            '  Uma caixa denominada caixa,',
-            '  Uma coordenada denominada coordenada X,',
-            '  Uma coordenada denominada coordenada Y,',
-            '  Uma localização sob a coordenada X.',
-            'para que se atribua o centro duma caixa para uma localização: retorne.',
-            'para que se centralize um polígono em uma caixa:',
-            '  Atribua a coordenada Y deste centro desta caixa deste polígono para um número.',
-            'para que se atribua um número para um segundo número: retorne.'
+            'An ponteiro is an record.',
+            'An thing is an ponteiro para an thing estruturada.',
+            'An thing estruturada is an record com',
+            '  An thing called thing posterior e',
+            '  An thing called thing anterior.',
+            'An número is an record.',
+            'An twip is an número.',
+            'An coordenada is an twip.',
+            'An caixa is an record com',
+            '  An coordenada called coordenada X e',
+            '  An coordenada called coordenada Y.',
+            'An localização is an record com',
+            '  An coordenada called coordenada X e',
+            '  An coordenada called coordenada Y.',
+            'An polígono is an thing com uns vértices.',
+            'An vértice is an thing com',
+            '  An caixa called caixa,',
+            '  An coordenada called coordenada X,',
+            '  An coordenada called coordenada Y,',
+            '  An localização sob a coordenada X.',
+            'To atribua o centro duma caixa para an localização: retorne.',
+            'To centralize an polígono em an caixa:',
+            '  Atribua a coordenada Y deste centro desta caixa deste polígono para an número.',
+            'To atribua an número para an segundo número: retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -914,16 +914,16 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma posição é uma estrutura.',
-            'Um retângulo é uma estrutura.',
-            'Função para que se atribua o centro dum byte para uma posição:',
+            'An posição is an record.',
+            'An retângulo is an record.',
+            'Função To atribua o centro dum byte para an posição:',
             '  Retorne.',
-            'Função para que se atribua o raio dum polígono para uma posição:',
+            'Função To atribua o raio dum polígono para an posição:',
             '  Retorne.',
-            'Função para que se calcule o diâmetro dum retângulo para uma posição:',
+            'Função To calcule o diâmetro dum retângulo para an posição:',
             '  Retorne.',
-            'para que se faça algo com um retângulo:',
-            '  Atribua o diâmetro deste retângulo para uma posição.'
+            'To faça algo com an retângulo:',
+            '  Atribua o diâmetro deste retângulo para an posição.'
         ].join('\n'));
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
@@ -935,33 +935,33 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um caractere é um byte.',
-            'Um ponteiro é uma estrutura.',
-            'Um pchar é um ponteiro para um caractere.',
-            'Um número é uma estrutura.',
-            'Uma string é uma estrutura com',
-            '  Um caractere inicial,',
-            '  Um caractere final.',
-            'Um caractere inicial é um ponteiro para um byte.',
-            'Um caractere final é um ponteiro para um byte.',
-            'O conteúdo é uma string igual a "conteúdo".',
-            'A magnitude é uma string igual a "magnitude".',
-            'O endereçamento é uma string igual a "endereçamento".',
-            'Rotina para que se faça algo com um caractere:',
-            '  Atribua o endereçamento deste caractere para um pchar denominado endereço.',
-            '  Atribua "oi" para uma string.',
-            '  Atribua a magnitude desta string para um número denominado tamanho.',
-            'Rotina para que se use um número:',
+            'An caractere is an byte.',
+            'An ponteiro is an record.',
+            'An pchar is an ponteiro para an caractere.',
+            'An número is an record.',
+            'An string is an record com',
+            '  An caractere inicial,',
+            '  An caractere final.',
+            'An caractere inicial is an ponteiro para an byte.',
+            'An caractere final is an ponteiro para an byte.',
+            'The conteúdo is an string igual a "conteúdo".',
+            'The magnitude is an string igual a "magnitude".',
+            'The endereçamento is an string igual a "endereçamento".',
+            'Rotina To faça algo com an caractere:',
+            '  Atribua o endereçamento deste caractere para an pchar called endereço.',
+            '  Atribua "oi" para an string.',
+            '  Atribua a magnitude desta string para an número called tamanho.',
+            'Rotina To use an número:',
             '  Retorne.',
-            'Rotina para que se use um byte:',
+            'Rotina To use an byte:',
             '  Retorne.',
-            'Um ppcinicial é um ponteiro para um caractere inicial.',
-            'Rotina para que se use um ppcinicial:',
+            'An ppcinicial is an ponteiro para an caractere inicial.',
+            'Rotina To use an ppcinicial:',
             '  Retorne.',
-            'Rotina para que se faça algo com uma string:',
-            '  Atribua o conteúdo deste caractere inicial desta string para um byte denominado valor.',
-            '  Atribua a magnitude deste caractere inicial desta string para um número denominado tamanho do caractere.',
-            '  Atribua o endereçamento deste caractere inicial desta string para um pchar denominado endereço do caractere.',
+            'Rotina To faça algo com an string:',
+            '  Atribua o conteúdo deste caractere inicial desta string para an byte called valor.',
+            '  Atribua a magnitude deste caractere inicial desta string para an número called tamanho do caractere.',
+            '  Atribua o endereçamento deste caractere inicial desta string para an pchar called endereço do caractere.',
             '  Use a magnitude deste caractere inicial desta string.',
             '  Use o conteúdo deste caractere inicial desta string.',
             '  Use o endereçamento deste caractere inicial desta string.',
@@ -974,14 +974,14 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um ponteiro é uma estrutura.',
-            'Um endereço de byte é um ponteiro para um byte.',
-            'Um endereço do caractere é um endereço de byte.',
-            'Um número é uma estrutura.',
-            'O caractere NULL é um byte igual a 0.',
-            'para que se faça algo com um endereço do caractere:',
+            'An ponteiro is an record.',
+            'An endereço de byte is an ponteiro para an byte.',
+            'An endereço do caractere is an endereço de byte.',
+            'An número is an record.',
+            'The caractere NULL is an byte igual a 0.',
+            'To faça algo com an endereço do caractere:',
             '  Se o conteúdo deste endereço do caractere for o caractere null, retorne.',
-            'Função para que se determine se um byte é um segundo byte:',
+            'Função To determine se an byte is an segundo byte:',
             '  Diga sim.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -997,21 +997,21 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'para que se atribua um byte para uma string:',
-            '  Atribua 1 para uma quantidade de caracteres.',
+            'To atribua an byte para an string:',
+            '  Atribua 1 para an quantidade de caracteres.',
             '  Reaponte o caractere inicial desta string usando a quantidade de caracteres.',
             '',
-            'para que se reaponte um ponteiro usando uma quantidade de bytes: retorne.',
+            'To reaponte an ponteiro usando an quantidade de bytes: retorne.',
             '',
-            'Uma string é uma estrutura com um caractere inicial e um caractere final.',
-            'Um caractere inicial é um ponteiro para um byte.',
-            'Um caractere final é um ponteiro para um byte.',
-            'Uma quantidade de caracteres é uns twips.',
-            'Um twip é um número.',
-            'Uma quantidade de bytes é uma contagem.',
-            'Uma contagem é um número.',
-            'Um número é uma estrutura.',
-            'Um ponteiro é uma estrutura.'
+            'An string is an record com an caractere inicial e an caractere final.',
+            'An caractere inicial is an ponteiro para an byte.',
+            'An caractere final is an ponteiro para an byte.',
+            'An quantidade de caracteres is uns twips.',
+            'An twip is an número.',
+            'An quantidade de bytes is an contagem.',
+            'An contagem is an número.',
+            'An número is an record.',
+            'An ponteiro is an record.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -1026,15 +1026,15 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um caractere é um byte.',
-            'Um ponteiro é uma estrutura.',
-            'Um endereço do caractere é um ponteiro para um caractere.',
-            'Uma coisa é uma estrutura com',
-            '  123 bytes denominados dados.',
-            'para que se faça algo com uma coisa:',
-            '  Atribua o endereçamento destes dados desta coisa para um endereço do caractere.',
+            'An caractere is an byte.',
+            'An ponteiro is an record.',
+            'An endereço do caractere is an ponteiro para an caractere.',
+            'An coisa is an record com',
+            '  123 bytes called dados.',
+            'To faça algo com an coisa:',
+            '  Atribua o endereçamento destes dados desta coisa para an endereço do caractere.',
             '  Use o endereçamento destes dados desta coisa.',
-            'para que se use um ponteiro: retorne.'
+            'To use an ponteiro: retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -1048,25 +1048,25 @@ suite('Plain English definitions', () => {
     test('Parses union fields introduced by sob without absorbing the target into the field name', async () => {
         await (0, helper_1.activate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma word é uma estrutura com',
-            '  Um byte denominado byte inicial e',
-            '  Um byte denominado byte final.',
-            'Um número é uma estrutura com',
-            '  Um byte denominado primeiro byte,',
-            '  Um byte denominado segundo byte,',
-            '  Um byte denominado terceiro byte,',
-            '  Um byte denominado quarto byte,',
-            '  Uma word denominada word de ordem inferior sob o primeiro byte,',
-            '  Uma word denominada word de ordem superior sob o terceiro byte,',
-            '  Uma word denominada palavra baixa sob a primeira word,',
-            '  Uma word denominada palavra alta sob a segunda word,',
-            '  Uma word denominada palavras baixas sob os primeiros bytes,',
-            '  Uma word denominada palavras altas sob os últimos bytes.',
-            'Uma medida é um número.'
+            'An word is an record com',
+            '  An byte called byte inicial e',
+            '  An byte called byte final.',
+            'An número is an record com',
+            '  An byte called primeiro byte,',
+            '  An byte called segundo byte,',
+            '  An byte called terceiro byte,',
+            '  An byte called quarto byte,',
+            '  An word called word de ordem inferior sob o primeiro byte,',
+            '  An word called word de ordem superior sob o terceiro byte,',
+            '  An word called palavra baixa sob a primeira word,',
+            '  An word called palavra alta sob a segunda word,',
+            '  An word called palavras baixas sob os primeiros bytes,',
+            '  An word called palavras altas sob os últimos bytes.',
+            'An medida is an número.'
         ].join('\n'));
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
-        const unionTypeOffsets = [...text.matchAll(/word denominada/gu)]
+        const unionTypeOffsets = [...text.matchAll(/word called/gu)]
             .map(match => match.index + 2);
         assert.equal(unionTypeOffsets.length, 6);
         for (const offset of unionTypeOffsets) {
@@ -1085,11 +1085,11 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura com',
+            'An número is an record com',
             '  4 bytes,',
             '  4 palavras.',
-            'Um tipo de exemplo é uma estrutura com',
-            '  32 bytes denominados bytes de teste.'
+            'An type de exemplo is an record com',
+            '  32 bytes called bytes de teste.'
         ].join('\n'));
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
@@ -1098,7 +1098,7 @@ suite('Plain English definitions', () => {
         assert.equal(diagnostics[0].message, 'Only contiguous arrays of byte are supported.');
         assert.deepEqual(diagnostics[0].range, new vscode.Range(new vscode.Position(2, 4), new vscode.Position(2, 12)));
         const symbols = await vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', docUri);
-        const namedByteArray = symbols?.find(symbol => symbol.name === 'tipo de exemplo')
+        const namedByteArray = symbols?.find(symbol => symbol.name === 'type de exemplo')
             ?.children?.find(symbol => symbol.name === 'bytes de teste');
         assert.ok(namedByteArray);
         assert.equal(namedByteArray.detail, '32 bytes');
@@ -1107,14 +1107,14 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma estrutura de exemplo é uma estrutura com',
+            'An record de exemplo is an record com',
             '  3 bytes,',
-            '  Um byte denominado x,',
+            '  An byte called x,',
             '  1 byte.',
             '',
-            'Uma nova estrutura de exemplo é uma estrutura com',
+            'An nova record de exemplo is an record com',
             '  3 bytes,',
-            '  1 byte denominado x,',
+            '  1 byte called x,',
             '  1 byte.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -1123,17 +1123,17 @@ suite('Plain English definitions', () => {
     test('Infers field names and resolves type aliases from their longest suffix', async () => {
         await (0, helper_1.activate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um octeto é um byte.',
-            'Uma string é uma estrutura.',
-            'Um número é uma estrutura com',
-            '  Um primeiro byte,',
-            '  Um segundo byte,',
-            '  Um terceiro byte e',
-            '  Um quarto byte.',
-            'Uma caixa é uma estrutura com Um primeiro\tocteto e Um octeto denominado explícito.',
-            'Uma pessoa é uma estrutura com',
-            '  Uma string e',
-            '  Um número.'
+            'An octeto is an byte.',
+            'An string is an record.',
+            'An número is an record com',
+            '  An primeiro byte,',
+            '  An segundo byte,',
+            '  An terceiro byte e',
+            '  An quarto byte.',
+            'An caixa is an record com An primeiro\tocteto e An octeto called explícito.',
+            'An person is an record com',
+            '  An string e',
+            '  An número.'
         ].join('\n'));
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
@@ -1143,13 +1143,13 @@ suite('Plain English definitions', () => {
         assert.equal(byteDefinition.length, 1);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma repetida é uma estrutura com',
-            '  Um byte,',
-            '  Um byte.',
-            'Uma palavra é uma estrutura.',
-            'Uma inválida é uma estrutura com',
-            '  Um campo inexistente e',
-            '  Uma palavra de ordem inferior.'
+            'An repetida is an record com',
+            '  An byte,',
+            '  An byte.',
+            'An palavra is an record.',
+            'An inválida is an record com',
+            '  An campo inexistente e',
+            '  An palavra de ordem inferior.'
         ].join('\n'));
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
@@ -1160,19 +1160,19 @@ suite('Plain English definitions', () => {
     test('Treats complete multi-word field names as a single definition reference', async () => {
         await (0, helper_1.activate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma word é uma estrutura.',
-            'Uma word de ordem inferior é uma word.',
-            'Uma word de ordem superior é uma word.',
-            'Um número é uma estrutura com',
-            '  Uma word denominada word de ordem inferior,',
-            '  Uma word denominada word de ordem superior.',
-            'Uma estrutura de exemplo é uma estrutura com',
-            '  Um número,',
-            '  Um segundo número.'
+            'An word is an record.',
+            'An word de ordem inferior is an word.',
+            'An word de ordem superior is an word.',
+            'An número is an record com',
+            '  An word called word de ordem inferior,',
+            '  An word called word de ordem superior.',
+            'An record de exemplo is an record com',
+            '  An número,',
+            '  An segundo número.'
         ].join('\n'));
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
-        const lowerFieldName = text.indexOf('word de ordem inferior', text.indexOf('Uma word denominada'));
+        const lowerFieldName = text.indexOf('word de ordem inferior', text.indexOf('An word called'));
         for (const word of ['word', 'de', 'ordem', 'inferior']) {
             const wordOffset = text.indexOf(word, lowerFieldName);
             const definition = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, document.positionAt(wordOffset));
@@ -1192,12 +1192,12 @@ suite('Plain English definitions', () => {
     test('Parses reference field markers as field terminators, not navigable names', async () => {
         await (0, helper_1.activate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Um marcador do pdf é uma estrutura.',
-            'Um pdf state é uma estrutura com',
-            '  Um marcador do pdf denominado marcador (referência),',
-            '  Um segundo número (referência) e',
-            '  Um número denominado número armazenado.'
+            'An número is an record.',
+            'An marcador do pdf is an record.',
+            'An pdf state is an record com',
+            '  An marcador do pdf called marcador (referência),',
+            '  An segundo número (referência) e',
+            '  An número called número armazenado.'
         ].join('\n'));
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
@@ -1224,8 +1224,8 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um dígito binário é um byte.',
-            'Uma caractere é um digito binario.'
+            'An dígito binário is an byte.',
+            'An caractere is an digito binario.'
         ].join('\n'));
         await diagnosticsUpdated;
         const document = await vscode.workspace.openTextDocument(docUri);
@@ -1243,12 +1243,12 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma cor é uma estrutura.',
-            'Uma aba é uma estrutura.',
-            'Um número é uma estrutura.',
-            'A cor do ambiente de trabalho é uma cor.',
-            'A aba atual é uma aba.',
-            'O número é um número.',
+            'An cor is an record.',
+            'An aba is an record.',
+            'An número is an record.',
+            'The cor do ambiente de trabalho is an cor.',
+            'The aba atual is an aba.',
+            'The número is an número.',
             'AS CORES DO AMBIENTE SÃO UMAS CORES.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -1263,7 +1263,7 @@ suite('Plain English definitions', () => {
     test('Reports global variables with unknown types', async () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
-        await (0, helper_1.setTestContent)('A cor atual é uma cor inexistente.');
+        await (0, helper_1.setTestContent)('The cor atual is an cor inexistente.');
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
         assert.equal(diagnostics.length, 1);
@@ -1273,21 +1273,21 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma fração é uma estrutura.',
-            'Uma string é uma estrutura.',
-            'Um byte é uma estrutura.',
-            'Um texto hexadecimal é uma estrutura.',
-            'Um sinalizador é uma estrutura.',
-            'A fração simples é uma fração igual a 123.',
-            'A fração negativa é uma fração igual a -67.',
-            'A razão é uma fração igual a +9/-5.',
-            'O número misto é uma fração igual a -2+-7/-1.',
-            'O código é um texto hexadecimal igual a $BeBaC0cA.',
-            'O servidor SMTP é uma string igual a "localhost".',
-            'O texto citado é uma string igual a "Ele disse:""Olá. João""".',
-            'As aspas duplas são um byte igual a 34.',
-            "A letra 'É' maiúscula é um byte igual a 201.",
-            "O 'É' maiúsculo é um byte igual a 201."
+            'An fração is an record.',
+            'An string is an record.',
+            'An byte is an record.',
+            'An texto hexadecimal is an record.',
+            'An sinalizador is an record.',
+            'The fração simples is an fração igual a 123.',
+            'The fração negativa is an fração igual a -67.',
+            'The razão is an fração igual a +9/-5.',
+            'The número misto is an fração igual a -2+-7/-1.',
+            'The código is an texto hexadecimal igual a $BeBaC0cA.',
+            'The servidor SMTP is an string igual a "localhost".',
+            'The texto citado is an string igual a "Ele disse:""Olá. João""".',
+            'The aspas duplas são an byte igual a 34.',
+            "The letra 'É' maiúscula is an byte igual a 201.",
+            "The 'É' maiúsculo is an byte igual a 201."
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -1296,16 +1296,16 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um ponteiro é uma estrutura.',
-            'O ponteiro nulo é um ponteiro igual a nulo.',
-            'Rotina para que se consuma um ponteiro:',
+            'An ponteiro is an record.',
+            'The ponteiro nulo is an ponteiro igual a nulo.',
+            'Rotina To consuma an ponteiro:',
             '  Retorne.',
-            'Rotina para que se faça algo com um ponteiro:',
+            'Rotina To faça algo com an ponteiro:',
             '  Atribua nulo ao ponteiro.',
             '  Consuma nulo.',
             '  Processe "lib.dll" "consume" com nulo e nula e nulos e nulas e inexistente e inexistentes e zerado e nil.',
             '  Se o ponteiro for inexistente, retorne.',
-            'Função para que se determine se um ponteiro é um segundo ponteiro:',
+            'Função To determine se an ponteiro is an segundo ponteiro:',
             '  Diga sim.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -1315,11 +1315,11 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma fração é uma estrutura.',
-            'Uma string é uma estrutura.',
-            'A fora de faixa é uma fração igual a 2147483648.',
-            'A sintaxe incorreta é uma fração igual a 2-7/1.',
-            'A stringcomtab é uma string igual a "texto\ttab".'
+            'An fração is an record.',
+            'An string is an record.',
+            'The fora de faixa is an fração igual a 2147483648.',
+            'The sintaxe incorreta is an fração igual a 2-7/1.',
+            'The stringcomtab is an string igual a "texto\ttab".'
         ].join('\n'));
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
@@ -1330,15 +1330,15 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'O maior número é 2147483647.',
-            'O número pi é 355/113.',
-            'O servidor SMTP é "localhost".',
-            'As aspas duplas são 34.',
-            'O texto CRLF é $0D0A.',
-            'O sinalizador de problemas é 0.',
-            'O número negativo é -2147483648.',
-            'O número misto é -2+-7/-1.'
+            'An número is an record.',
+            'The maior número is 2147483647.',
+            'The número pi is 355/113.',
+            'The servidor SMTP is "localhost".',
+            'The aspas duplas são 34.',
+            'The texto CRLF is $0D0A.',
+            'The sinalizador de problemas is 0.',
+            'The número negativo is -2147483648.',
+            'The número misto is -2+-7/-1.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -1351,16 +1351,16 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um endereço é uma estrutura.',
-            'Um sinalizador é uma estrutura.',
-            'Um sinalizador de erros é uma estrutura.',
-            'Uma mensagem de erro é uma estrutura.',
-            'Uma listagem é uma estrutura.',
-            'O compilador é uma estrutura com',
-            '  Um endereço denominado endereço da pasta,',
-            '  Um sinalizador de erros,',
-            '  Uma mensagem de erro e',
-            '  Uma listagem (referência).'
+            'An endereço is an record.',
+            'An sinalizador is an record.',
+            'An sinalizador de erros is an record.',
+            'An mensagem de erro is an record.',
+            'An listagem is an record.',
+            'The compilador is an record com',
+            '  An endereço called endereço da pasta,',
+            '  An sinalizador de erros,',
+            '  An mensagem de erro e',
+            '  An listagem (referência).'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -1371,7 +1371,7 @@ suite('Plain English definitions', () => {
         assert.ok(aliasDefinition);
         assert.equal(aliasDefinition.length, 1);
         assert.equal(aliasDefinition[0].range.start.line, 2);
-        const explicitlyNamedTypeOffset = text.indexOf('endereço denominado') + 2;
+        const explicitlyNamedTypeOffset = text.indexOf('endereço called') + 2;
         const explicitlyNamedDefinition = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, document.positionAt(explicitlyNamedTypeOffset));
         assert.ok(explicitlyNamedDefinition);
         assert.equal(explicitlyNamedDefinition.length, 1);
@@ -1384,25 +1384,25 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura. \\ comentário com ponto.',
-            'Uma string é uma estrutura.',
-            'Uma word é uma estrutura com',
-            '  Um byte denominado byte [comentário. e é um tipo] inicial e',
-            '  Um número.',
-            'O compilador é uma estrutura com',
-            '  Um número denominado contador [comentário com ponto.].',
-            'A mensagem é uma string igual a "texto [literal] \\ literal". \\ comentário final.'
+            'An número is an record. \\ comentário com ponto.',
+            'An string is an record.',
+            'An word is an record com',
+            '  An byte called byte [comentário. e is an type] inicial e',
+            '  An número.',
+            'The compilador is an record com',
+            '  An número called contador [comentário com ponto.].',
+            'The mensagem is an string igual a "texto [literal] \\ literal". \\ comentário final.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
-        const numberOffset = text.indexOf('número', text.indexOf('Um número.'));
+        const numberOffset = text.indexOf('número', text.indexOf('An número.'));
         const typeDefinition = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, document.positionAt(numberOffset + 2));
         assert.ok(typeDefinition);
         assert.equal(typeDefinition.length, 1);
         assert.equal(typeDefinition[0].range.start.line, 0);
-        const commentOffset = text.indexOf('[comentário', text.indexOf('Um byte denominado'));
+        const commentOffset = text.indexOf('[comentário', text.indexOf('An byte called'));
         const commentDefinition = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, document.positionAt(commentOffset + 3));
         assert.deepEqual(commentDefinition, []);
     });
@@ -1410,8 +1410,8 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         const source = [
-            'Um número é uma estrutura [TAB\tCR\rLF\n]. \\ comentário de linha\r\n',
-            'A medida é um número.'
+            'An número is an record [TAB\tCR\rLF\n]. \\ comentário de linha\r\n',
+            'The medida is an número.'
         ].join('');
         await (0, helper_1.setTestContent)(source);
         await diagnosticsUpdated;
@@ -1441,12 +1441,12 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Rotina para que se calcule o IMC do usuário usando um número denominado peso e um segundo número retornando um número denominado IMC:',
+            'An número is an record.',
+            'Rotina To calcule o IMC do usuário usando an número called peso e an segundo número retornando an número called IMC:',
             '  código normal do corpo da rotina',
-            'para que se Baz;',
-            'para que se Bar;',
-            'para que se Foo:',
+            'To Baz;',
+            'To Bar;',
+            'To Foo:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -1454,9 +1454,9 @@ suite('Plain English definitions', () => {
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
         const parameterOffsets = [
-            text.indexOf('número denominado peso') + 2,
+            text.indexOf('número called peso') + 2,
             text.indexOf('segundo número') + 10,
-            text.lastIndexOf('número denominado IMC') + 2
+            text.lastIndexOf('número called IMC') + 2
         ];
         for (const offset of parameterOffsets) {
             const definition = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, document.positionAt(offset));
@@ -1469,16 +1469,16 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma string é uma estrutura.',
-            'Um número é uma estrutura.',
-            'Uma quantidade de caracteres é um número.',
-            'Uma segunda quantidade de caracteres é um número.',
-            'Um texto hexadecimal é uma estrutura.',
-            'Uma tabela de tradução é um texto hexadecimal.',
-            'Rotina para que se compare uma string com uma segunda string usando uma quantidade de caracteres e uma segunda quantidade de caracteres retornando um número:',
+            'An string is an record.',
+            'An número is an record.',
+            'An quantidade de caracteres is an número.',
+            'An segunda quantidade de caracteres is an número.',
+            'An texto hexadecimal is an record.',
+            'An tabela de tradução is an texto hexadecimal.',
+            'Rotina To compare an string com an segunda string usando an quantidade de caracteres e an segunda quantidade de caracteres retornando an número:',
             '  Compare a string com a segunda string usando a quantidade de caracteres e a segunda quantidade de caracteres e a tabela de caracteres minúsculos ascii retornando o número.',
-            'Rotina para que se compare uma string com uma segunda string usando uma quantidade de caracteres e uma segunda quantidade de caracteres e uma tabela de tradução retornando um número: retorne.',
-            'A tabela de caracteres minúsculos ascii é uma tabela de tradução igual a $0.'
+            'Rotina To compare an string com an segunda string usando an quantidade de caracteres e an segunda quantidade de caracteres e an tabela de tradução retornando an número: retorne.',
+            'The tabela de caracteres minúsculos ascii is an tabela de tradução igual a $0.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -1493,13 +1493,13 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um byte é uma estrutura.',
-            'para que se Foo:',
+            'An byte is an record.',
+            'To Foo:',
             '  corpo da rotina sem delimitador de bloco',
-            'Um identificador é um byte.',
-            'para que se Bar:',
+            'An identificador is an byte.',
+            'To Bar:',
             '  corpo da segunda rotina',
-            'A variável global é um identificador.'
+            'The variável global is an identificador.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -1514,7 +1514,7 @@ suite('Plain English definitions', () => {
     test('Reports unknown types used in routine parameters and return values', async () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
-        await (0, helper_1.setTestContent)('para que se processe usando um tipo inexistente denominado entrada retornando uma saída inexistente:\n  alguma instrução.');
+        await (0, helper_1.setTestContent)('To processe usando an type inexistente called entrada retornando an saída inexistente:\n  alguma instrução.');
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
         assert.equal(diagnostics.filter(diagnostic => diagnostic.message.includes('Unknown routine parameter type')).length, 2);
@@ -1523,8 +1523,8 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um tipo usando reservado é uma estrutura.',
-            'A variável retornando reservado é um tipo usando reservado.'
+            'An type usando reservado is an record.',
+            'The variável retornando reservado is an type usando reservado.'
         ].join('\n'));
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
@@ -1535,13 +1535,13 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'O caractere EM é um byte igual a 25.',
-            'A letra E maiúscula é um byte igual a 69.',
-            "O 'E' maiúsculo é um byte igual a 69.",
-            'O e minúsculo é um byte igual a 101.',
-            'O sinal de mais-ou-menos é um byte igual a 177.',
-            'O little-e-acute byte é um byte igual a 233.',
-            'A tecla E/e é uma tecla igual a 69.'
+            'The caractere EM is an byte igual a 25.',
+            'The letra E maiúscula is an byte igual a 69.',
+            "The 'E' maiúsculo is an byte igual a 69.",
+            'The e minúsculo is an byte igual a 101.',
+            'The sinal de mais-ou-menos is an byte igual a 177.',
+            'The little-e-acute byte is an byte igual a 233.',
+            'The tecla E/e is an tecla igual a 69.'
         ].join('\n'));
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
@@ -1551,11 +1551,11 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um tipo: inválido é uma estrutura.',
-            'Um tipo é uma estrutura.',
-            'A variável; inválida é um tipo.',
-            'para que se nome alternativo;',
-            'para que se nome principal:'
+            'An type: inválido is an record.',
+            'An type is an record.',
+            'The variável; inválida is an type.',
+            'To nome alternativo;',
+            'To nome principal:'
         ].join('\n'));
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
@@ -1568,15 +1568,15 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Rotina para que se Foo:',
+            'An número is an record.',
+            'Rotina To Foo:',
             '  Bar 123.',
-            'Rotina para que se Bar um número:',
+            'Rotina To Bar an número:',
             '  Baz o número.',
             '  Baz este número.',
-            'Rotina para que se Baz um número:',
+            'Rotina To Baz an número:',
             '  Escreva este número para StdOut.',
-            'Rotina para que se Baz o número:',
+            'Rotina To Baz o número:',
             '  Escreva 456 para StdOut.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -1599,18 +1599,18 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma cifra binária é um byte.',
-            'Uma cifra hexadecimal é um byte.',
-            'Uma string é uma estrutura.',
-            'Rotina para que se receba um byte:',
+            'An cifra binária is an byte.',
+            'An cifra hexadecimal is an byte.',
+            'An string is an record.',
+            'Rotina To receba an byte:',
             '  Retorne.',
-            'Rotina para que se receba uma cifra hexadecimal:',
+            'Rotina To receba an cifra hexadecimal:',
             '  Retorne.',
-            'Rotina para que se receba uma string:',
+            'Rotina To receba an string:',
             '  Retorne.',
-            'Rotina para que se teste com uma string:',
-            '  Receba a string tal como uma cifra binária.',
-            '  Receba a string tal qual uma cifra hexadecimal.',
+            'Rotina To teste com an string:',
+            '  Receba a string tal como an cifra binária.',
+            '  Receba a string tal qual an cifra hexadecimal.',
             '  Receba a string.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -1635,22 +1635,22 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma caixa é uma estrutura.',
-            'A janela é uma caixa.',
-            'Rotina para que se centralize uma caixa:',
+            'An caixa is an record.',
+            'The janela is an caixa.',
+            'Rotina To centralize an caixa:',
             '  Retorne.',
-            'Rotina para que se centralize uma caixa (horizontalmente):',
+            'Rotina To centralize an caixa (horizontalmente):',
             '  Retorne.',
-            'Rotina para que se centralize uma caixa (verticalmente):',
+            'Rotina To centralize an caixa (verticalmente):',
             '  Retorne.',
-            'Rotina para que se finalize (itere uma string',
+            'Rotina To finalize (itere an string',
             '  decodifique):',
             '  Retorne.',
-            'Rotina para que se teste:',
+            'Rotina To teste:',
             '  Centralize a janela.',
             '  Centralize a janela (horizontalmente).',
             '  Centralize a janela (verticalmente).',
-            '  Finalize (itere uma string',
+            '  Finalize (itere an string',
             '    decodifique).'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -1661,7 +1661,7 @@ suite('Plain English definitions', () => {
             { reference: 'Centralize a janela.', expectedLine: 2 },
             { reference: 'Centralize a janela (horizontalmente)', expectedLine: 4 },
             { reference: 'Centralize a janela (verticalmente)', expectedLine: 6 },
-            { reference: 'Finalize (itere uma string', expectedLine: 8 }
+            { reference: 'Finalize (itere an string', expectedLine: 8 }
         ];
         for (const testCase of cases) {
             const offset = text.indexOf(testCase.reference, text.indexOf('teste'));
@@ -1674,7 +1674,7 @@ suite('Plain English definitions', () => {
     test('Emits a hint when a routine body contains no statements', async () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
-        await (0, helper_1.setTestContent)('Rotina para que se vazia:\n  [apenas comentário]');
+        await (0, helper_1.setTestContent)('Rotina To vazia:\n  [apenas comentário]');
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
         assert.equal(diagnostics.length, 1);
@@ -1685,13 +1685,13 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Rotina para que se foo um número denominado quantidade;',
-            'Rotina para que se bar um número denominado valor;',
-            'Rotina para que se foo um número denominado contagem:',
+            'An número is an record.',
+            'Rotina To foo an número called quantidade;',
+            'Rotina To bar an número called valor;',
+            'Rotina To foo an número called contagem:',
             '  alguma instrução.',
-            'Rotina para que se baz:',
-            'Rotina para que se qux:',
+            'Rotina To baz:',
+            'Rotina To qux:',
             '  alguma instrução.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -1708,9 +1708,9 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'para que se escolha aleatoriamente um número desde um segundo número para um terceiro número;',
-            'para que se escolha aleatoriamente um número entre um segundo número e um terceiro número: retorne.'
+            'An número is an record.',
+            'To escolha aleatoriamente an número desde an segundo número para an terceiro número;',
+            'To escolha aleatoriamente an número entre an segundo número e an terceiro número: retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.equal(vscode.languages.getDiagnostics(docUri).filter(diagnostic => diagnostic.message.includes('semantically equivalent')).length, 0);
@@ -1719,17 +1719,17 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma bola é uma estrutura.',
-            'Uma mesa é uma estrutura.',
-            'A bola é uma bola.',
-            'A mesa é uma mesa.',
-            'Rotina para que se faça algo com uma bola e uma mesa:',
+            'An bola is an record.',
+            'An mesa is an record.',
+            'The bola is an bola.',
+            'The mesa is an mesa.',
+            'Rotina To faça algo com an bola e an mesa:',
             '  Coloque a bola sobre a mesa.',
-            'para que se coloque uma bola uma mesa:',
+            'To coloque an bola an mesa:',
             '  Retorne.',
-            'para que se coloque uma bola sob uma mesa:',
+            'To coloque an bola sob an mesa:',
             '  Retorne.',
-            'para que se coloque uma bola sobre uma mesa:',
+            'To coloque an bola sobre an mesa:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -1745,15 +1745,15 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma lista é uma estrutura.',
-            'Um quora é uma lista.',
-            'Um terminal é uma estrutura com uns quoras.',
-            'Rotina para que se adicione um quora para um terminal:',
+            'An thing is an record.',
+            'An quora is an thing.',
+            'An terminal is an record com uns quoras.',
+            'Rotina To adicione an quora para an terminal:',
             '  Acrescente o quora para o quora deste terminal.',
             '  Se o terminal não estiver totalmente preenchido, retorne.',
-            'Rotina para que se acrescente um quora para um segundo quora:',
+            'Rotina To acrescente an quora para an segundo quora:',
             '  Retorne.',
-            'Função para que se determine se um terminal está totalmente preenchido:',
+            'Função To determine se an terminal está totalmente preenchido:',
             '  Diga sim.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -1763,9 +1763,9 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se baz;',
-            'Rotina para que se bar:',
-            'Rotina para que se foo:'
+            'Rotina To baz;',
+            'Rotina To bar:',
+            'Rotina To foo:'
         ].join('\n'));
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
@@ -1779,13 +1779,13 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se execute:',
+            'Rotina To execute:',
             '  Decodifique $8B8508000000.',
             '  Decodifique a letra.',
             '  Decodifique 123.',
             '  Decodifique "oi".',
             '  Decodifique.',
-            'Rotina para que se decodifique a letra:',
+            'Rotina To decodifique a letra:',
             '  Escreva "letra" para StdOut.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -1799,12 +1799,12 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um word é um byte.',
-            'Um word duplo é um word.',
-            'Um número é um byte.',
-            'Uma contagem é um número.',
-            'Uma string é uma estrutura.',
-            'Rotina para que se execute usando um byte denominado octeto, um word duplo denominado palavra, uma contagem denominada quantidade e uma string denominada texto:',
+            'An word is an byte.',
+            'An word duplo is an word.',
+            'An número is an byte.',
+            'An contagem is an número.',
+            'An string is an record.',
+            'Rotina To execute usando an byte called octeto, an word duplo called palavra, an contagem called quantidade e an string called texto:',
             '  Empilhe 123.',
             '  Empilhe $7B.',
             '  Empilhe o octeto.',
@@ -1813,7 +1813,7 @@ suite('Plain English definitions', () => {
             '  Empilhe o texto.',
             '  Empilhe a variável inexistente.',
             '  Empilhe.',
-            'Rotina para que se empilhe um número:',
+            'Rotina To empilhe an número:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -1828,15 +1828,15 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um ponteiro é uma estrutura.',
-            'Uma lista é um ponteiro para uma lista estruturada.',
-            'Uma lista estruturada é uma estrutura.',
-            'Um versículo é uma lista.',
-            'Umas listas são uma estrutura.',
-            'Uma imagem é uma lista.',
-            'A imagem é uma imagem.',
-            'para que se faça algumas alocações:',
-            '  Aloque memória para um versículo.',
+            'An ponteiro is an record.',
+            'An thing is an ponteiro para an thing estruturada.',
+            'An thing estruturada is an record.',
+            'An versículo is an thing.',
+            'Some listas são an record.',
+            'An imagem is an thing.',
+            'The imagem is an imagem.',
+            'To faça algumas alocações:',
+            '  Aloque memória para an versículo.',
             '  Aloque memória para umas listas.',
             '  Aloque memória para a imagem.'
         ].join('\n'));
@@ -1847,13 +1847,13 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma lista é uma estrutura.',
-            'Um catálogo é uma lista.',
-            'Umas listas são uma estrutura.',
-            'Um número é uma estrutura.',
-            'A referência é um catálogo.',
-            'O contador é um número.',
-            'para que se libere:',
+            'An thing is an record.',
+            'An catálogo is an thing.',
+            'Some listas são an record.',
+            'An número is an record.',
+            'The referência is an catálogo.',
+            'The contador is an número.',
+            'To libere:',
             '  Aloque memória para umas listas.',
             '  Destrua as listas.',
             '  Destrua a referência.',
@@ -1875,11 +1875,11 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma lista é uma estrutura.',
-            'Um catálogo é uma lista.',
-            'para que se faça algo com um catálogo:',
+            'An thing is an record.',
+            'An catálogo is an thing.',
+            'To faça algo com an catálogo:',
             '  Destrua o catálogo.',
-            'para que se destrua um catálogo: retorne.'
+            'To destrua an catálogo: retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -1894,12 +1894,12 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma lista é uma estrutura.',
-            'Uma coisa é uma lista.',
-            'para que se exemplifique:',
+            'An thing is an record.',
+            'An coisa is an thing.',
+            'To exemplifique:',
             '  Faça algo com umas coisas.',
             '  Destrua as coisas.',
-            'para que se faça algo com umas coisas: retorne.'
+            'To faça algo com umas coisas: retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -1915,18 +1915,18 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um código da cor é uma estrutura.',
-            'Uma cor é uma estrutura.',
-            'Um word é uma estrutura.',
-            'Rotina para que se converta um código da cor para uma cor:',
+            'An código da cor is an record.',
+            'An cor is an record.',
+            'An word is an record.',
+            'Rotina To converta an código da cor para an cor:',
             '  Processe "shlwapi.dll" "ColorRGBToHLS" com',
-            '    O código da cor e [clrRGB]',
-            '    O endereçamento duma word [*pwHue]',
-            '    e O endereçamento duma segunda word [*pwLuminance]',
-            '    e O endereçamento dum terceiro word. [*pwSaturation]',
+            '    The código da cor e [clrRGB]',
+            '    The endereçamento duma word [*pwHue]',
+            '    e The endereçamento duma segunda word [*pwLuminance]',
+            '    e The endereçamento dum terceiro word. [*pwSaturation]',
             '  Use a segunda word.',
             '  Use o terceiro word.',
-            'para que se use um word: retorne.'
+            'To use an word: retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -1947,25 +1947,25 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se adicione um nome para umas alternativas:',
-            '  Aloque memória para uma alternativa.',
+            'Rotina To adicione an nome para umas alternativas:',
+            '  Aloque memória para an alternativa.',
             '  Acrescente a alternativa para as alternativas.',
-            'Rotina para que se atribua uma string para uma segunda string:',
+            'Rotina To atribua an string para an segunda string:',
             '  Retorne.',
-            'Rotina para que se acrescente uma lista em umas listas:',
+            'Rotina To acrescente an thing em umas listas:',
             '  Retorne.',
-            'As alternativas são umas alternativas.',
-            'Uma alternativa é uma lista.',
-            'Um ponteiro é uma estrutura com 4 bytes.',
-            'Uma lista é um ponteiro para uma lista estruturada.',
-            'Uma lista estruturada é uma estrutura com',
-            '  Uma lista denominada lista posterior e',
-            '  Uma lista denominada lista anterior.',
-            'Umas listas são uma estrutura com',
-            '  Uma lista denominada lista inicial e',
-            '  Uma lista denominada lista final.',
-            'Uma string é uma estrutura.',
-            'Um nome é um byte.'
+            'The alternativas são umas alternativas.',
+            'An alternativa is an thing.',
+            'An ponteiro is an record com 4 bytes.',
+            'An thing is an ponteiro para an thing estruturada.',
+            'An thing estruturada is an record com',
+            '  An thing called thing posterior e',
+            '  An thing called thing anterior.',
+            'Some listas são an record com',
+            '  An thing called thing inicial e',
+            '  An thing called thing final.',
+            'An string is an record.',
+            'An nome is an byte.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -1986,41 +1986,41 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um ponteiro é uma estrutura.',
-            'Uma lista é um ponteiro para uma lista estruturada.',
-            'Uma lista estruturada é uma estrutura.',
-            'Umas listas são uma estrutura.',
-            'Um número é uma estrutura.',
-            'A contagem é um número.',
-            'para que se faça alocações:',
+            'An ponteiro is an record.',
+            'An thing is an ponteiro para an thing estruturada.',
+            'An thing estruturada is an record.',
+            'Some listas são an record.',
+            'An número is an record.',
+            'The contagem is an número.',
+            'To faça alocações:',
             '  Aloque memória para umas listas.',
             '  Aloque memória para a contagem.',
-            '  Aloque memória para uma variável desconhecida.'
+            '  Aloque memória para an variável desconhecida.'
         ].join('\n'));
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
-        assert.equal(diagnostics.filter(diagnostic => diagnostic.message === '"Aloque memória para" only accepts variables and types based on "ponteiro", "lista", or "listas".').length, 1);
+        assert.equal(diagnostics.filter(diagnostic => diagnostic.message === '"Aloque memória para" only accepts variables and types based on "ponteiro", "thing", or "listas".').length, 1);
         assert.equal(diagnostics.filter(diagnostic => diagnostic.message === 'Unknown variable or type "variável desconhecida" after "Aloque memória para".').length, 1);
     });
     test('Resolves routine addresses through Direcione, Aponte, and Redirecione', async () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um ponteiro é uma estrutura.',
-            'Um ponteiro de rotina é um ponteiro.',
-            'para que se demonstre os direcionamentos:',
-            '  Direcione um ponteiro de rotina para a rotina faça alguma coisa.',
-            '  Aponte um ponteiro de rotina para a rotina faça alguma coisa.',
-            '  Redirecione um ponteiro de rotina para a rotina faça alguma coisa.',
-            'para que se compativelmente faça alguma coisa:',
+            'An ponteiro is an record.',
+            'An ponteiro de rotina is an ponteiro.',
+            'To demonstre os direcionamentos:',
+            '  Direcione an ponteiro de rotina para a rotina faça alguma coisa.',
+            '  Aponte an ponteiro de rotina para a rotina faça alguma coisa.',
+            '  Redirecione an ponteiro de rotina para a rotina faça alguma coisa.',
+            'To compativelmente faça alguma coisa:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
-        const routineNameOffset = text.indexOf('Direcione um ponteiro de rotina para a rotina') +
-            'Direcione um ponteiro de rotina para a rotina '.length + 2;
+        const routineNameOffset = text.indexOf('Direcione an ponteiro de rotina para a rotina') +
+            'Direcione an ponteiro de rotina para a rotina '.length + 2;
         const definition = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, document.positionAt(routineNameOffset));
         assert.ok(definition);
         assert.equal(definition.length, 1);
@@ -2030,17 +2030,17 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um ponteiro é uma estrutura.',
-            'Uma WNDCLASS é uma estrutura com',
-            '  Um ponteiro denominado lpfnWndProc.',
-            'A classe da janela é uma WNDCLASS.',
-            'Uma janela do programa é um número.',
-            'Um wParam é um número.',
-            'Um lParam é um número.',
-            'Um número é uma estrutura.',
-            'Rotina para que se inicialize a janela do programa:',
-            '  Redirecione o lpfnWndProc desta classe da janela para a rotina gerencie as mensagens do Windows usando uma janela do programa e um número denominado mensagem e um wParam e um lParam.',
-            'para que se compativelmente gerencie as mensagens do Windows usando uma janela do programa e um número denominado mensagem e um wParam e um lParam:',
+            'An ponteiro is an record.',
+            'An WNDCLASS is an record com',
+            '  An ponteiro called lpfnWndProc.',
+            'The classe da janela is an WNDCLASS.',
+            'An janela do programa is an número.',
+            'An wParam is an número.',
+            'An lParam is an número.',
+            'An número is an record.',
+            'Rotina To inicialize a janela do programa:',
+            '  Redirecione o lpfnWndProc desta classe da janela para a rotina gerencie as mensagens do Windows usando an janela do programa e an número called mensagem e an wParam e an lParam.',
+            'To compativelmente gerencie as mensagens do Windows usando an janela do programa e an número called mensagem e an wParam e an lParam:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2058,13 +2058,13 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um ponteiro é uma estrutura.',
-            'Um número é uma estrutura.',
-            'para que se demonstre os direcionamentos:',
-            '  Direcione um número para a rotina faça alguma coisa.',
-            'para que se faça alguma coisa:',
+            'An ponteiro is an record.',
+            'An número is an record.',
+            'To demonstre os direcionamentos:',
+            '  Direcione an número para a rotina faça alguma coisa.',
+            'To faça alguma coisa:',
             '  Retorne.',
-            'para que se redirecione:',
+            'To redirecione:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2078,36 +2078,36 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Um bipe é um byte.',
-            'Um ponteiro é um byte.',
-            'Uma estrutura de exemplo é uma estrutura com',
-            '  Um ponteiro denominado ponteiro de função.',
-            'A estrutura é uma estrutura de exemplo.',
-            'Rotina para que se foo:',
-            '  Processe o ponteiro de função desta estrutura.',
-            'Rotina para que se bar usando um número:',
-            '  Processe o ponteiro de função desta estrutura com 1 e o número retornando um número denominado resultado.',
+            'An número is an record.',
+            'An bipe is an byte.',
+            'An ponteiro is an byte.',
+            'An record de exemplo is an record com',
+            '  An ponteiro called ponteiro de função.',
+            'The record is an record de exemplo.',
+            'Rotina To foo:',
+            '  Processe o ponteiro de função desta record.',
+            'Rotina To bar usando an número:',
+            '  Processe o ponteiro de função desta record com 1 e o número retornando an número called resultado.',
             '  Empilhe o resultado.',
-            'Rotina para que se baz:',
-            '  Processe o ponteiro de função desta estrutura retornando um número.',
+            'Rotina To baz:',
+            '  Processe o ponteiro de função desta record retornando an número.',
             '  Empilhe o número.',
-            'Rotina para que se feche a área de transferência:',
+            'Rotina To feche a área de transferência:',
             '  Processe "user32.dll" "CloseClipboard".',
-            'Rotina para que se emita um bipe usando um número denominado valor:',
-            '  Processe "user32.dll" "MessageBeep" com o valor retornando um número denominado resultado.',
+            'Rotina To emita an bipe usando an número called valor:',
+            '  Processe "user32.dll" "MessageBeep" com o valor retornando an número called resultado.',
             '  Empilhe o resultado.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
-        const fieldOffset = text.indexOf('ponteiro de função desta estrutura') + 2;
+        const fieldOffset = text.indexOf('ponteiro de função desta record') + 2;
         const fieldDefinition = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, document.positionAt(fieldOffset));
         assert.ok(fieldDefinition);
         assert.equal(fieldDefinition.length, 1);
         assert.equal(fieldDefinition[0].range.start.line, 4);
-        const returnTypeOffset = text.indexOf('número denominado resultado') + 2;
+        const returnTypeOffset = text.indexOf('número called resultado') + 2;
         const returnTypeDefinition = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, document.positionAt(returnTypeOffset));
         assert.ok(returnTypeDefinition);
         assert.equal(returnTypeDefinition.length, 1);
@@ -2117,19 +2117,19 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Um status de erro é uma estrutura.',
-            'O número identificador do fluxo de entrada padrão é um número igual a 0.',
-            'Rotina para que se obtenha o modo do console:',
+            'An número is an record.',
+            'An status de erro is an record.',
+            'The número identificador do fluxo de entrada padrão is an número igual a 0.',
+            'Rotina To obtenha o modo do console:',
             '  Processe "kernel32.dll" "GetConsoleMode" com',
-            '    O número identificador do fluxo de entrada padrão e',
-            '    O endereçamento dum número denominado modo do console',
-            '    Retornando um status de erro.',
+            '    The número identificador do fluxo de entrada padrão e',
+            '    The endereçamento dum número called modo do console',
+            '    Retornando an status de erro.',
             '  Atribua 1 para o modo do console.',
-            'Rotina para que se obtenha o endereço de um byte:',
+            'Rotina To obtenha o endereço de an byte:',
             '  Processe "kernel32.dll" "GetConsoleMode" com',
-            '    O endereçamento dum byte denominado endereço de byte.',
-            'Rotina para que se consuma esse byte:',
+            '    The endereçamento dum byte called endereço de byte.',
+            'Rotina To consuma esse byte:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2139,19 +2139,19 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'O total global é um número igual a 0.',
-            'Uma fração é uma estrutura com',
-            '  Um número denominado numerador e',
-            '  Um número denominado denominador.',
-            'Rotina para que se multiplique um número por uma fração:',
+            'An número is an record.',
+            'The total global is an número igual a 0.',
+            'An fração is an record com',
+            '  An número called numerador e',
+            '  An número called denominador.',
+            'Rotina To multiplique an número por an fração:',
             '  Processe "kernel32.dll" "MulDiv" retornando o número.',
-            'Rotina para que se atualize:',
+            'Rotina To atualize:',
             '  Processe "kernel32.dll" "GetTickCount" retornando o total global.',
-            'Rotina para que se crie um número:',
+            'Rotina To crie an número:',
             '  Retorne.',
-            'Rotina para que se use:',
-            '  Crie um número denominado valor local.',
+            'Rotina To use:',
+            '  Crie an número called valor local.',
             '  Processe "kernel32.dll" "GetTickCount" retornando o valor local.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2167,7 +2167,7 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se processe:',
+            'Rotina To processe:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2179,12 +2179,12 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se exemplo:',
+            'Rotina To exemplo:',
             '  Retorne.',
             '  Retorne 0.',
             '  Retorne o número.',
             '  Retorne falso.',
-            'Rotina para que se retorne alguma coisa:',
+            'Rotina To retorne alguma coisa:',
             '  Escreva "teste" para StdOut.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2200,13 +2200,13 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Função para que se determine se válido:',
-            '  Se uma condição for verdadeira, diga sim.',
-            'Função para que se determine se inválido:',
+            'Função To determine se válido:',
+            '  Se an condição for verdadeira, diga sim.',
+            'Função To determine se inválido:',
             '  Diga talvez.',
-            'Função para que se determine se sem resposta:',
+            'Função To determine se sem resposta:',
             '  Escreva "sem retorno" para StdOut.',
-            'Função para que se determine se vazio:'
+            'Função To determine se vazio:'
         ].join('\n'));
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
@@ -2218,28 +2218,28 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Um endereço de byte é um ponteiro para um byte.',
-            'Um índice é um endereço de byte.',
-            'Uma string é uma estrutura.',
-            'Uma lista é uma estrutura.',
-            'Uma caixa de texto é uma lista.',
-            'Um ponteiro é uma estrutura.',
-            'Função para que se determine se um índice ultrapassou o fim de uma string:',
+            'An número is an record.',
+            'An endereço de byte is an ponteiro para an byte.',
+            'An índice is an endereço de byte.',
+            'An string is an record.',
+            'An thing is an record.',
+            'An caixa de texto is an thing.',
+            'An ponteiro is an record.',
+            'Função To determine se an índice ultrapassou o fim de an string:',
             '  Decodifique $0.',
-            'Função para que se determine se um ponteiro existe:',
+            'Função To determine se an ponteiro existe:',
             '  Decodifique $0.',
-            'Função para que se determine se uma string termina com uma segunda string:',
+            'Função To determine se an string termina com an segunda string:',
             '  Decodifique $0.',
-            'Função para que se determine se uma string começa com uma segunda string:',
+            'Função To determine se an string começa com an segunda string:',
             '  Decodifique $0.',
-            'Função para que se determine se uma string começa com um byte:',
+            'Função To determine se an string começa com an byte:',
             '  Decodifique $0.',
-            'Função para que se determine se uma string termina com um byte:',
+            'Função To determine se an string termina com an byte:',
             '  Decodifique $0.',
-            'Função para que se determine se uma caixa de texto pode ser refeita:',
+            'Função To determine se an caixa de texto pode ser refeita:',
             '  Decodifique $0.',
-            'Função para que se determine se uma caixa de texto pode ser desfeita:',
+            'Função To determine se an caixa de texto pode ser desfeita:',
             '  Decodifique $0.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2251,12 +2251,12 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Função para que se determine se codificado:',
+            'Função To determine se codificado:',
             '  Decodifique $C7C001000000.',
             '  Decodifique $8B9D08000000.',
-            'Função para que se determine se texto:',
+            'Função To determine se texto:',
             '  Escreva "Decodifique" para StdOut.',
-            'Função para que se determine se comentário:',
+            'Função To determine se comentário:',
             '  Escreva "teste" para StdOut. \\ Decodifique $C7C001000000'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2267,9 +2267,9 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se diga sim:',
+            'Rotina To diga sim:',
             '  Diga sim.',
-            'Rotina para que se comum:',
+            'Rotina To comum:',
             '  Diga não.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2281,21 +2281,21 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'O valor global é um número.',
-            'Rotina para que se crie um número:',
+            'An número is an record.',
+            'The valor global is an número.',
+            'Rotina To crie an número:',
             '  Retorne.',
-            'Rotina para que se normalize um número:',
+            'Rotina To normalize an número:',
             '  Retorne.',
-            'Rotina para que se subdivida um número denominado valor e um número denominado quantidade:',
+            'Rotina To subdivida an número called valor e an número called quantidade:',
             '  Preserve o valor.',
             '  Preserve a quantidade.',
             '  Desloque o valor 16 bits para a direita.',
             '  Preserve o valor.',
             '  Preserve a variável inexistente.',
             '  Preserve número.',
-            'Rotina para que se teste:',
-            '  Crie um número denominado valor local.',
+            'Rotina To teste:',
+            '  Crie an número called valor local.',
             '  Preserve o valor local.',
             '  Preserve o valor global.',
             '  Normalize o valor local original.',
@@ -2322,7 +2322,7 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se preserve um número:',
+            'Rotina To preserve an número:',
             '  Escreva "teste" para StdOut.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2333,8 +2333,8 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Rotina para que se faça algo com um número e um segundo número:',
+            'An número is an record.',
+            'Rotina To faça algo com an número e an segundo número:',
             '  Atribua o número mais 2 menos 1 vezes o número dividido por 2 para o segundo número.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2344,9 +2344,9 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Uma fração é uma estrutura.',
-            'Rotina para que se exemplifique com um número, um segundo número, uma fração:',
+            'An número is an record.',
+            'An fração is an record.',
+            'Rotina To exemplifique com an número, an segundo número, an fração:',
             '  Atribua - o número para o segundo número.',
             '  Atribua + o número para o segundo número.',
             '  Atribua o número / o segundo número para a fração.',
@@ -2360,7 +2360,7 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se faça algo:',
+            'Rotina To faça algo:',
             '  Escreva "Olá, " junto com o nome junto com o sobrenome seguido de "!" para StdOut.',
             '  Escreva "junto com seguido de" junto com "!" para StdOut.'
         ].join('\n'));
@@ -2371,19 +2371,19 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Rotina para que se foo:',
+            'An número is an record.',
+            'Rotina To foo:',
             '  bar 42.',
-            '  bar um número denominado contagem.',
+            '  bar an número called contagem.',
             '  baz a contagem.',
-            '  bar um segundo número.',
+            '  bar an segundo número.',
             '  baz o segundo número.',
-            '  Atribua 123 para um número denominado valor de exemplo.',
-            'Rotina para que se bar um número:',
+            '  Atribua 123 para an número called valor de exemplo.',
+            'Rotina To bar an número:',
             '  Retorne.',
-            'Rotina para que se baz um número:',
+            'Rotina To baz an número:',
             '  Retorne.',
-            'Rotina para que se atribua um número para um segundo número:',
+            'Rotina To atribua an número para an segundo número:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2391,9 +2391,9 @@ suite('Plain English definitions', () => {
         const text = document.getText();
         const cases = [
             { call: 'bar 42', expectedLine: 8 },
-            { call: 'bar um número denominado contagem', expectedLine: 8 },
+            { call: 'bar an número called contagem', expectedLine: 8 },
             { call: 'baz a contagem', expectedLine: 10 },
-            { call: 'bar um segundo número', expectedLine: 8 },
+            { call: 'bar an segundo número', expectedLine: 8 },
             { call: 'baz o segundo número', expectedLine: 10 },
             { call: 'Atribua 123', expectedLine: 12 }
         ];
@@ -2410,23 +2410,23 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se adicione uma string para uns conjuntos de texto:',
-            '  Crie um conjunto de texto usando a string.',
+            'Rotina To adicione an string para uns conjuntos de texto:',
+            '  Crie an conjunto de texto usando a string.',
             '  Acrescente o conjunto de texto para os conjuntos de texto.',
-            'Rotina para que se crie um conjunto de texto usando uma string:',
+            'Rotina To crie an conjunto de texto usando an string:',
             '  Retorne.',
-            'Rotina para que se acrescente uma lista para umas listas:',
+            'Rotina To acrescente an thing para umas listas:',
             '  Retorne.',
-            'Uma lista é uma estrutura.',
-            'Um conjunto de texto é uma lista com uma string.',
-            'Um caractere é um byte.',
-            'Um ponteiro é uma estrutura com 4 bytes.',
-            'Um endereço de byte é um ponteiro para um byte.',
-            'Um caractere inicial é um ponteiro para um byte.',
-            'Um caractere final é um ponteiro para um byte.',
-            'Uma string é uma estrutura com',
-            '  Um caractere inicial e',
-            '  Um caractere final.'
+            'An thing is an record.',
+            'An conjunto de texto is an thing com an string.',
+            'An caractere is an byte.',
+            'An ponteiro is an record com 4 bytes.',
+            'An endereço de byte is an ponteiro para an byte.',
+            'An caractere inicial is an ponteiro para an byte.',
+            'An caractere final is an ponteiro para an byte.',
+            'An string is an record com',
+            '  An caractere inicial e',
+            '  An caractere final.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -2435,30 +2435,30 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma word é uma estrutura com',
-            '  Um byte denominado byte inicial e',
-            '  Um byte denominado byte final.',
-            'Uma word de ordem inferior é uma word.',
-            'Uma word de ordem superior é uma word.',
-            'Um número é uma estrutura com',
-            '  Um byte denominado primeiro byte,',
-            '  Um byte denominado segundo byte,',
-            '  Um byte denominado terceiro byte,',
-            '  Um byte denominado quarto byte,',
-            '  Uma word de ordem inferior sob o primeiro byte,',
-            '  Uma word de ordem superior sob o terceiro byte.',
-            'Uma string é uma estrutura.',
-            'Uma cifra hexadecimal é uma string.',
-            'Rotina para que se converta um número para uma cifra hexadecimal:',
-            '  Subdivida o número em um word e uma segunda word.',
+            'An word is an record com',
+            '  An byte called byte inicial e',
+            '  An byte called byte final.',
+            'An word de ordem inferior is an word.',
+            'An word de ordem superior is an word.',
+            'An número is an record com',
+            '  An byte called primeiro byte,',
+            '  An byte called segundo byte,',
+            '  An byte called terceiro byte,',
+            '  An byte called quarto byte,',
+            '  An word de ordem inferior sob o primeiro byte,',
+            '  An word de ordem superior sob o terceiro byte.',
+            'An string is an record.',
+            'An cifra hexadecimal is an string.',
+            'Rotina To converta an número para an cifra hexadecimal:',
+            '  Subdivida o número em an word e an segunda word.',
             '  Converta a word para a cifra hexadecimal.',
-            '  Converta a segunda word para uma segunda cifra hexadecimal.',
+            '  Converta a segunda word para an segunda cifra hexadecimal.',
             '  Acrescente a segunda cifra hexadecimal para a cifra hexadecimal.',
-            'Rotina para que se subdivida um número em uma word e uma segunda word:',
+            'Rotina To subdivida an número em an word e an segunda word:',
             '  Retorne.',
-            'Rotina para que se acrescente uma string para uma segunda string:',
+            'Rotina To acrescente an string para an segunda string:',
             '  Retorne.',
-            'Rotina para que se converta uma word para uma cifra hexadecimal:',
+            'Rotina To converta an word para an cifra hexadecimal:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2468,61 +2468,61 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Um twip é um número.',
-            'Uma coordenada é uns twips.',
-            'Um par de números é uma estrutura.',
-            'Uma localização é um par de números com',
-            '  Uma coordenada denominada coordenada X [left] e',
-            '  Uma coordenada denominada coordenada Y. [top]',
-            'Uma caixa é uma estrutura com',
-            '  Uma coordenada denominada coordenada X1, [left]',
-            '  Uma coordenada denominada coordenada Y1, [top]',
-            '  Uma coordenada denominada coordenada X2, [right]',
-            '  Uma coordenada denominada coordenada Y2, [bottom]',
-            '  Uma localização denominada canto superior esquerdo sob a coordenada X1, [left-top]',
-            '  Uma localização denominada canto inferior direito sob a coordenada X2, [right-bottom]',
-            '  Uma localização denominada canto esquerdo superior sob a coordenada X1, [top-left]',
-            '  Uma localização denominada canto direito inferior sob a coordenada X2. [bottom-right]',
-            'Uma caixa arredondada é uma caixa com',
-            '  Uma coordenada denominada coordenada X1,',
-            '  Uma coordenada denominada coordenada Y1,',
-            '  Uma coordenada denominada coordenada X2,',
-            '  Uma coordenada denominada coordenada Y2,',
-            '  Uma localização denominada canto superior esquerdo sob a coordenada X1,',
-            '  Uma localização denominada canto inferior direito sob a coordenada X2, e',
-            '  Um raio.',
-            'Um raio é um twip.',
-            'Uma fração é um número.',
-            'Um percentual é um número.',
-            'Uma cor é uma estrutura.',
-            'Um hRgn é um ponteiro.',
-            'Um ponteiro é uma estrutura.',
-            'Rotina para que se mude uma caixa arredondada usando um raio:',
+            'An número is an record.',
+            'An twip is an número.',
+            'An coordenada is uns twips.',
+            'An par de números is an record.',
+            'An localização is an par de números com',
+            '  An coordenada called coordenada X [left] e',
+            '  An coordenada called coordenada Y. [top]',
+            'An caixa is an record com',
+            '  An coordenada called coordenada X1, [left]',
+            '  An coordenada called coordenada Y1, [top]',
+            '  An coordenada called coordenada X2, [right]',
+            '  An coordenada called coordenada Y2, [bottom]',
+            '  An localização called canto superior esquerdo sob a coordenada X1, [left-top]',
+            '  An localização called canto inferior direito sob a coordenada X2, [right-bottom]',
+            '  An localização called canto esquerdo superior sob a coordenada X1, [top-left]',
+            '  An localização called canto direito inferior sob a coordenada X2. [bottom-right]',
+            'An caixa arredondada is an caixa com',
+            '  An coordenada called coordenada X1,',
+            '  An coordenada called coordenada Y1,',
+            '  An coordenada called coordenada X2,',
+            '  An coordenada called coordenada Y2,',
+            '  An localização called canto superior esquerdo sob a coordenada X1,',
+            '  An localização called canto inferior direito sob a coordenada X2, e',
+            '  An raio.',
+            'An raio is an twip.',
+            'An fração is an número.',
+            'An percentual is an número.',
+            'An cor is an record.',
+            'An hRgn is an ponteiro.',
+            'An ponteiro is an record.',
+            'Rotina To mude an caixa arredondada usando an raio:',
             '  Decodifique $0.',
-            'Função para que se determine se uma localização está em uma caixa arredondada:',
+            'Função To determine se an localização está em an caixa arredondada:',
             '  Decodifique $0.',
-            'Função para que se determine se uma localização está sobre uma caixa arredondada:',
+            'Função To determine se an localização está sobre an caixa arredondada:',
             '  Decodifique $0.',
-            'Rotina para que se crie uma hRgn usando uma caixa arredondada:',
+            'Rotina To crie an hRgn usando an caixa arredondada:',
             '  Decodifique $0.',
-            'Rotina para que se pinte uma caixa arredondada:',
+            'Rotina To pinte an caixa arredondada:',
             '  Decodifique $0.',
-            'Rotina para que se pinte uma caixa arredondada com uma cor:',
+            'Rotina To pinte an caixa arredondada com an cor:',
             '  Decodifique $0.',
-            'Rotina para que se crie uma hRgn usando uma caixa arredondada:',
+            'Rotina To crie an hRgn usando an caixa arredondada:',
             '  Decodifique $0.',
-            'Rotina para que se cubra internamente uma caixa arredondada:',
+            'Rotina To cubra internamente an caixa arredondada:',
             '  Decodifique $0.',
-            'Rotina para que se cubra somente dentro de uma caixa arredondada:',
+            'Rotina To cubra somente dentro de an caixa arredondada:',
             '  Decodifique $0.',
-            'Rotina para que se cubra somente fora de uma caixa arredondada:',
+            'Rotina To cubra somente fora de an caixa arredondada:',
             '  Decodifique $0.',
-            'Rotina para que se cubra externamente uma caixa arredondada:',
+            'Rotina To cubra externamente an caixa arredondada:',
             '  Decodifique $0.',
-            'Rotina para que se redimensione proporcionalmente uma caixa arredondada usando uma fração:',
+            'Rotina To redimensione proporcionalmente an caixa arredondada usando an fração:',
             '  Decodifique $0.',
-            'Rotina para que se redimensione proporcionalmente uma caixa arredondada para um percentual:',
+            'Rotina To redimensione proporcionalmente an caixa arredondada para an percentual:',
             '  Decodifique $0.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2535,10 +2535,10 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'para que se foo um byte:',
+            'To foo an byte:',
             '  Adicione 1 para o byte.',
-            '  Bar um byte.',
-            'para que se bar um byte:',
+            '  Bar an byte.',
+            'To bar an byte:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2550,21 +2550,21 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um caractere é um byte.',
-            'Rotina para que se foo:',
-            '  bar um caractere.',
-            'Rotina para que se bar um byte:',
+            'An caractere is an byte.',
+            'Rotina To foo:',
+            '  bar an caractere.',
+            'Rotina To bar an byte:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
-        const callOffset = text.indexOf('bar um caractere') + 1;
+        const callOffset = text.indexOf('bar an caractere') + 1;
         const callDefinition = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, document.positionAt(callOffset));
         assert.ok(callDefinition);
         assert.equal(callDefinition.length, 1);
         assert.equal(callDefinition[0].range.start.line, 3);
-        const typeOffset = text.indexOf('caractere', text.indexOf('bar um')) + 2;
+        const typeOffset = text.indexOf('caractere', text.indexOf('bar an')) + 2;
         const typeDefinition = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, document.positionAt(typeOffset));
         assert.ok(typeDefinition);
         assert.equal(typeDefinition.length, 1);
@@ -2575,12 +2575,12 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Uma string é uma estrutura.',
-            'A mensagem é uma string.',
-            'Rotina para que se execute:',
+            'An número is an record.',
+            'An string is an record.',
+            'The mensagem is an string.',
+            'Rotina To execute:',
             '  processe a mensagem.',
-            'Rotina para que se processe um número:',
+            'Rotina To processe an número:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2593,16 +2593,16 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Uma string é uma estrutura.',
-            'Um trecho é uma string.',
-            'Uma contagem é um número.',
-            'para que se faça algo com um trecho:',
-            '  Atribua 0 para um número denominado quantidade de caracteres NULL restantes.',
+            'An número is an record.',
+            'An string is an record.',
+            'An trecho is an string.',
+            'An contagem is an número.',
+            'To faça algo com an trecho:',
+            '  Atribua 0 para an número called quantidade de caracteres NULL restantes.',
             '  Remova os caracteres finais desde o trecho usando a quantidade de caracteres NULL restantes.',
-            'Rotina para que se remova os caracteres finais desde uma string usando uma contagem;',
-            'Rotina para que se remova os bytes finais desde uma string usando uma contagem: retorne.',
-            'para que se atribua um número para um segundo número: retorne.'
+            'Rotina To remova os caracteres finais desde an string usando an contagem;',
+            'Rotina To remova os bytes finais desde an string usando an contagem: retorne.',
+            'To atribua an número para an segundo número: retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -2611,14 +2611,14 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'para que se faça algo com um número e uma caixa:',
+            'To faça algo com an número e an caixa:',
             '  Mova a caixa usando o número e 0.',
-            'para que se mova uma caixa usando uns x-twips e uns y-twips: retorne.',
-            'Uns x-twips são uns twips.',
-            'Uns y-twips são uns twips.',
-            'Um twip é um número.',
-            'Um número é uma estrutura.',
-            'Uma caixa é uma estrutura.'
+            'To mova an caixa usando uns x-twips e uns y-twips: retorne.',
+            'Some x-twips são uns twips.',
+            'Some y-twips são uns twips.',
+            'An twip is an número.',
+            'An número is an record.',
+            'An caixa is an record.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -2633,15 +2633,15 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Uma string é uma estrutura.',
-            'O nome é um número.',
-            'Rotina para que se execute:',
-            '  Atribua "João" para uma string denominada nome.',
+            'An número is an record.',
+            'An string is an record.',
+            'The nome is an número.',
+            'Rotina To execute:',
+            '  Atribua "João" para an string called nome.',
             '  consuma o nome.',
-            'Rotina para que se atribua uma string para uma segunda string:',
+            'Rotina To atribua an string para an segunda string:',
             '  Retorne.',
-            'Rotina para que se consuma uma string:',
+            'Rotina To consuma an string:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2663,50 +2663,50 @@ suite('Plain English definitions', () => {
             return vscode.languages.getDiagnostics(docUri);
         };
         const missingRoutineDiagnostics = await updateContent([
-            'Uma string é uma estrutura.',
-            'Rotina para que se bar:',
+            'An string is an record.',
+            'Rotina To bar:',
             '  Baz a string.',
             '  Retorne.'
         ]);
         assert.equal(missingRoutineDiagnostics.filter(diagnostic => diagnostic.message.includes('No compatible routine found')).length, 1);
         const missingVariableDiagnostics = await updateContent([
-            'Uma string é uma estrutura.',
-            'Rotina para que se bar:',
+            'An string is an record.',
+            'Rotina To bar:',
             '  Baz a string.',
             '  Retorne.',
-            'Rotina para que se baz uma string:',
+            'Rotina To baz an string:',
             '  Retorne.'
         ]);
         assert.equal(missingVariableDiagnostics.filter(diagnostic => diagnostic.message.includes('Unknown variable "string"')).length, 1);
         assert.equal(missingVariableDiagnostics.filter(diagnostic => diagnostic.message.includes('No compatible routine found')).length, 0);
         const globalVariableDiagnostics = await updateContent([
-            'Uma string é uma estrutura.',
-            'A string é uma string igual a "teste".',
-            'Rotina para que se bar:',
+            'An string is an record.',
+            'The string is an string igual a "teste".',
+            'Rotina To bar:',
             '  Baz a string.',
             '  Retorne.',
-            'Rotina para que se baz uma string:',
+            'Rotina To baz an string:',
             '  Retorne.'
         ]);
         assert.deepEqual(globalVariableDiagnostics, []);
         const localVariableDiagnostics = await updateContent([
-            'Uma string é uma estrutura.',
-            'Rotina para que se bar:',
-            '  Baz uma string.',
+            'An string is an record.',
+            'Rotina To bar:',
+            '  Baz an string.',
             '  Retorne.',
-            'Rotina para que se baz uma string:',
+            'Rotina To baz an string:',
             '  Retorne.'
         ]);
         assert.deepEqual(localVariableDiagnostics, []);
         const wrongArityDiagnostics = await updateContent([
-            'Uma string é uma estrutura.',
-            'Rotina para que se foo:',
-            '  Baz uma string.',
+            'An string is an record.',
+            'Rotina To foo:',
+            '  Baz an string.',
             '  Retorne.',
-            'Rotina para que se baz:',
+            'Rotina To baz:',
             '  Retorne.'
         ]);
-        const wrongArityError = wrongArityDiagnostics.find(diagnostic => diagnostic.message.includes('No compatible routine found for "Baz uma string"'));
+        const wrongArityError = wrongArityDiagnostics.find(diagnostic => diagnostic.message.includes('No compatible routine found for "Baz an string"'));
         assert.ok(wrongArityError);
     });
     test('Accepts scalar literals when routine parameters use plural type names', async () => {
@@ -2718,24 +2718,24 @@ suite('Plain English definitions', () => {
             return vscode.languages.getDiagnostics(docUri);
         };
         const pluralParameterDiagnostics = await updateContent([
-            'Um número é uma estrutura.',
-            'Um quadrado é um número.',
-            'Uma palavra de ordem é um número.',
-            'para que se exemplifique:',
+            'An número is an record.',
+            'An quadrado is an número.',
+            'An palavra de ordem is an número.',
+            'To exemplifique:',
             '  Pinte 5 quadrados.',
             '  Pinte 1/2 palavras de ordem.',
-            'para que se pinte uns quadrados:',
+            'To pinte uns quadrados:',
             '  Retorne.',
-            'para que se pinte umas palavras de ordem:',
+            'To pinte umas palavras de ordem:',
             '  Retorne.'
         ]);
         assert.deepEqual(pluralParameterDiagnostics, []);
         const singularParameterDiagnostics = await updateContent([
-            'Um número é uma estrutura.',
-            'Um quadrado é um número.',
-            'para que se exemplifique:',
+            'An número is an record.',
+            'An quadrado is an número.',
+            'To exemplifique:',
             '  Pinte 5 quadrados.',
-            'para que se pinte um quadrado:',
+            'To pinte an quadrado:',
             '  Retorne.'
         ]);
         assert.equal(singularParameterDiagnostics.filter(diagnostic => diagnostic.message === 'No compatible routine found for "Pinte 5 quadrados".').length, 1);
@@ -2744,19 +2744,19 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Um quadrado é um número.',
-            'para que se faça algo:',
-            '  Pinte um quadrado.',
+            'An número is an record.',
+            'An quadrado is an número.',
+            'To faça algo:',
+            '  Pinte an quadrado.',
             '  Pinte o quadrado.',
             '  Pinte uns quadrados.',
             '  Pinte 1 quadrado.',
             '  Pinte 1/2 quadrado.',
             '  Pinte 3 quadrados.',
             '  Pinte 3+1/2 quadrados.',
-            'para que se pinte um quadrado:',
+            'To pinte an quadrado:',
             '  Retorne.',
-            'para que se pinte uns quadrados:',
+            'To pinte uns quadrados:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -2764,7 +2764,7 @@ suite('Plain English definitions', () => {
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
         for (const testCase of [
-            { call: 'Pinte um quadrado', expectedLine: 10 },
+            { call: 'Pinte an quadrado', expectedLine: 10 },
             { call: 'Pinte o quadrado', expectedLine: 10 },
             { call: 'Pinte uns quadrados', expectedLine: 12 },
             { call: 'Pinte 1 quadrado', expectedLine: 12 },
@@ -2783,7 +2783,7 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'para que se faça algo:',
+            'To faça algo:',
             '  Pinte 1 quadrado.',
             '  Pinte 1 quadrados.',
             '  Pinte 2 quadrados.',
@@ -2794,13 +2794,13 @@ suite('Plain English definitions', () => {
             '  Pinte 2 quadrados na diagonal.',
             '  Pinte 1/2 quadrado na diagonal.',
             '  Pinte 2+1/2 quadrados na diagonal.',
-            'para que se pinte uns quadrados: retorne.',
-            'para que se pinte uns quadrados na diagonal: retorne.',
-            'para que se pinte uns twips: retorne.',
-            'Um quadrado são 1440 unidades numéricas.',
-            'Uma unidade numérica é um número.',
-            'Um twip é um número.',
-            'Um número é uma estrutura.'
+            'To pinte uns quadrados: retorne.',
+            'To pinte uns quadrados na diagonal: retorne.',
+            'To pinte uns twips: retorne.',
+            'An quadrado são 1440 unidades numéricas.',
+            'An unidade numérica is an número.',
+            'An twip is an número.',
+            'An número is an record.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -2814,14 +2814,14 @@ suite('Plain English definitions', () => {
             return vscode.languages.getDiagnostics(docUri);
         };
         const lines = [
-            'Um pixel são 15 twips.',
-            'Um twip é um número.',
-            'Um número é uma estrutura.',
-            'Uma folha é uma caixa.',
-            'Uma caixa é uma estrutura.',
-            'para que se faça algo com uma folha:',
+            'An pixel são 15 twips.',
+            'An twip is an número.',
+            'An número is an record.',
+            'An folha is an caixa.',
+            'An caixa is an record.',
+            'To faça algo com an folha:',
             '  Faça a folha 1056 pixels por 816 pixels.',
-            'para que se faça uma caixa uns twips por uns outros twips: retorne.'
+            'To faça an caixa uns twips por uns outros twips: retorne.'
         ];
         assert.deepEqual(await updateContent(lines), []);
         let document = await vscode.workspace.openTextDocument(docUri);
@@ -2857,8 +2857,8 @@ suite('Plain English definitions', () => {
             if (line.includes('Faça a folha')) {
                 return articleCall;
             }
-            if (line.includes('faça uma caixa uns twips')) {
-                return 'para que se faça uma caixa com uns twips por uns outros twips: retorne.';
+            if (line.includes('faça an caixa uns twips')) {
+                return 'To faça an caixa com uns twips por uns outros twips: retorne.';
             }
             return line;
         }));
@@ -2869,21 +2869,21 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         const lines = [
-            'Um twip é um número.',
-            'Um número é uma estrutura.',
-            'Uma caixa é uma estrutura.',
-            'para que se falhe:',
-            '  Faça uma caixa denominada nova caixa uns twips por uns outros twips.',
+            'An twip is an número.',
+            'An número is an record.',
+            'An caixa is an record.',
+            'To falhe:',
+            '  Faça an caixa called nova caixa uns twips por uns outros twips.',
             '  Faça a nova caixa uns twips por uns outros twips.',
-            '  Faça uma outra caixa uns twips por uns outros twips.',
+            '  Faça an outra caixa uns twips por uns outros twips.',
             '  Faça a outra caixa 136 twips por 136 twips.',
-            'para que se faça uma caixa uns twips por uns outros twips: retorne.'
+            'To faça an caixa uns twips por uns outros twips: retorne.'
         ];
         await (0, helper_1.setTestContent)(lines.join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
         const document = await vscode.workspace.openTextDocument(docUri);
-        const callOffset = document.getText().indexOf('Faça uma caixa') + 1;
+        const callOffset = document.getText().indexOf('Faça an caixa') + 1;
         const definition = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, document.positionAt(callOffset));
         assert.ok(definition);
         assert.equal(definition.length, 1);
@@ -2903,11 +2903,11 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma folha é uma estrutura.',
-            'Uma página é uma estrutura.',
-            'para que se inicie uma folha:',
-            '  Inicie a folha tal como uma página no modo retrato.',
-            'para que se inicie uma página no modo retrato: retorne.'
+            'An folha is an record.',
+            'An página is an record.',
+            'To inicie an folha:',
+            '  Inicie a folha tal como an página no modo retrato.',
+            'To inicie an página no modo retrato: retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -2927,13 +2927,13 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'para que se inicie uma folha e um título de índice remissivo:',
+            'To inicie an folha e an título de índice remissivo:',
             '  Inicie a folha no modo retrato usando o título de índice remissivo.',
-            'para que se inicie uma folha no modo retrato usando um título de índice remissivo:',
+            'To inicie an folha no modo retrato usando an título de índice remissivo:',
             '  retorne.',
-            'Uma folha é uma estrutura.',
-            'Um título de índice remissivo é uma string.',
-            'Uma string é uma estrutura.'
+            'An folha is an record.',
+            'An título de índice remissivo is an string.',
+            'An string is an record.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -2948,13 +2948,13 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'para que se faça algo com um número e um múltiplo imediato:',
+            'To faça algo com an número e an múltiplo imediato:',
             '  Arredonde o número usando o múltiplo imediato dessa quantidade de twips/pixel.',
-            'Para que se arredonde um número usando um múltiplo imediato de um segundo número: retorne.',
-            'Um múltiplo imediato é um número.',
-            'A quantidade de twips/pixel é uns twips.',
-            'Um twip é um número.',
-            'Um número é uma estrutura.'
+            'Para que se arredonde an número usando an múltiplo imediato de an segundo número: retorne.',
+            'An múltiplo imediato is an número.',
+            'The quantidade de twips/pixel is uns twips.',
+            'An twip is an número.',
+            'An número is an record.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -2969,16 +2969,16 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Uma contagem é um número.',
-            'Uma fração é uma estrutura.',
-            'Uma proporção é uma fração.',
-            'Um texto hexadecimal é uma estrutura.',
-            'Um código hexadecimal é um texto hexadecimal.',
-            'Uma string é uma estrutura.',
-            'Uma frase é uma string.',
-            'O resultado é uma string igual a "exemplo".',
-            'Rotina para que se faça algo:',
+            'An número is an record.',
+            'An contagem is an número.',
+            'An fração is an record.',
+            'An proporção is an fração.',
+            'An texto hexadecimal is an record.',
+            'An código hexadecimal is an texto hexadecimal.',
+            'An string is an record.',
+            'An frase is an string.',
+            'The resultado is an string igual a "exemplo".',
+            'Rotina To faça algo:',
             '  Remova os caracteres finais desde o resultado usando 1.',
             '  Receba 0.',
             '  Receba 255.',
@@ -2987,20 +2987,20 @@ suite('Plain English definitions', () => {
             '  Divida -2/5.',
             '  Divida -2+1/5.',
             '  Leia $DeAdC0dE.',
-            '  Leia "Este é um exemplo de uma string literal".',
+            '  Leia "Este is an exemplo de an string literal".',
             '  Receba 256.',
             '  Use 2147483648.',
-            'Rotina para que se remova os caracteres finais desde uma string usando uma contagem:',
+            'Rotina To remova os caracteres finais desde an string usando an contagem:',
             '  Retorne.',
-            'Rotina para que se receba um byte:',
+            'Rotina To receba an byte:',
             '  Retorne.',
-            'Rotina para que se use um número:',
+            'Rotina To use an número:',
             '  Retorne.',
-            'Rotina para que se divida uma proporção:',
+            'Rotina To divida an proporção:',
             '  Retorne.',
-            'Rotina para que se leia um código hexadecimal:',
+            'Rotina To leia an código hexadecimal:',
             '  Retorne.',
-            'Rotina para que se leia uma frase:',
+            'Rotina To leia an frase:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3013,14 +3013,14 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma string é uma estrutura.',
-            'Um número é uma estrutura.',
-            'Uma contagem é um número.',
-            'O resultado é uma string.',
-            'O comprimento é um número.',
-            'para que se faça algo:',
+            'An string is an record.',
+            'An número is an record.',
+            'An contagem is an número.',
+            'The resultado is an string.',
+            'The comprimento is an número.',
+            'To faça algo:',
             '  Remova os caracteres finais desde o resultado usando o comprimento menos 1.',
-            'para que se remova os caracteres finais desde uma string usando uma contagem:',
+            'To remova os caracteres finais desde an string usando an contagem:',
             '  retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3034,35 +3034,35 @@ suite('Plain English definitions', () => {
             await diagnosticsUpdated;
         };
         await updateContent([
-            'Um número é uma estrutura.',
-            'Uma contagem é um número.',
-            'Uma quantidade é um número.',
-            'Um contador é uma contagem.',
-            'Rotina para que se foo:',
-            '  Baz um contador.',
-            'Rotina para que se baz uma contagem:',
+            'An número is an record.',
+            'An contagem is an número.',
+            'An quantidade is an número.',
+            'An contador is an contagem.',
+            'Rotina To foo:',
+            '  Baz an contador.',
+            'Rotina To baz an contagem:',
             '  Retorne.',
-            'Rotina para que se baz um número:',
+            'Rotina To baz an número:',
             '  Retorne.'
         ]);
         const document = await vscode.workspace.openTextDocument(docUri);
-        const callOffset = document.getText().indexOf('Baz um contador') + 1;
+        const callOffset = document.getText().indexOf('Baz an contador') + 1;
         const specificDefinition = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, document.positionAt(callOffset));
         assert.ok(specificDefinition);
         assert.equal(specificDefinition.length, 1);
         assert.equal(specificDefinition[0].range.start.line, 6);
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
         await updateContent([
-            'Um número é uma estrutura.',
-            'Uma contagem é um número.',
-            'Um contador é uma contagem.',
-            'Rotina para que se foo:',
-            '  Baz um contador.',
-            'Rotina para que se baz um número:',
+            'An número is an record.',
+            'An contagem is an número.',
+            'An contador is an contagem.',
+            'Rotina To foo:',
+            '  Baz an contador.',
+            'Rotina To baz an número:',
             '  Retorne.'
         ]);
         const fallbackDocument = await vscode.workspace.openTextDocument(docUri);
-        const fallbackOffset = fallbackDocument.getText().indexOf('Baz um contador') + 1;
+        const fallbackOffset = fallbackDocument.getText().indexOf('Baz an contador') + 1;
         const fallbackDefinition = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, fallbackDocument.positionAt(fallbackOffset));
         assert.ok(fallbackDefinition);
         assert.equal(fallbackDefinition.length, 1);
@@ -3074,13 +3074,13 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se foo:',
+            'Rotina To foo:',
             '  Se válido,',
             '    Bar;',
             '    Retorne.',
-            'Função para que se determine se válido:',
+            'Função To determine se válido:',
             '  Diga sim.',
-            'Rotina para que se bar:',
+            'Rotina To bar:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3091,14 +3091,14 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma string é uma estrutura.',
-            'Um subtexto é uma string.',
-            'O subtexto é um subtexto.',
-            'O segmento é um subtexto.',
-            'para que se faça algo:',
+            'An string is an record.',
+            'An subtexto is an string.',
+            'The subtexto is an subtexto.',
+            'The segmento is an subtexto.',
+            'To faça algo:',
             '  Se o segmento for igual ao subtexto,',
             '    retorne.',
-            'para que se determine se uma string é igual a uma segunda string:',
+            'To determine se an string is igual a an segunda string:',
             '  diga sim.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3108,22 +3108,22 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma string é uma estrutura.',
-            'Rotina para que se faça algo:',
+            'An string is an record.',
+            'Rotina To faça algo:',
             '  Se válido,',
-            '    Atribua "oi" para uma string denominada string de teste.',
+            '    Atribua "oi" para an string called string de teste.',
             '  Bar a string de teste.',
             '  Itere.',
-            '    Atribua "olá" para uma string denominada nova string.',
+            '    Atribua "olá" para an string called nova string.',
             '    Se válido, reitere.',
             '    Pare.',
             '  Reitere.',
             '  Bar a nova string.',
-            'Rotina para que se atribua uma string para uma segunda string:',
+            'Rotina To atribua an string para an segunda string:',
             '  Retorne.',
-            'Rotina para que se bar uma string:',
+            'Rotina To bar an string:',
             '  Retorne.',
-            'Função para que se determine se válido:',
+            'Função To determine se válido:',
             '  Diga sim.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3133,7 +3133,7 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se itere algo:',
+            'Rotina To itere algo:',
             '  Itere 1.',
             '  Pare agora.',
             '  Reitere outra vez.'
@@ -3149,12 +3149,12 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Uma contagem é um número.',
-            'Rotina para que se foo contendo uma contagem:',
+            'An número is an record.',
+            'An contagem is an número.',
+            'Rotina To foo contendo an contagem:',
             '  Se a contagem for 2,',
             '    Retorne.',
-            'Função para que se determine se um número é um segundo número:',
+            'Função To determine se an número is an segundo número:',
             '  Diga sim.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3170,13 +3170,13 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'para que se inicie uma caixa de texto:',
-            '  Limpe uma linha de texto.',
+            'To inicie an caixa de texto:',
+            '  Limpe an linha de texto.',
             '  Se a linha de texto na caixa de texto não estiver selecionada, retorne.',
-            'Função para que se determine se uma linha de texto em uma caixa de texto está selecionada: diga sim.',
-            'para que se limpe uma linha de texto: retorne.',
-            'Uma linha de texto é uma estrutura.',
-            'Uma caixa de texto é uma estrutura.'
+            'Função To determine se an linha de texto em an caixa de texto está selecionada: diga sim.',
+            'To limpe an linha de texto: retorne.',
+            'An linha de texto is an record.',
+            'An caixa de texto is an record.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -3191,12 +3191,12 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'A tela é uma estrutura com uma caixa.',
-            'Uma imagem é uma estrutura.',
-            'Uma caixa é uma estrutura.',
-            'para que se faça algo com uma imagem:',
+            'The tela is an record com an caixa.',
+            'An imagem is an record.',
+            'An caixa is an record.',
+            'To faça algo com an imagem:',
             '  Centralize a imagem na caixa desta tela (horizontalmente).',
-            'para que se centralize uma imagem em uma caixa (horizontalmente): retorne.'
+            'To centralize an imagem em an caixa (horizontalmente): retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -3216,16 +3216,16 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um ponteiro é uma estrutura.',
-            'Um caractere inicial é um ponteiro para um byte.',
-            'Um caractere final é um ponteiro para um byte.',
-            'Uma string é uma estrutura com',
-            '  Um caractere inicial e',
-            '  Um caractere final.',
-            'Um subtexto é uma string.',
-            'para que se faça algo com um subtexto:',
+            'An ponteiro is an record.',
+            'An caractere inicial is an ponteiro para an byte.',
+            'An caractere final is an ponteiro para an byte.',
+            'An string is an record com',
+            '  An caractere inicial e',
+            '  An caractere final.',
+            'An subtexto is an string.',
+            'To faça algo com an subtexto:',
             '  Se o subtexto estiver em branco, retorne.',
-            'Função para que se determine se uma string está em branco:',
+            'Função To determine se an string está em branco:',
             '  Decodifique $B801000000.',
             '  Decodifique $8B9D08000000.'
         ].join('\n'));
@@ -3248,11 +3248,11 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Um contador é um número.',
-            'para que se faça algo com um número:',
-            '  Se um contador estiver ultrapassando o número, retorne.',
-            'para que se determine se um contador está ultrapassando um número:',
+            'An número is an record.',
+            'An contador is an número.',
+            'To faça algo com an número:',
+            '  Se an contador estiver ultrapassando o número, retorne.',
+            'To determine se an contador está ultrapassando an número:',
             '  diga sim.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3262,14 +3262,14 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Um twip é um número.',
-            'Uma largura é um twip.',
-            'Uma quantidade de caracteres é uns twips.',
-            'Uma string é uma estrutura.',
-            'para que se faça algo com uma largura e uma segunda largura e uma string:',
-            '  Atribua a largura menos a segunda largura dividido pela quantidade de caracteres desta string para um número.',
-            'para que se atribua a quantidade de caracteres duma string para uma quantidade de caracteres: retorne.'
+            'An número is an record.',
+            'An twip is an número.',
+            'An largura is an twip.',
+            'An quantidade de caracteres is uns twips.',
+            'An string is an record.',
+            'To faça algo com an largura e an segunda largura e an string:',
+            '  Atribua a largura menos a segunda largura dividido pela quantidade de caracteres desta string para an número.',
+            'To atribua a quantidade de caracteres duma string para an quantidade de caracteres: retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -3278,11 +3278,11 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'para que se faça algo:',
-            '  Processe "exemplo.dll" "funcao" retornando um novo número.',
+            'An número is an record.',
+            'To faça algo:',
+            '  Processe "exemplo.dll" "funcao" retornando an novo número.',
             '  Se o novo número for 0, retorne.',
-            'para que se determine se um número é um segundo número: diga sim.'
+            'To determine se an número is an segundo número: diga sim.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -3298,11 +3298,11 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'para que se faça algo um número:',
+            'An número is an record.',
+            'To faça algo an número:',
             '  Se o número for 2147483648, retorne.',
             '  Se o número for 2147483647, retorne.',
-            'para que se determine se um número é um segundo número: diga sim.'
+            'To determine se an número is an segundo número: diga sim.'
         ].join('\n'));
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
@@ -3315,10 +3315,10 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'para que se faça algo com um byte:',
+            'To faça algo com an byte:',
             '  Se o byte estiver entre 48 e 57,',
             '    Retorne.',
-            'para que se determine se um byte está entre um segundo byte e um terceiro byte: diga sim.'
+            'To determine se an byte está entre an segundo byte e an terceiro byte: diga sim.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -3333,13 +3333,13 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um ponteiro é uma estrutura.',
-            'Um número é uma estrutura.',
-            'Uma figura geométrica é um ponteiro.',
-            'para que se faça algo com uma figura geométrica:',
+            'An ponteiro is an record.',
+            'An número is an record.',
+            'An figura geométrica is an ponteiro.',
+            'To faça algo com an figura geométrica:',
             '  Se a figura geométrica for inexistente, retorne.',
-            'para que se determine se um ponteiro é um segundo ponteiro;',
-            'para que se determine se um número é um segundo número:',
+            'To determine se an ponteiro is an segundo ponteiro;',
+            'To determine se an número is an segundo número:',
             '  diga sim.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3349,17 +3349,17 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um ponteiro é uma estrutura.',
-            'Rotina para que se teste um subtexto e uma string:',
+            'An ponteiro is an record.',
+            'Rotina To teste an subtexto e an string:',
             '  Se o subtexto estiver na string, retorne.',
-            'Função para que se determine se uma string está em uma segunda string:',
+            'Função To determine se an string está em an segunda string:',
             '  Diga sim.',
-            'Um caractere inicial é um ponteiro para um byte.',
-            'Um caractere final é um ponteiro para um byte.',
-            'Uma string é uma estrutura com',
-            '  Um caractere inicial e',
-            '  Um caractere final.',
-            'Um subtexto é uma string.'
+            'An caractere inicial is an ponteiro para an byte.',
+            'An caractere final is an ponteiro para an byte.',
+            'An string is an record com',
+            '  An caractere inicial e',
+            '  An caractere final.',
+            'An subtexto is an string.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -3374,10 +3374,10 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'para que se determine se um número é um segundo número ou menos;',
-            'para que se determine se um número é um segundo número ou menor;',
-            'para que se determine se um número é menor ou igual a um segundo número: diga sim.'
+            'An número is an record.',
+            'To determine se an número is an segundo número ou menos;',
+            'To determine se an número is an segundo número ou menor;',
+            'To determine se an número is menor ou igual a an segundo número: diga sim.'
         ].join('\n'));
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
@@ -3387,19 +3387,19 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se cite uma string:',
-            '  Lance um subtexto sobre a string.',
+            'Rotina To cite an string:',
+            '  Lance an subtexto sobre a string.',
             '  Itere.',
             '    Se o subtexto estiver em branco, pare.',
             '  Reitere.',
-            'Rotina para que se lance um subtexto sobre uma string:',
+            'Rotina To lance an subtexto sobre an string:',
             '  Decodifique $8B8508000000.',
             '  Decodifique $8B9D0C000000.',
             '  Decodifique $8B8B00000000.',
             '  Decodifique $898800000000.',
             '  Decodifique $8B8B04000000.',
             '  Decodifique $898804000000.',
-            'Função para que se determine se uma string está em branco:',
+            'Função To determine se an string está em branco:',
             '  Decodifique $B801000000.',
             '  Decodifique $8B9D08000000.',
             '  Decodifique $833B00.',
@@ -3408,13 +3408,13 @@ suite('Plain English definitions', () => {
             '  Decodifique $3B13.',
             '  Decodifique $0F8C05000000.',
             '  Decodifique $B800000000.',
-            'Um ponteiro é uma estrutura.',
-            'Um caractere inicial é um ponteiro para um byte.',
-            'Um caractere final é um ponteiro para um byte.',
-            'Uma string é uma estrutura com',
-            '  Um caractere inicial e',
-            '  Um caractere final.',
-            'Um subtexto é uma string.'
+            'An ponteiro is an record.',
+            'An caractere inicial is an ponteiro para an byte.',
+            'An caractere final is an ponteiro para an byte.',
+            'An string is an record com',
+            '  An caractere inicial e',
+            '  An caractere final.',
+            'An subtexto is an string.'
         ].join('\n'));
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
@@ -3436,43 +3436,43 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'As aspas duplas são um byte igual a 34.',
-            'Um ponteiro é uma estrutura.',
-            'Uma cifra hexadecimal é uma estrutura.',
-            'Um caractere inicial é um ponteiro para um byte.',
-            'Um caractere final é um ponteiro para um byte.',
-            'Uma string é uma estrutura com',
-            '  Um caractere inicial e',
-            '  Um caractere final.',
-            'Um subtexto é uma string.',
-            'Rotina para que se cite uma string:',
-            '  Atribua as aspas duplas para uma segunda string.',
-            '  Lance um subtexto sobre a string.',
+            'The aspas duplas são an byte igual a 34.',
+            'An ponteiro is an record.',
+            'An cifra hexadecimal is an record.',
+            'An caractere inicial is an ponteiro para an byte.',
+            'An caractere final is an ponteiro para an byte.',
+            'An string is an record com',
+            '  An caractere inicial e',
+            '  An caractere final.',
+            'An subtexto is an string.',
+            'Rotina To cite an string:',
+            '  Atribua as aspas duplas para an segunda string.',
+            '  Lance an subtexto sobre a string.',
             '  Itere.',
             '    Se o subtexto estiver em branco, pare.',
             '    Acrescente o conteúdo deste caractere inicial deste subtexto para a segunda string.',
             '  Reitere.',
             '  Acrescente as aspas duplas para a segunda string.',
             '  Atribua a segunda string à string.',
-            'Rotina para que se acrescente um byte para uma string:',
+            'Rotina To acrescente an byte para an string:',
             '  Retorne.',
-            'Rotina para que se lance um subtexto sobre uma string:',
+            'Rotina To lance an subtexto sobre an string:',
             '  Decodifique $8B8508000000.',
             '  Decodifique $8B9D0C000000.',
             '  Decodifique $8B8B00000000.',
             '  Decodifique $898800000000.',
             '  Decodifique $8B8B04000000.',
             '  Decodifique $898804000000.',
-            'Rotina para que se acrescente um ponteiro para uma string:',
-            '  Converta o ponteiro para uma segunda string.',
+            'Rotina To acrescente an ponteiro para an string:',
+            '  Converta o ponteiro para an segunda string.',
             '  Acrescente a segunda string para a string.',
-            'Rotina para que se acrescente uma string para uma segunda string:',
+            'Rotina To acrescente an string para an segunda string:',
             '  Se a string estiver em branco, retorne.',
-            'Rotina para que se converta um ponteiro para uma string:',
-            '  Converta o ponteiro para a string tal como uma cifra hexadecimal.',
-            'Rotina para que se converta um ponteiro para uma cifra hexadecimal:',
+            'Rotina To converta an ponteiro para an string:',
+            '  Converta o ponteiro para a string tal como an cifra hexadecimal.',
+            'Rotina To converta an ponteiro para an cifra hexadecimal:',
             '  Retorne.',
-            'Função para que se determine se uma string está em branco:',
+            'Função To determine se an string está em branco:',
             '  Decodifique $B801000000.',
             '  Decodifique $8B9D08000000.'
         ].join('\n'));
@@ -3484,21 +3484,21 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Uma string é uma estrutura.',
-            'Uma fração é uma estrutura com',
-            '  Um número denominado numerador e',
-            '  Um número denominado denominador.',
-            'Um numeral misto é uma estrutura com',
-            '  Um número denominado número inteiro e',
-            '  Uma fração.',
-            'Rotina para que se faça algo com um numeral misto e uma string:',
+            'An número is an record.',
+            'An string is an record.',
+            'An fração is an record com',
+            '  An número called numerador e',
+            '  An número called denominador.',
+            'An numeral misto is an record com',
+            '  An número called número inteiro e',
+            '  An fração.',
+            'Rotina To faça algo com an numeral misto e an string:',
             '  Acrescente o numerador deste numeral misto seguido de "/" junto com o denominador deste numeral misto para a string.',
-            'Rotina para que se atribua um número para uma string:',
+            'Rotina To atribua an número para an string:',
             '  Retorne.',
-            'Rotina para que se acrescente uma string para uma segunda string:',
+            'Rotina To acrescente an string para an segunda string:',
             '  Retorne.',
-            'Rotina para que se atribua uma string para uma segunda string:',
+            'Rotina To atribua an string para an segunda string:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3514,14 +3514,14 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Rotina para que se foo usando um número:',
+            'An número is an record.',
+            'Rotina To foo usando an número:',
             '  Se o número não for positivo, retorne.',
-            'Função para que se determine se um número é positivo:',
+            'Função To determine se an número is positivo:',
             '  Diga sim.',
-            'Função para que se determine se um byte é algum caractere não-alfanumérico:',
+            'Função To determine se an byte is algum caractere não-alfanumérico:',
             '  Diga sim.',
-            'Função para que se determine se um número não é negativo:',
+            'Função To determine se an número não is negativo:',
             '  Diga sim.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3539,9 +3539,9 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se faça algo:',
+            'Rotina To faça algo:',
             '  Se nada estiver selecionado, retorne.',
-            'Função para que se determine se algo está selecionado:',
+            'Função To determine se algo está selecionado:',
             '  Diga sim.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3557,9 +3557,9 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se foo:',
+            'Rotina To foo:',
             '  Bar ao número.',
-            'Rotina para que se bar para o número:',
+            'Rotina To bar para o número:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3575,11 +3575,11 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma string é uma estrutura.',
-            'Um trecho é uma string.',
-            'para que se faça algo com um trecho:',
+            'An string is an record.',
+            'An trecho is an string.',
+            'To faça algo com an trecho:',
             '  Elimine os resíduos no trecho.',
-            'para que se elimine os resíduos em uma string: retorne.'
+            'To elimine os resíduos em an string: retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -3594,33 +3594,33 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Um contador é um número.',
-            'Rotina para que se exemplifique:',
-            '  Foo um contador.',
-            '  Atribua 0 para um contador denominado segundo contador.',
+            'An número is an record.',
+            'An contador is an número.',
+            'Rotina To exemplifique:',
+            '  Foo an contador.',
+            '  Atribua 0 para an contador called segundo contador.',
             '  Foo para o segundo contador.',
-            '  Foo em um contador denominado terceiro contador.',
-            '  Atribua 1 para um contador denominado quarto contador.',
+            '  Foo em an contador called terceiro contador.',
+            '  Atribua 1 para an contador called quarto contador.',
             '  Foo com o quarto contador.',
-            '  Foo usando um contador denominado quinto contador.',
-            '  Foo com um sexto contador.',
-            'para que se foo um contador:',
+            '  Foo usando an contador called quinto contador.',
+            '  Foo com an sexto contador.',
+            'To foo an contador:',
             '  Retorne.',
-            'para que se foo para um contador:',
+            'To foo para an contador:',
             '  Retorne.',
-            'para que se foo com um contador:',
+            'To foo com an contador:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
         const document = await vscode.workspace.openTextDocument(docUri);
         for (const [callText, expectedLine] of [
-            ['Foo um contador', 11],
+            ['Foo an contador', 11],
             ['Foo para o segundo contador', 13],
-            ['Foo em um contador', 13],
+            ['Foo em an contador', 13],
             ['Foo com o quarto contador', 15],
-            ['Foo usando um contador', 15]
+            ['Foo usando an contador', 15]
         ]) {
             const offset = document.getText().indexOf(callText) + 1;
             const definition = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, document.positionAt(offset));
@@ -3633,18 +3633,18 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma fração é uma estrutura.',
-            'Uma string é uma estrutura.',
-            'A direita é uma fração igual a 1/4.',
-            'A esquerda é uma string igual a "esquerda".',
-            'para que se execute o programa: retorne.',
-            'para que se desloque um byte:',
+            'An fração is an record.',
+            'An string is an record.',
+            'The direita is an fração igual a 1/4.',
+            'The esquerda is an string igual a "esquerda".',
+            'To execute o programa: retorne.',
+            'To desloque an byte:',
             '  Desloque o byte para a direita 5 bits.',
-            'para que se desloque um byte para a direita uns bits: retorne.',
-            'Um bit é uma unidade.',
-            'Uma unidade é um número.',
-            'Um número é uma estrutura.',
-            'para que se exercite um byte:',
+            'To desloque an byte para a direita uns bits: retorne.',
+            'An bit is an unidade.',
+            'An unidade is an número.',
+            'An número is an record.',
+            'To exercite an byte:',
             '  Execute o programa.',
             '  Desloque o byte para a direita 5 bits.'
         ].join('\n'));
@@ -3667,12 +3667,12 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'para que se desloque um byte:',
+            'To desloque an byte:',
             '  Desloque o byte 5 bits para a direita.',
-            'para que se desloque um byte uns bits para a direita: retorne.',
-            'Um bit é uma unidade.',
-            'Uma unidade é um número.',
-            'Um número é uma estrutura.'
+            'To desloque an byte uns bits para a direita: retorne.',
+            'An bit is an unidade.',
+            'An unidade is an número.',
+            'An número is an record.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -3687,13 +3687,13 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma string é uma estrutura.',
-            'Um número é uma estrutura.',
-            'Um byte# é um número.',
-            'para que se faça algo com uma string:',
-            '  Atribua 1 para um byte#.',
+            'An string is an record.',
+            'An número is an record.',
+            'An byte# is an número.',
+            'To faça algo com an string:',
+            '  Atribua 1 para an byte#.',
             '  Insira "," para a string antes desse byte#.',
-            'para que se insira uma string para uma segunda string antes de um byte#: retorne.'
+            'To insira an string para an segunda string antes de an byte#: retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -3708,29 +3708,29 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma word é uma estrutura com',
-            '  Um byte denominado byte inicial e',
-            '  Um byte denominado byte final.',
-            'Uma word de ordem inferior é uma word.',
-            'Uma word de ordem superior é uma word.',
-            'Um número é uma estrutura com',
-            '  Um byte denominado primeiro byte,',
-            '  Um byte denominado segundo byte,',
-            '  Um byte denominado terceiro byte,',
-            '  Um byte denominado quarto byte,',
-            '  Uma word de ordem inferior sob o primeiro byte,',
-            '  Uma word de ordem superior sob o terceiro byte.',
-            'Uma unidade é um número.',
-            'Um bit é uma unidade.',
-            'Uns bits são umas unidades.',
-            'Rotina para que se desloque para a direita uns bits em um byte;',
-            'Rotina para que se desloque uns bits em um byte para a direita:',
+            'An word is an record com',
+            '  An byte called byte inicial e',
+            '  An byte called byte final.',
+            'An word de ordem inferior is an word.',
+            'An word de ordem superior is an word.',
+            'An número is an record com',
+            '  An byte called primeiro byte,',
+            '  An byte called segundo byte,',
+            '  An byte called terceiro byte,',
+            '  An byte called quarto byte,',
+            '  An word de ordem inferior sob o primeiro byte,',
+            '  An word de ordem superior sob o terceiro byte.',
+            'An unidade is an número.',
+            'An bit is an unidade.',
+            'Some bits são umas unidades.',
+            'Rotina To desloque para a direita uns bits em an byte;',
+            'Rotina To desloque uns bits em an byte para a direita:',
             '  Decodifique $8B8D0C000000.',
-            'Rotina para que se desloque um byte uns bits para a direita:',
+            'Rotina To desloque an byte uns bits para a direita:',
             '  Decodifique $8B8D0C000000.',
-            'Rotina para que se mova um byte para a esquerda uns bits:',
+            'Rotina To mova an byte para a esquerda uns bits:',
             '  Decodifique $8B8D0C000000.',
-            'Rotina para que se efetue o deslocamento de uns bits para a esquerda em um byte:',
+            'Rotina To efetue o deslocamento de uns bits para a esquerda em an byte:',
             '  Decodifique $8B8D0C000000.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3748,9 +3748,9 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um bipe é um byte.',
-            'Um número é uma estrutura.',
-            'Rotina para que se emita um bipe usando um número denominado bipe:',
+            'An bipe is an byte.',
+            'An número is an record.',
+            'Rotina To emita an bipe usando an número called bipe:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3762,21 +3762,21 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um ponteiro é uma estrutura com 4 bytes.',
-            'Uma word é uma estrutura com',
-            '  Um byte denominado byte inicial e',
-            '  Um byte denominado byte final.',
-            'Uma word de ordem inferior é uma word.',
-            'Uma word de ordem superior é uma word.',
-            'Um número é uma estrutura com',
-            '  Um byte denominado primeiro byte,',
-            '  Um byte denominado segundo byte,',
-            '  Um byte denominado terceiro byte,',
-            '  Um byte denominado quarto byte,',
-            '  Uma word de ordem inferior sob o primeiro byte,',
-            '  Uma word de ordem superior sob o terceiro byte.',
-            'Uma quantidade de bytes é uma estrutura.',
-            'Rotina para que se preencha bytes com um byte começando sob um ponteiro por um quantidade de bytes:',
+            'An ponteiro is an record com 4 bytes.',
+            'An word is an record com',
+            '  An byte called byte inicial e',
+            '  An byte called byte final.',
+            'An word de ordem inferior is an word.',
+            'An word de ordem superior is an word.',
+            'An número is an record com',
+            '  An byte called primeiro byte,',
+            '  An byte called segundo byte,',
+            '  An byte called terceiro byte,',
+            '  An byte called quarto byte,',
+            '  An word de ordem inferior sob o primeiro byte,',
+            '  An word de ordem superior sob o terceiro byte.',
+            'An quantidade de bytes is an record.',
+            'Rotina To preencha bytes com an byte começando sob an ponteiro por an quantidade de bytes:',
             '  Decodifique $8BBD0C000000.',
             '  Decodifique $8B3F.',
             '  Decodifique $8B8D10000000.',
@@ -3785,9 +3785,9 @@ suite('Plain English definitions', () => {
             '  Decodifique $8A00.',
             '  Decodifique $FC.',
             '  Decodifique $F3AA.',
-            'Rotina para que se avance um byte limitando-o para um segundo byte e um terceiro byte:',
+            'Rotina To avance an byte limitando-o para an segundo byte e an terceiro byte:',
             '  Retorne.',
-            'Rotina para que se avance um número limitando-o para um segundo número e um terceiro número:',
+            'Rotina To avance an número limitando-o para an segundo número e an terceiro número:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3805,19 +3805,19 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se arredonde um número para cima usando a potência de dois:',
+            'Rotina To arredonde an número para cima usando a potência de dois:',
             '  Decodifique $8B8D08000000.',
-            'Rotina para que se atribua uma word para eax:',
+            'Rotina To atribua an word para eax:',
             '  Decodifique $8B9D08000000.',
             '  Decodifique $0FBF03.',
-            'Rotina para que se atribua um número para eax:',
+            'Rotina To atribua an número para eax:',
             '  Decodifique $8B9D08000000.',
             '  Decodifique $8B03.',
-            'Rotina para que se atribua um byte para eax:',
+            'Rotina To atribua an byte para eax:',
             '  Decodifique $8B9D08000000.',
             '  Decodifique $0FB603.',
-            'Uma word é uma estrutura.',
-            'Um número é uma estrutura.'
+            'An word is an record.',
+            'An número is an record.'
         ].join('\n'));
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
@@ -3835,9 +3835,9 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma string é uma estrutura.',
-            'Um trecho é uma string.',
-            'para que se leia um trecho a partir da STDIN:',
+            'An string is an record.',
+            'An trecho is an string.',
+            'To leia an trecho a partir da STDIN:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3851,14 +3851,14 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se inclua um byte no final de uma string:',
+            'Rotina To inclua an byte no final de an string:',
             '  Retorne.',
-            'Um ponteiro é uma estrutura.',
-            'Um caractere inicial é um ponteiro para um byte.',
-            'Um caractere final é um ponteiro para um byte.',
-            'Uma string é uma estrutura com',
-            '  Um caractere inicial e',
-            '  Um caractere final.'
+            'An ponteiro is an record.',
+            'An caractere inicial is an ponteiro para an byte.',
+            'An caractere final is an ponteiro para an byte.',
+            'An string is an record com',
+            '  An caractere inicial e',
+            '  An caractere final.'
         ].join('\n'));
         await diagnosticsUpdated;
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
@@ -3870,20 +3870,20 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma string é uma estrutura.',
-            'Um número é uma estrutura.',
-            'Um endereço é uma estrutura com',
-            '  Uma string denominada logradouro,',
-            '  Um número denominado número da casa,',
-            '  Um número denominado código postal.',
-            'Uma pessoa é uma estrutura com',
-            '  Uma string denominada nome,',
-            '  Um endereço.',
-            'O cliente é uma pessoa.',
-            'Rotina para que se foo:',
+            'An string is an record.',
+            'An número is an record.',
+            'An endereço is an record com',
+            '  An string called logradouro,',
+            '  An número called número da casa,',
+            '  An número called código postal.',
+            'An person is an record com',
+            '  An string called nome,',
+            '  An endereço.',
+            'The cliente is an person.',
+            'Rotina To foo:',
             '  Bar o nome deste cliente.',
             '  Bar o logradouro deste endereço deste cliente.',
-            'Rotina para que se bar uma string:',
+            'Rotina To bar an string:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3905,14 +3905,14 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Um par de números é uma estrutura com',
-            '  Um número denominado número X e',
-            '  Um número denominado número Y.',
-            'Rotina para que se multiplique um par de números por um segundo par de números:',
+            'An número is an record.',
+            'An par de números is an record com',
+            '  An número called número X e',
+            '  An número called número Y.',
+            'Rotina To multiplique an par de números por an segundo par de números:',
             '  Multiplique o número X deste par de números pelo número X deste segundo par de números.',
             '  Multiplique o número Y deste par de números pelo número Y deste segundo par de números.',
-            'Rotina para que se multiplique um número por um segundo número:',
+            'Rotina To multiplique an número por an segundo número:',
             '  Decodifique $8B8508000000.',
             '  Decodifique $8B00.',
             '  Decodifique $8B9D0C000000.',
@@ -3936,19 +3936,19 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Uma string é uma estrutura.',
-            'Um endereço é uma estrutura com',
-            '  Um logradouro.',
-            'Um logradouro é uma estrutura com',
-            '  Uma string denominada tipo e',
-            '  Uma string denominada nome.',
-            'Uma pessoa é uma estrutura com',
-            '  Uma string denominada nome,',
-            '  Um endereço.',
-            'A pessoa é uma pessoa.',
-            'Rotina para que se faça algo:',
-            '  Atribua "Rua" para o tipo desta pessoa.',
-            '  Atribua "João" para o nome desta pessoa.'
+            'An string is an record.',
+            'An endereço is an record com',
+            '  An logradouro.',
+            'An logradouro is an record com',
+            '  An string called type e',
+            '  An string called nome.',
+            'An person is an record com',
+            '  An string called nome,',
+            '  An endereço.',
+            'The person is an person.',
+            'Rotina To faça algo:',
+            '  Atribua "Rua" para o type desta person.',
+            '  Atribua "João" para o nome desta person.'
         ].join('\n'));
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
@@ -3958,7 +3958,7 @@ suite('Plain English definitions', () => {
         assert.ok(diagnostics.every(diagnostic => !diagnostic.message.startsWith('Unknown structure field access')));
         const document = await vscode.workspace.openTextDocument(docUri);
         const text = document.getText();
-        const fieldOffset = text.indexOf('tipo desta pessoa') + 1;
+        const fieldOffset = text.indexOf('type desta person') + 1;
         const fieldDefinition = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, document.positionAt(fieldOffset));
         assert.ok(fieldDefinition);
         assert.equal(fieldDefinition.length, 1);
@@ -3968,16 +3968,16 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um número é uma estrutura.',
-            'Uma fração é uma estrutura com',
-            '  Um número denominado numerador e',
-            '  Um número denominado denominador.',
-            'A fração é uma fração.',
-            'O máximo divisor comum é um número.',
-            'Rotina para que se faça algo:',
+            'An número is an record.',
+            'An fração is an record com',
+            '  An número called numerador e',
+            '  An número called denominador.',
+            'The fração is an fração.',
+            'The máximo divisor comum is an número.',
+            'Rotina To faça algo:',
             '  Divida o numerador desta fração pelo máximo divisor comum.',
             '  Divida o denominador desta fração pelo máximo divisor comum.',
-            'Rotina para que se divida um número por um segundo número:',
+            'Rotina To divida an número por an segundo número:',
             '  retorne.'
         ].join('\n'));
         await diagnosticsUpdated;
@@ -3987,34 +3987,34 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Um ponteiro é uma estrutura.',
-            'Uma lista é um ponteiro para uma lista estruturada.',
-            'Uma lista estruturada é uma estrutura com',
-            '  Uma lista denominada lista posterior e',
-            '  Uma lista denominada lista anterior.',
-            'Um número é uma estrutura.',
-            'Uma coordenada é um número.',
-            'Uma localização é uma estrutura com',
-            '  Uma coordenada denominada coordenada X e',
-            '  Uma coordenada denominada coordenada Y.',
-            'Um vértice é uma lista com',
-            '  Uma coordenada X,',
-            '  Uma coordenada Y,',
-            '  Uma localização sob a coordenada X.',
-            'Um polígono é uma lista com uns vértices.',
-            'Uma etiqueta é um número.',
-            'Um fragmento é uma lista com uma etiqueta.',
-            'Rotina para que se receba um vértice:',
+            'An ponteiro is an record.',
+            'An thing is an ponteiro para an thing estruturada.',
+            'An thing estruturada is an record com',
+            '  An thing called thing posterior e',
+            '  An thing called thing anterior.',
+            'An número is an record.',
+            'An coordenada is an número.',
+            'An localização is an record com',
+            '  An coordenada called coordenada X e',
+            '  An coordenada called coordenada Y.',
+            'An vértice is an thing com',
+            '  An coordenada X,',
+            '  An coordenada Y,',
+            '  An localização sob a coordenada X.',
+            'An polígono is an thing com uns vértices.',
+            'An etiqueta is an número.',
+            'An fragmento is an thing com an etiqueta.',
+            'Rotina To receba an vértice:',
             '  Retorne.',
-            'Rotina para que se receba uma localização:',
+            'Rotina To receba an localização:',
             '  Retorne.',
-            'Rotina para que se receba uma coordenada:',
+            'Rotina To receba an coordenada:',
             '  Retorne.',
-            'Rotina para que se receba um fragmento:',
+            'Rotina To receba an fragmento:',
             '  Retorne.',
-            'Rotina para que se receba um ponteiro:',
+            'Rotina To receba an ponteiro:',
             '  Retorne.',
-            'Rotina para que se teste com um polígono, um vértice, um fragmento:',
+            'Rotina To teste com an polígono, an vértice, an fragmento:',
             '  Receba o primeiro vértice deste polígono.',
             '  Receba a primeira vértice deste polígono.',
             '  Receba o último vértice deste polígono.',
@@ -4035,12 +4035,12 @@ suite('Plain English definitions', () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
-            'Rotina para que se foo:',
+            'Rotina To foo:',
             '  Se inexistente,',
             '    Se também inexistente,',
             '      Bar;',
             '    Retorne.',
-            'Rotina para que se bar:',
+            'Rotina To bar:',
             '  Retorne.'
         ].join('\n'));
         await diagnosticsUpdated;

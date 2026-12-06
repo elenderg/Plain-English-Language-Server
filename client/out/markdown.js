@@ -5,7 +5,7 @@ const promises_1 = require("node:fs/promises");
 const path = require("node:path");
 const vscode_oniguruma_1 = require("vscode-oniguruma");
 const vscode_textmate_1 = require("vscode-textmate");
-const scopeName = 'source.escopo.plain';
+const scopeName = 'source.scope.plain';
 function escapeHtml(text) {
     return text.replace(/[&<>"']/g, character => {
         switch (character) {
