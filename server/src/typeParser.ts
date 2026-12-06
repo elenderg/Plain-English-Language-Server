@@ -96,12 +96,11 @@ export interface PreservedRoutineParameter {
 }
 
 export type ExpressionOperator =
-  | 'mais'
-  | 'menos'
-  | 'vezes'
-  | 'dividido por'
-  | 'junto com'
-  | 'seguido de'
+  | 'plus'
+  | 'minus'
+  | 'times'
+  | 'dividided by'
+  | 'then'
   | '/';
 
 export interface RoutineExpressionOperand {
@@ -210,7 +209,7 @@ export interface RoutineDeclaration {
   computedField?: RoutineComputedField;
   returnParameter?: RoutineParameter;
   calls: RoutineCall[];
-  annotation?: 'rotina' | 'função';
+  annotation?: 'routine' | 'function';
   isBooleanFunction: boolean;
   isCompatible: boolean;
   range: SourceRange;
@@ -399,7 +398,7 @@ export class TypeSymbolTable {
     ) => void
   ) {
     this.addPrimitive('byte', false);
-    this.addPrimitive('estrutura', false);
+    this.addPrimitive('record', false);
 
     for (const declaration of declarations) {
       const key = declaration.name.normalizedName;
@@ -691,7 +690,7 @@ export class TypeSymbolTable {
 
 function isNumberTypeName(name: string): boolean {
   const normalizedName = normalizeTypeName(name);
-  return normalizedName === 'número' || normalizedName === normalizeTypeName(pluralize('número'));
+  return normalizedName === 'number' || normalizedName === normalizeTypeName(pluralize('number'));
 }
 
 export interface ParsedDocument {
@@ -1524,110 +1523,76 @@ export interface ParsedReference {
 }
 
 const indefiniteArticles = new Set([
-  'um', 'uma', 'uns', 'umas', 'esse', 'essa', 'esses', 'essas'
+  'a', 'an', 'some', 'another'
 ]);
 const definiteArticles = new Set([
-  'o', 'os', 'a', 'as', 'este', 'esta', 'estes', 'estas'
+  'the'
 ]);
-const nullLiteralWords = new Set([
-  'nulo',
-  'nula',
-  'nulos',
-  'nulas',
-  'inexistente',
-  'inexistentes',
-  'zerado',
+const nullLiteralWords = new Set([  
   'nil'
 ]);
 const conjunctions = new Set(['e', 'ou', 'nem']);
 const localVariableNameMarkers = new Set([
-  'denominado', 'denominada', 'denominados', 'denominadas',
-  'chamado', 'chamada', 'chamados', 'chamadas'
+     'called'
+  // 'named', 
+  // 'known as', 
+  // 'referred to as', 
+  // 'designated as', 
+  // 'denominated as', 
+  // 'labeled', 
+  // 'tagged', 
+  // 'titled'
 ]);
 const routinePredicateWords = new Set([
-  'cabe', 'começa', 'começar', 'conter', 'contiver', 'contém', 'couber', 'deve', 'devem', 'deveria', 'deveriam', 'estamos', 'é', 'estar', 'estará', 'estarão', 'estava', 'estavam', 'estiver', 'estiverem', 'está', 'estão', 'excede', 'excedem', 'existe', 'existem', 'existir', 'finaliza', 'finalizar', 'foi', 'for', 'foram', 'forem', 'houver', 'há', 'inicia', 'iniciar', 'limitando-o', 'necessita', 'necessitar', 'parece', 'pode', 'podem', 'podemos', 'poderia', 'poderia', 'possuem', 'possui', 'possuir', 'puder', 'puderem', 'requer', 'seja', 'sejam', 'ser', 'será', 'serão', 'supera', 'superam', 'superar', 'são', 'tem', 'ter', 'termina', 'terminar', 'tiver', 'têm', 'ultrapassou'
+  'are','aren\'t','be','begin','begins','can','can\'t','cannot','cannot','could','couldn\'t','do','does','doesn\'t','don\'t','end','ends','has','have','is','is','isn\'t','look','looks','may','mayn\'t','need','needs','should','shouldn\'t','starts','was','wasn\'t','will','won\'t','would','wouldn\'t','given','using'
 ]);
 const routineWordReplacements = new Map([
-  ['é', 'é'],
-  ['for', 'é'],
-  ['foi', 'é'],
-  ['foram', 'é'],
-  ['forem', 'é'],
-  ['seja', 'é'],
-  ['sejam', 'é'],
-  ['são', 'é'],
-  ['está', 'é'],
-  ['estão', 'é'],
-  ['estiver', 'é'],
-  ['estiverem', 'é'],
-  ['estamos', 'é'],
-  ['tiver', 'tem'],
-  ['houver', 'há'],
-  ['existir', 'existe'],
-  ['começar', 'começa'],
-  ['começa', 'começa'],
-  ['terminar', 'termina'],
-  ['termina', 'termina'],
-  ['puder', 'pode'],
-  ['puderem', 'pode'],
-  ['contém', 'contém'],
-  ['contiver', 'contém'],
-  ['possuir', 'possui'],
-  ['possui', 'possui'],
-  ['cabe', 'cabe'],
-  ['couber', 'cabe'],
-  ['desde', 'usando'],
-  ['dada', 'usando'],
-  ['dado', 'usando'],
-  ['dadas', 'usando'],
-  ['dados', 'usando'],
-  ['com', 'usando'],
-  ['usando', 'usando'],
-  ['contendo', 'usando'],
-  ['embaixo', 'sob'],
-  ['debaixo de', 'sob'],
-  ['sob', 'sob'],
-  ['em cima de', 'sobre'],
-  ['acima de', 'sobre'],
-  ['sobre', 'sobre'],
-  ['em', 'para']
+  ['from', 'from'],
+  ['given', 'from'],
+  ['with', 'from'],
+  ['using', 'from'],
+  ['in', 'in'],
+  ['into', 'in'],
+  ['to', 'in'],
+  ['is', 'is'],
+  ['are', 'is'],
+  ['isn\'t', 'is not'],
+  ['are\'nt', 'is not'],
+  ['backward', 'backward'],
+  ['backwards', 'backward'],
+  ['counterclockwise', 'backward'],
+  ['counter-clockwise', 'backward'],
+  ['anticlockwise', 'backward'],
+  ['anti-clockwise', 'backward'],
+  ['at', 'at'],
+  ['on', 'at'],
+
 ]);
 const routineContractions = new Map([
-  ['ao', 'para o'],
-  ['à', 'para a'],
-  ['aos', 'para os'],
-  ['às', 'para as'],
-  ['dum', 'de esse'],
-  ['duma', 'de essa'],
-  ['dumas', 'de esses'],
-  ['duns', 'de esses'],
-  ['desse', 'de o'],
-  ['dessa', 'de a'],
-  ['desses', 'de os'],
-  ['dessas', 'de as'],
-  ['deste', 'de este'],
-  ['desta', 'de esta'],
-  ['destes', 'de estes'],
-  ['destas', 'de estas'],
-  ['nesse', 'em esse'],
-  ['nesses', 'em esses'],
-  ['neste', 'em este'],
-  ['nestes', 'em estes'],
-  ['nessa', 'em essa'],
-  ['nessas', 'em essas'],
-  ['nesta', 'em esta'],
-  ['na', 'em a'],
-  ['nas', 'em as'],
-  ['no', 'em o'],
-  ['nos', 'em os'],
-  ['num', 'em um'],
-  ['numa', 'em uma'],
-  ['nuns', 'em uns'],
-  ['numas', 'em umas'],
-  ['pelo', 'por o'],
-  ['pela', 'por a'],
-  ['pelos', 'por os'],
-  ['pelas', 'por as']
+  ['isn\'t', 'is not'],
+  ['ain\'t', 'is not'],
+  ['are\'nt', 'is not'],
+  ['wasn\'t', 'is not'],
+  ['weren\'t', 'is not'],
+  ['can\'t', 'can not'],
+  ['cannot', 'can not'],
+  ['couldn\'t', 'can not'],
+  ['didn\'t', 'do not'],
+  ['doesn\'t', 'do not'],
+  ['don\'t', 'do not'],
+  ['hasn\'t', 'has not'],
+  ['haven\'t', 'has not'],
+  ['hadn\'t', 'has not'],
+  ['mustn\'t', 'must not'],
+  ['needn\'t', 'need not'],
+  ['shouldn\'t', 'should not'],  
+  ['won\'t', 'will not'],
+  ['wouldn\'t', 'will not'],
+  ['daren\'t', 'dare not'],
+  ['mayn\'t', 'may not'],
+  ['mightn\'t', 'may not'],
+  ['oughtn\'t', 'ought not'],
+  ['shan\'t', 'shall not']
 ]);
 
 function isIndefiniteArticleOrDeContraction(word: string): boolean {
@@ -1655,43 +1620,43 @@ function getRoutineArgumentArticle(word: string): string | undefined {
     : undefined;
 }
 const pluralArticles = new Set([
-  'uns', 'umas', 'esses', 'essas', 'os', 'as', 'estes', 'estas'
+  'some', 'the'
+  // 'these', 
+  // 'those',  
 ]);
 const builtInStatementStarts = new Set([
 
   //'atribua', // atribua não é um built-in statement.
 
-  'diga', 'retorne',  'se',
-   'itere', 'pare', 'reitere'
-  //, 'aloque', 'aponte', 'direcione', 'redirecione'
-  // 'empilhe', 'preserve' , 'processe' , 'decodifique',
+  'say', 'exit',  'if',
+   'loop', 'break', 'repeat'
+  //, 'allocate', 'point', 'point', 'point'
+  // 'push', 'privatize' , 'call' , 'decodifique',
 
 ]);
 const reservedStatementKeywordDisplayNames = new Map<string, string>([
-  ['retorne', 'Retorne'],
-  ['diga', 'Diga'],
-  ['preserve', 'Preserve'],
-  ['empilhe', 'Empilhe'],
-  ['processe', 'Processe'],
-  ['itere', 'Itere'],
-  ['pare', 'Pare'],
-  ['reitere', 'Reitere'],
-  ['aloque', 'Aloque'],
-  ['desaloque', 'Desaloque'],
-  ['aponte', 'Aponte'],
-  ['direcione', 'Direcione'],
-  ['redirecione', 'Redirecione']
+  ['exit', 'exit'],
+  ['say', 'say'],
+  ['privatize', 'privatize'],
+  ['push', 'push'],
+  ['call', 'call'],
+  ['loop', 'loop'],
+  ['break', 'break'],
+  ['repeat', 'repeat'],
+  ['allocate', 'allocate'],
+  ['deallocate', 'deallocate'],
+  ['point', 'point'],
 ]);
 const routineNameDelimiters = new Set([
-  'abaixo', 'acerca', 'acima', 'acordo', 'algum', 'alguma', 'alguns', 'algumas', 'ante', 'antes', 'aproximadamente', 'após', 'através', 'até', 'cabe', 'cerca', 'com', 'começa', 'começando', 'começar', 'como', 'comprida', 'comprido', 'contendo', 'conter', 'contiver', 'contém', 'couber', 'dada', 'dado', 'dando', 'debaixo', 'dentre', 'dentro', 'depois', 'desde', 'deve', 'devem', 'deveria', 'deveriam', 'dum', 'duma', 'dumas', 'duns', 'durante', 'em', 'embaixo', 'enquanto', 'entre', 'então', 'estamos', 'estar', 'estará', 'estarão', 'estava', 'estavam', 'estiver', 'estiverem', 'está', 'estão', 'excede', 'excedem', 'existe', 'existem', 'existir', 'finaliza', 'finalizar', 'foi', 'for', 'foram', 'forem', 'houver', 'há', 'igual', 'inicia', 'iniciar', 'limitando-o', 'menores', 'necessita', 'necessitar', 'para', 'parece', 'parecida', 'parecido', 'partindo', 'partir', 'perante', 'perto', 'pode', 'podem', 'podemos', 'poder', 'poderia', 'por', 'possuem', 'possui', 'possuir', 'próximo', 'puder', 'puderem', 'qual', 'quanto', 'quão', 'regressivamente', 'relativa', 'requer', 'resultando', 'retornando', 'seja', 'sejam', 'sem', 'semelhante', 'ser', 'serem', 'será', 'serão', 'similar', 'sob', 'sobre', 'somente', 'supera', 'superam', 'superar', 'são', 'só', 'tal', 'tanto', 'tem', 'ter', 'termina', 'terminar', 'tiver', 'tão', 'têm', 'ultrapassou', 'usando', 'versus', 'via', 'voltada', 'voltado', 'while', 'é',
+  'about', 'above', 'across', 'after', 'against', 'all', 'alone', 'along', 'among', 'any', 'anywhere', 'around', 'as', 'at', 'away', 'back', 'backward', 'backwards', 'before', 'beginning', 'behind', 'below', 'beneath', 'beside', 'between', 'beyond', 'bigger', 'by', 'close', 'deep', 'diagonally', 'down', 'downward', 'ending', 'everywhere', 'except', 'finishing', 'facing', 'for', 'forward', 'from', 'given', 'giving', 'high', 'in', 'inside', 'into', 'larger', 'leaning', 'left', 'leftward', 'leftways', 'like', 'limiting', 'long', 'near', 'of', 'off', 'on', 'only', 'onto', 'out', 'outside', 'over', 'past', 'pointing', 'returning', 'right', 'rightward', 'rightways', 'shorter', 'sideway', 'sideways', 'similar', 'smaller', 'somewhere', 'slantwise', 'slantway', 'slantways', 'starting', 'tall', 'taller', 'thru', 'through', 'throughout', 'to', 'toward', 'towards', 'under', 'underneath', 'until', 'unto', 'up', 'upward', 'upon', 'using', 'via', 'while', 'wide', 'with', 'within', 'without', 'and', 'both', 'but', 'either', 'neither', 'nor', 'or', 'a', 'an', 'another', 'some', 'the', 'plus', 'minus', 'times', 'divided', 'then', 'are', 'aren\'t', 'be', 'begin', 'begins', 'can', 'can\'t', 'cannot', 'could', 'couldn\'t', 'do', 'does', 'doesn\'t', 'don\'t', 'end', 'ends', 'has', 'have', 'is', 'isn\'t', 'look', 'looks', 'may', 'mayn\'t', 'need', 'needs', 'should', 'shouldn\'t', 'start', 'starts', 'was', 'wasn\'t', 'will', 'won\'t', 'would', 'wouldn\'t ',
   ...definiteArticles, ...conjunctions,
   ...routineContractions.keys(), ...routineWordReplacements.keys()
 ]);
 const reservedIdentifierWords = new Set([
   ...routineNameDelimiters,
   ...conjunctions,
-  'denominado', 'denominada', 'denominados', 'denominadas', 'chamado', 'chamada', 'chamados', 'chamadas', 
-  'para', 'se', 'determine'
+  'called', 
+  'to', 'if', 'decide'
 ]);
 
 const normalizedTypeNameCache = new Map<string, string>();
@@ -1772,15 +1737,15 @@ function normalizeRoutineNameWords(name: string): string {
   );
   for (let index = 0; index < expandedWords.length; index++) {
     const word = expandedWords[index];
-    if (word === 'a' && articles.has(expandedWords[index + 1] ?? '')) {
-      expandedWords[index] = 'para';
+    if (word === 'to' && articles.has(expandedWords[index + 1] ?? '')) {
+      expandedWords[index] = 'to';
     } else {
       expandedWords[index] = routineWordReplacements.get(word) ?? word;
     }
   }
   for (let index = 1; index < expandedWords.length; index++) {
-    if (expandedWords[index - 1] === 'igual' && expandedWords[index] === 'para') {
-      expandedWords[index] = 'a';
+    if (expandedWords[index - 1] === 'equal' && expandedWords[index] === 'to') {
+      expandedWords[index] = 'to';
     }
   }
   return expandedWords.join(' ');
@@ -1798,25 +1763,25 @@ function appendNormalizedRoutineWord(
     const previousIndex = normalizedWords.length - 1;
     if (
       previousIndex >= 0 &&
-      normalizedWords[previousIndex] === 'a' &&
+      normalizedWords[previousIndex] === 'to' &&
       articles.has(expandedWord)
     ) {
-      normalizedWords[previousIndex] = 'para';
+      normalizedWords[previousIndex] = 'to';
       if (
         previousIndex > 0 &&
-        normalizedWords[previousIndex - 1] === 'igual'
+        normalizedWords[previousIndex - 1] === 'equal'
       ) {
-        normalizedWords[previousIndex] = 'a';
+        normalizedWords[previousIndex] = 'to';
       }
     }
 
     let word = routineWordReplacements.get(expandedWord) ?? expandedWord;
     if (
       previousIndex >= 0 &&
-      normalizedWords[previousIndex] === 'igual' &&
-      word === 'para'
+      normalizedWords[previousIndex] === 'equal' &&
+      word === 'to'
     ) {
-      word = 'a';
+      word = 'to';
     }
     normalizedWords.push(word);
   }
@@ -1829,7 +1794,7 @@ function routineNameKey(name: TypeReference): string {
 function pluralizeTypeName(name: string): string {
   const words = name.trim().split(/\s+/u);
   const prepositionIndex = words.findIndex(word =>
-    normalizeTypeName(word) === 'de'
+    normalizeTypeName(word) === 'of'
   );
   return words.map((word, index) =>
     prepositionIndex !== -1 && index >= prepositionIndex
@@ -1852,17 +1817,17 @@ export function parseTypeDeclarationSyntax(
   const measure = profile || reportProgress;
   const memoryBefore = measure ? process.memoryUsage() : undefined;
   const lexicalStartedAt = measure ? performance.now() : 0;
-  onProgress?.('a análise léxica e o mascaramento de comentários', 'start');
+  onProgress?.('the lexical analysis and comment masking', 'start');
   const commentRanges: SourceRange[] = [];
   const maskedSource = maskComments(source, diagnostics, commentRanges);
   const parserSource = maskedSource.source;
   const lexicalFinishedAt = measure ? performance.now() : 0;
   onProgress?.(
-    'a análise léxica e o mascaramento de comentários',
+    'the lexical analysis and comment masking',
     'finish',
     lexicalFinishedAt - lexicalStartedAt
   );
-  onProgress?.('a análise sintática', 'start');
+  onProgress?.('the syntactic analysis', 'start');
   const syntaxStartedAt = lexicalFinishedAt;
   const declarations: TypeDeclaration[] = [];
   const globalVariables: GlobalVariableDeclaration[] = [];
@@ -1946,7 +1911,7 @@ export function parseTypeDeclarationSyntax(
   );
   const syntaxFinishedAt = measure ? performance.now() : 0;
   onProgress?.(
-    'a análise sintática',
+    'the syntactic analysis',
     'finish',
     syntaxFinishedAt - syntaxStartedAt
   );
@@ -2280,7 +2245,7 @@ export function parseTypeDeclarations(
   options: ParseOptions = {}
 ): ParsedDocument {
   const totalStartedAt = options.onProgress ? performance.now() : 0;
-  options.onProgress?.('a análise total do documento', 'start');
+  options.onProgress?.('the total analysis of the document', 'start');
   const syntax = parseTypeDeclarationSyntax(
     source,
     options,
@@ -2296,7 +2261,7 @@ export function parseTypeDeclarations(
   );
   if (options.onProgress) {
     options.onProgress(
-      'a análise total do documento',
+      'the total analysis of the document',
       'finish',
       performance.now() - totalStartedAt
     );
@@ -2312,7 +2277,7 @@ export function resolveTypeDeclarationSyntax(
   options: ParseOptions = {}
 ): ParsedDocument {
   const totalStartedAt = options.onProgress ? performance.now() : 0;
-  options.onProgress?.('a análise total do documento', 'start');
+  options.onProgress?.('the total analysis of the document', 'start');
   const parsed = resolveTypeDeclarationSyntaxCore(
     source,
     syntax,
@@ -2323,7 +2288,7 @@ export function resolveTypeDeclarationSyntax(
   );
   if (options.onProgress) {
     options.onProgress(
-      'a análise total do documento',
+      'the total analysis of the document',
       'finish',
       performance.now() - totalStartedAt
     );
@@ -2431,7 +2396,7 @@ function resolveTypeDeclarationSyntaxCore(
   const catalogStartedAt = onProfile || options.onProgress
     ? performance.now()
     : syntaxFinishedAt;
-  options.onProgress?.('a construção do catálogo de símbolos', 'start');
+  options.onProgress?.('the construction of the symbol catalog', 'start');
   const symbols = new TypeSymbolTable([
     ...declarations,
     ...(workspaceSymbols?.declarations ?? [])
@@ -2444,7 +2409,7 @@ function resolveTypeDeclarationSyntaxCore(
     : undefined,
     options.onProgress
       ? (state, durationMs) => options.onProgress?.(
-        'a resolução de dependências entre tipos',
+        'the resolution of dependencies between types',
         state,
         durationMs
       )
@@ -2472,12 +2437,12 @@ function resolveTypeDeclarationSyntaxCore(
     ? performance.now()
     : 0;
   options.onProgress?.(
-    'a construção do catálogo de símbolos',
+    'the construction of the symbol catalog',
     'finish',
     catalogFinishedAt - catalogStartedAt
   );
   const catalogBuildMs = catalogFinishedAt - catalogStartedAt;
-  options.onProgress?.('a resolução de tipos simples e compostos', 'start');
+  options.onProgress?.('the resolution of simple and composite types', 'start');
   const typeResolutionStartedAt = catalogFinishedAt;
   validateBaseTypes(declarationsToResolve, symbols, diagnostics);
   resolveFields(
@@ -4176,9 +4141,9 @@ function processRoutineStatementCore(
     }
   }
   const statementKind = statementKeyword?.value.toLowerCase();
-  if (statementKind === 'diga' || statementKind === 'retorne') {
+  if (statementKind === 'say' || statementKind === 'exit') {
     caller.returnStatements.push({
-      kind: statementKind === 'diga' ? 'boolean-return' : 'return',
+      kind: statementKind === 'say' ? 'boolean-return' : 'return',
       range: statement
     });
   }
@@ -4405,7 +4370,7 @@ function processRoutineStatementCore(
     caller.loopInstructions.push(loopInstruction);
     return false;
   }
-  if (firstWord?.value.toLowerCase() === 'processe') {
+  if (firstWord?.value.toLowerCase() === 'call') {
     const process = parseRoutineProcess(
       source,
       statement,
@@ -4539,7 +4504,7 @@ function parseConditionalBlockCore(
   diagnostics: ParserDiagnostic[]
 ): { block: RoutineConditionalBlock; nestedRange?: SourceRange } | undefined {
   const keyword = readWord(source, statement.start, statement.end);
-  if (!keyword || keyword.value.toLowerCase() !== 'se') {
+  if (!keyword || keyword.value.toLowerCase() !== 'if') {
     return undefined;
   }
   let inString = false;
@@ -4661,7 +4626,7 @@ function parseConditionalBlockCore(
     const childStatement = trimRange(source, statementStart, index);
     if (childStatement.start < childStatement.end) {
       const childKeyword = readWord(source, childStatement.start, childStatement.end);
-      if (childKeyword?.value.toLowerCase() === 'se') {
+      if (childKeyword?.value.toLowerCase() === 'if') {
         nestedRange ??= { start: childStatement.start, end: childKeyword.end };
       }
       statements.push(childStatement);
@@ -5044,7 +5009,7 @@ function resolveBooleanConditionCore(
           )?.split(' ');
           if (
             expansion?.length !== 2 ||
-            expansion[0] !== 'de' ||
+            expansion[0] !== 'of' ||
             !definiteArticles.has(expansion[1])
           ) {
             continue;
@@ -5091,7 +5056,7 @@ function resolveBooleanConditionCore(
         );
         if (
           outOfRangeInteger &&
-          symbols.getBaseTypeDistance(parameters[index].type.name, 'número') !== undefined
+          symbols.getBaseTypeDistance(parameters[index].type.name, 'number') !== undefined
         ) {
           outOfRangeIntegerRange ??= outOfRangeInteger;
           distances.push(0);
@@ -5326,7 +5291,7 @@ function parseRoutineExpressionCore(
       continue;
     }
     const word = match[0].toLowerCase();
-    if (!['mais', 'menos', 'vezes', 'dividido', 'junto', 'seguido'].includes(word)) {
+    if (!['plus', 'minus', 'times', 'dividido', 'junto', 'seguido'].includes(word)) {
       continue;
     }
     const wordEnd = match.index + match[0].length;
@@ -5354,19 +5319,19 @@ function parseRoutineExpressionCore(
         continue;
       }
       operators.push({
-        operator: 'dividido por',
+        operator: 'dividided by',
         range: { start: match.index, end: nextWord.end },
         implicitDefiniteArticle
       });
       words.lastIndex = nextWord.end;
     } else if (word === 'junto' || word === 'seguido') {
       const nextWord = readWord(source, wordEnd, range.end);
-      const expectedNextWord = word === 'junto' ? 'com' : 'de';
+      const expectedNextWord = word === 'junto' ? 'com' : 'of';
       if (!nextWord || nextWord.value.toLowerCase() !== expectedNextWord) {
         continue;
       }
       operators.push({
-        operator: word === 'junto' ? 'junto com' : 'seguido de',
+        operator: word === 'junto' ? 'then' : 'then',
         range: { start: match.index, end: nextWord.end }
       });
       words.lastIndex = nextWord.end;
@@ -5503,7 +5468,7 @@ function validatePreserveStatement(
   diagnostics: ParserDiagnostic[]
 ): boolean {
   const keyword = readWord(source, statement.start, statement.end);
-  if (!keyword || keyword.value.toLowerCase() !== 'preserve') {
+  if (!keyword || keyword.value.toLowerCase() !== 'privatize') {
     return false;
   }
 
@@ -5566,7 +5531,7 @@ function validateDigaStatement(
   isBooleanFunction: boolean,
   diagnostics: ParserDiagnostic[]
 ): boolean {
-  const keyword = findWord(source, statement.start, statement.end, 'diga');
+  const keyword = findWord(source, statement.start, statement.end, 'say');
   if (!keyword) {
     return false;
   }
@@ -5598,7 +5563,7 @@ function validateReturnStatement(
   diagnostics: ParserDiagnostic[]
 ): boolean {
   const keyword = readWord(source, statement.start, statement.end);
-  if (!keyword || keyword.value.toLowerCase() !== 'retorne') {
+  if (!keyword || keyword.value.toLowerCase() !== 'exit') {
     return false;
   }
 
@@ -5622,9 +5587,9 @@ function parseLoopInstruction(
     return undefined;
   }
   const instructionKinds = new Map<string, RoutineLoopInstruction['kind']>([
-    ['itere', 'iterate'],
-    ['pare', 'break'],
-    ['reitere', 'repeat']
+    ['loop', 'iterate'],
+    ['break', 'break'],
+    ['repeat', 'repeat']
   ] as const);
   const kind = instructionKinds.get(keyword.value.toLowerCase());
   if (!kind) {
@@ -5697,7 +5662,7 @@ function parsePushStatement(
   diagnostics: ParserDiagnostic[]
 ): RoutineSimpleInstruction | undefined {
   const keyword = readWord(source, statement.start, statement.end);
-  if (!keyword || keyword.value.toLowerCase() !== 'empilhe') {
+  if (!keyword || keyword.value.toLowerCase() !== 'push') {
     return undefined;
   }
 
@@ -5783,7 +5748,7 @@ function validateMemoryAllocationStatement(
   diagnostics: ParserDiagnostic[]
 ): boolean {
   const keyword = readWord(source, statement.start, statement.end);
-  if (keyword?.value.toLowerCase() !== 'aloque') {
+  if (keyword?.value.toLowerCase() !== 'allocate') {
     return false;
   }
 
@@ -5893,7 +5858,7 @@ function validateMemoryDeallocationStatement(
 ): boolean {
   const keyword = readWord(source, statement.start, statement.end);
   const keywordName = keyword?.value.toLowerCase();
-  if (keywordName !== 'destrua' && keywordName !== 'desaloque' && keywordName !== 'desassocie') {
+  if (keywordName !== 'destrua' && keywordName !== 'deallocate' && keywordName !== 'desassocie') {
     return false;
   }
   if (!keyword) {
@@ -5959,7 +5924,7 @@ function validateRoutineAddressStatement(
 ): boolean {
   const keyword = readWord(source, statement.start, statement.end);
   const instruction = keyword?.value.toLowerCase();
-  if (!keyword || !instruction || !['aponte', 'direcione', 'redirecione'].includes(instruction)) {
+  if (!keyword || !instruction || !['point', 'point', 'point'].includes(instruction)) {
     return false;
   }
 
@@ -5993,7 +5958,7 @@ function validateRoutineAddressStatement(
       : undefined;
     if (
       routineArticle?.value.toLowerCase() === 'a' &&
-      routineWord?.value.toLowerCase() === 'rotina'
+      routineWord?.value.toLowerCase() === 'routine'
     ) {
       const candidateRange = trimRange(source, typeArticle.end, preposition.start);
       const candidateType = symbols.lookup(source.slice(candidateRange.start, candidateRange.end))
@@ -6093,7 +6058,7 @@ function validateRoutineAddressStatement(
 }
 
 function isPushableNumericType(typeName: string, symbols: TypeSymbolTable): boolean {
-  return ['byte', 'word', 'número'].some(baseType =>
+  return ['byte', 'word', 'number'].some(baseType =>
     symbols.getBaseTypeDistance(typeName, baseType) !== undefined
   );
 }
@@ -6373,7 +6338,7 @@ function parseProcessAddressOutput(
     typeArticle = { start: contraction!.start, end: contraction!.end, value: expandedArticle };
   } else {
     const preposition = readWord(source, sourceAfterOperator, argument.end);
-    if (!preposition || preposition.value.toLowerCase() !== 'de') {
+    if (!preposition || preposition.value.toLowerCase() !== 'of') {
       return undefined;
     }
     typeArticle = readWord(source, preposition.end, argument.end);
@@ -8555,12 +8520,12 @@ function findScalarRoutineLiteral(
     };
     if (
       [
-        'mais',
-        'menos',
-        'vezes',
-        'dividido por',
-        'junto com',
-        'seguido de'
+        'plus',
+        'minus',
+        'times',
+        'dividided by',
+        'then',
+        'then'
       ].includes(normalizeTypeName(typeMatch[0])) &&
       parseRoutineExpression(source, { start, end }, [])?.kind === 'binary'
     ) {
@@ -9907,7 +9872,7 @@ function splitRoutineArgumentsCore(
     }
     if (
       separatedByWhitespace &&
-      (word === 'de' && previousWord === 'seguido' ||
+      (word === 'of' && previousWord === 'seguido' ||
         word === 'com' && previousWord === 'junto')
     ) {
       continue;
@@ -10420,9 +10385,9 @@ function resolveTypeOperatorArgument(
   }
   const separatorName = separator.value.toLowerCase();
   let typeStart: number;
-  if (getRoutineContractionFirstWord(separatorName) === 'de') {
+  if (getRoutineContractionFirstWord(separatorName) === 'of') {
     typeStart = separator.end;
-  } else if (separatorName === 'de') {
+  } else if (separatorName === 'of') {
     const article = readWord(source, separator.end, argument.end);
     typeStart = article &&
       articles.has(article.value.toLowerCase())
@@ -10468,7 +10433,7 @@ function isNumericRoutineParameterType(
   typeName: string,
   symbols: TypeSymbolTable
 ): boolean {
-  return ['byte', 'número', 'fração'].some(numericType =>
+  return ['byte', 'number', 'fração'].some(numericType =>
     symbols.getBaseTypeDistance(typeName, numericType) !== undefined
   );
 }
@@ -10736,7 +10701,7 @@ function resolveStructureFieldAccessCore(
       source.slice(fieldRanges[0].start, fieldRanges[0].end)
     );
     if (operatorName === 'magnitude') {
-      return createSyntheticTypeReference('número', fieldRanges[0]);
+      return createSyntheticTypeReference('number', fieldRanges[0]);
     }
     if (operatorName === 'endereçamento') {
       return createSyntheticTypeReference('ponteiro', fieldRanges[0]);
@@ -10978,7 +10943,7 @@ function resolveTypeOperator(
   symbols: TypeSymbolTable
 ): TypeReference | undefined {
   if (operator === 'magnitude') {
-    const numberType = symbols.lookup('número');
+    const numberType = symbols.lookup('number');
     return numberType
       ? createSyntheticTypeReference(numberType.name, type.range)
       : undefined;
@@ -11420,7 +11385,7 @@ function findNestedStructureFieldsCore(
       matches.push(field);
     }
     if (
-      symbols.getBaseTypeDistance(field.type.name, 'estrutura') !== undefined ||
+      symbols.getBaseTypeDistance(field.type.name, 'record') !== undefined ||
       symbols.getBaseTypeDistance(field.type.name, 'lista') !== undefined
     ) {
       matches.push(...findNestedStructureFields(
@@ -11565,7 +11530,7 @@ function getLiteralRoutineArgumentTypeDistance(
   const candidateTypes = literal.kind === 'integer'
     ? [
       ...(Number(literal.text) >= 0 && Number(literal.text) <= 255 ? ['byte'] : []),
-      'número'
+      'number'
     ]
     : literal.kind === 'fraction' || literal.kind === 'mixed'
       ? ['fração']
@@ -11723,12 +11688,12 @@ function resolveRoutineExpressionTypeCore(
       return type;
     }
     if (![
-      'mais',
-      'menos',
-      'vezes',
-      'dividido por',
-      'junto com',
-      'seguido de',
+      'plus',
+      'minus',
+      'times',
+      'dividided by',
+      'then',
+      'then',
       '/'
     ].includes(node.operator)) {
       return undefined;
@@ -11743,14 +11708,14 @@ function resolveRoutineExpressionTypeCore(
       return undefined;
     }
 
-    if (node.operator === 'junto com' || node.operator === 'seguido de') {
+    if (node.operator === 'then') {
       return isStringConvertibleType(leftType, routines, symbols) &&
         isStringConvertibleType(rightType, routines, symbols)
         ? createSyntheticTypeReference('string', node.range)
         : undefined;
     }
 
-    const numericTypes = ['fração', 'número', 'byte'];
+    const numericTypes = ['fração', 'number', 'byte'];
     const getNumericBase = (type: TypeReference) => numericTypes.find(typeName =>
       symbols.getBaseTypeDistance(type.name, typeName) !== undefined
     );
@@ -11764,7 +11729,7 @@ function resolveRoutineExpressionTypeCore(
     }
 
     if (
-      ['mais', 'menos', 'vezes', 'dividido por'].includes(node.operator)
+      ['plus', 'minus', 'times', 'dividided by'].includes(node.operator)
     ) {
       const leftIsPointer =
         getPointerTypeDistance(leftType.name, symbols) !== undefined;
@@ -11784,14 +11749,14 @@ function resolveRoutineExpressionTypeCore(
       }
 
       if (
-        ['mais', 'menos'].includes(node.operator) &&
+        ['plus', 'minus'].includes(node.operator) &&
         symbols.lookup(leftType.name)?.isScalar &&
         rightBase
       ) {
         return leftType;
       }
 
-      if (node.operator === 'vezes') {
+      if (node.operator === 'times') {
         const leftSymbol = symbols.lookup(leftType.name);
         const rightSymbol = symbols.lookup(rightType.name);
         if (leftSymbol?.isScalar && rightBase === 'fração') {
@@ -11838,7 +11803,7 @@ function resolveRoutineExpressionTypeCore(
     }
 
     if (
-      node.operator === 'dividido por' &&
+      node.operator === 'dividided by' &&
       leftBase !== 'fração' &&
       rightBase !== 'fração' &&
       symbols.lookup(leftType.name)?.isScalar &&
@@ -11851,11 +11816,11 @@ function resolveRoutineExpressionTypeCore(
       return undefined;
     }
 
-    const resultBase = node.operator === 'dividido por' ||
+    const resultBase = node.operator === 'dividided by' ||
       leftBase === 'fração' || rightBase === 'fração'
       ? 'fração'
-      : leftBase === 'número' || rightBase === 'número'
-        ? 'número'
+      : leftBase === 'number' || rightBase === 'number'
+        ? 'number'
         : 'byte';
     return createSyntheticTypeReference(resultBase, node.range);
   };
@@ -12398,7 +12363,7 @@ interface ParsedRoutineHeader {
   trailingNameSuffix?: SourceRange;
   computedField?: RoutineComputedField;
   returnParameter?: RoutineParameter;
-  annotation?: 'rotina' | 'função';
+  annotation?: 'routine' | 'function';
   isBooleanFunction: boolean;
   isCompatible: boolean;
   isPrimary: boolean;
@@ -12834,7 +12799,7 @@ function parseRoutineDeclarations(
         }
         : undefined,
       returnParameter,
-      annotation: match[1]?.toLowerCase() as 'rotina' | 'função' | undefined,
+      annotation: match[1]?.toLowerCase() as 'routine' | 'function' | undefined,
       isBooleanFunction,
       isCompatible,
       isPrimary: source[headerEnd] === ':',
@@ -13100,7 +13065,7 @@ function findRoutineParameterSeparator(
     }
     const nextWordStart = skipWhitespace(source, wordEnd, end);
     const nextWord = readWord(source, nextWordStart, end);
-    const isDeNameEnder = word === 'de' &&
+    const isDeNameEnder = word === 'of' &&
       nextWord !== undefined &&
       (indefiniteArticles.has(nextWord.value.toLowerCase()) ||
         definiteArticles.has(nextWord.value.toLowerCase()));
@@ -13260,7 +13225,7 @@ function resolveComputedFields(
       });
       continue;
     }
-    if (symbols.getBaseTypeDistance(structure.name, 'estrutura') === undefined) {
+    if (symbols.getBaseTypeDistance(structure.name, 'record') === undefined) {
       diagnostics.push({
         message: `Type "${computedField.structureType.name}" is not a structure and cannot own a computed field.`,
         range: computedField.structureType.range
@@ -13518,7 +13483,7 @@ function parseGlobalVariableDeclaration(
 function inferGlobalVariableTypeName(literal: GlobalVariableLiteral): string | undefined {
   switch (literal.kind) {
     case 'integer':
-      return 'número';
+      return 'number';
     case 'fraction':
     case 'mixed':
       return 'fração';

@@ -1127,7 +1127,7 @@ function getWorkspaceCompletions(
       const parameters = routine.parameters
         .map(parameter => parameter.type.name)
         .join(', ');
-      const detail = `${routine.annotation === 'função' ? 'Função' : 'Rotina'}${parameters ? ` (${parameters})` : ''}`;
+      const detail = `${routine.annotation === 'function' ? 'Function' : 'Routine'}${parameters ? ` (${parameters})` : ''}`;
       const routineNames = [
         {
           ...routine.name,
@@ -1144,7 +1144,7 @@ function getWorkspaceCompletions(
         add(
           `routine:${bindingId}:${normalizeTypeName(label)}`,
           label,
-          routine.annotation === 'função'
+          routine.annotation === 'function'
             ? CompletionItemKind.Function
             : CompletionItemKind.Method,
           detail,
