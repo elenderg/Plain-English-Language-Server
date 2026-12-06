@@ -1631,12 +1631,12 @@ function getReservedInstructionHover(
   let value: string | undefined;
   if (node.loopInstruction) {
     keyword = {
-      iterate: 'loop',
+      loop: 'loop',
       repeat: 'repeat',
       break: 'break'
     }[node.loopInstruction.kind];
     value = {
-      iterate: 'The *loop* instruction starts a loop. When the loop begins at the first line of the routine body, the *loop* instruction can be omitted.',
+      loop: 'The *loop* instruction starts a loop. When the loop begins at the first line of the routine body, the *loop* instruction can be omitted.',
       repeat: 'The *repeat* instruction redirects the execution flow back to the beginning of the current loop.',
       break: 'The *break* instruction abandons the current loop and transfers execution to the first line after the loop block.'
     }[node.loopInstruction.kind];
@@ -1702,7 +1702,7 @@ function getReservedInstructionHover(
       'Destroy the lists.',
       '```'
     ].join('\n');
-  } else if (node.simpleInstruction?.kind === 'decode') {
+  } else if (node.simpleInstruction?.kind === 'intel') {
     keyword = 'intel';
     value = [
       'The *intel* instruction adds hexadecimal code snippets directly to the routine body.',
