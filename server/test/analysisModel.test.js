@@ -1194,6 +1194,89 @@ test('resolves a type magnitude used as a routine argument', () => {
   );
 });
 
+test('resolves possessive field and type-owner accesses', () => {
+  const source = [
+    'A number is a byte.',
+    'A byte is a record.',
+    'A person is a record with a number called age.',
+    'The person is a person.',
+    'Routine to use a number called value:',
+    '  Exit.',
+    'Routine to run something with a number called unused:',
+    "  Use the person's age.",
+    "  Use a byte's magnitude."
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const target = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'use'
+  );
+  const caller = parsed.routines.find(routine =>
+    source.slice(routine.bodyRange.start, routine.bodyRange.end)
+      .includes("person's age")
+  );
+  const numberType = parsed.declarations.find(declaration =>
+    declaration.name.normalizedName === 'number'
+  )?.name;
+  assert.ok(target);
+  assert.ok(caller);
+  assert.ok(numberType);
+  target.parameters = [{
+    name: {
+      name: 'value',
+      normalizedName: 'value',
+      range: target.name.range
+    },
+    type: numberType,
+    grammaticalNumber: 'singular'
+  }];
+
+  let state = {
+    hasValidBooleanReturn: false,
+    hasDecodeInstruction: false
+  };
+  const diagnostics = [];
+  const workItems = getRoutineStatementWorkItems(source, caller);
+  for (let index = 0; index < workItems.length; index++) {
+    const result = resolveRoutineStatementWorkItem(
+      source,
+      caller,
+      workItems[index],
+      [target],
+      parsed.globalVariables,
+      parsed.symbols,
+      state,
+      index === workItems.length - 1
+    );
+    state = result.state;
+    diagnostics.push(...result.diagnostics);
+  }
+
+  assert.deepEqual(diagnostics, []);
+  assert.equal(caller.calls.length, 2);
+  assert.deepEqual(
+    caller.calls[0].fieldAccesses?.map(access => access.target.name.name),
+    ['age']
+  );
+  assert.deepEqual(
+    caller.calls[0].variableAccesses?.map(access => access.reference.name),
+    ['person']
+  );
+  assert.equal(caller.calls[1].target, target);
+});
+
+test('parses type-first possessive computed-field headers', () => {
+  const parsed = parseTypeDeclarations([
+    'A byte is a record.',
+    "Routine to put a byte's magnitude into a number:"
+  ].join('\n'));
+  const computedField = parsed.routines.find(routine =>
+    routine.computedField?.name.normalizedName === 'magnitude'
+  )?.computedField;
+
+  assert.equal(computedField?.structureType.normalizedName, 'byte');
+  assert.equal(computedField?.globalVariable, undefined);
+});
+
 test('resolves contracted address and content operators in routine arguments', () => {
   const source = [
     'Um número é uma estrutura.',

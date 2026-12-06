@@ -1787,7 +1787,7 @@ const languageKeywordHovers = new Map<string, string>([
   ] as const),
   ...['\'s'].map(word => [
     word,
-    'The ""\'s" is used to access a field of a list or structure.\n\n**Examples**\n\n```plain\nthe client\'s name.\nthe string\'s first byte.\nthe tabs\'s first tab.\nthe items\'s next item.\n```'
+    'The possessive form *\'s* accesses a field, with the record or list before the field name.\n\n**Examples**\n\n```plain\nthe person\'s age.\nthe string\'s first byte.\na byte\'s magnitude.\nthe list\'s next item.\n```'
   ] as const)
 ]);
 const listFieldOperatorWords = new Set([

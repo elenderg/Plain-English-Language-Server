@@ -10232,7 +10232,6 @@ function resolveRoutineArgumentTypeCore(
     routines,
     computedFieldAccesses,
     variableAccesses,
-    implicitDefiniteArticle,
     diagnostics
   );
   if (fieldAccessType) {
@@ -10543,7 +10542,6 @@ function resolveStructureFieldAccess(
   routines: RoutineDeclaration[],
   computedFieldAccesses: RoutineComputedFieldAccess[],
   variableAccesses: RoutineVariableAccess[] = [],
-  implicitDefiniteArticle = false,
   diagnostics?: ParserDiagnostic[]
 ): TypeReference | undefined {
   if (!activeRoutineResolutionProfileCounters) {
@@ -10557,7 +10555,6 @@ function resolveStructureFieldAccess(
       routines,
       computedFieldAccesses,
       variableAccesses,
-      implicitDefiniteArticle,
       diagnostics
     );
   }
@@ -10574,7 +10571,6 @@ function resolveStructureFieldAccess(
       routines,
       computedFieldAccesses,
       variableAccesses,
-      implicitDefiniteArticle,
       diagnostics
     )
   );
@@ -10590,7 +10586,6 @@ function resolveStructureFieldAccessCore(
   routines: RoutineDeclaration[],
   computedFieldAccesses: RoutineComputedFieldAccess[],
   variableAccesses: RoutineVariableAccess[] = [],
-  implicitDefiniteArticle = false,
   diagnostics?: ParserDiagnostic[]
 ): TypeReference | undefined {
   const segments: SourceRange[] = [];
@@ -10611,34 +10606,13 @@ function resolveStructureFieldAccessCore(
 
   const firstArticle = readWord(source, segments[0].start, segments[0].end);
   const firstArticleWord = firstArticle?.value.toLowerCase();
-  const hasArticle = Boolean(firstArticleWord && definiteArticles.has(firstArticleWord));
-  const firstSegmentStart = hasArticle ? firstArticle!.end : segments[0].start;
-  const firstSegmentName = normalizeTypeName(
-    source.slice(firstSegmentStart, segments[0].end)
-  );
-  const firstIsTypeOperator = [
-    'whereabouts',
-    'magnitude',
-    'target'
-  ].includes(firstSegmentName);
-  if (!hasArticle && !implicitDefiniteArticle && !firstIsTypeOperator) {
-    return undefined;
-  }
-  const fieldRanges = [
-    trimRange(
-      source,
-      hasArticle ? firstArticle!.end : segments[0].start,
-      segments[0].end
-    ),
-    ...segments.slice(1, -1)
-  ].reverse();
-  const rootRange = segments[segments.length - 1];
-  const rootArticle = readWord(source, rootRange.start, rootRange.end);
-  const rootArticleWord = rootArticle?.value.toLowerCase();
-  const rootNameRange = rootArticle &&
-    (definiteArticles.has(rootArticleWord ?? '') ||
-      ['deste', 'desta', 'destes', 'destas'].includes(rootArticleWord ?? ''))
-    ? trimRange(source, rootArticle.end, rootRange.end)
+  const ownerArticle = firstArticleWord && articles.has(firstArticleWord)
+    ? firstArticle
+    : undefined;
+  const fieldRanges = segments.slice(1);
+  const rootRange = segments[0];
+  const rootNameRange = ownerArticle
+    ? trimRange(source, ownerArticle.end, rootRange.end)
     : rootRange;
   const rootName = normalizeTypeName(source.slice(rootNameRange.start, rootNameRange.end));
   const rootLocalVariable = findRoutineVariable(caller, rootName);
@@ -11214,24 +11188,35 @@ function findStructureAccessMarkersCore(
   range: SourceRange
 ): SourceRange[] {
   const markers: SourceRange[] = [];
-  const words = /\p{L}+/gu;
-  words.lastIndex = range.start;
-  let match: RegExpExecArray | null;
-  while ((match = words.exec(source)) && match.index < range.end) {
-    const word = match[0].toLowerCase();
-    if (![
-      'deste',
-      'desta',
-      'destes',
-      'destas',
-      'dum',
-      'duma',
-      'duns',
-      'dumas'
-    ].includes(word)) {
-      continue;
+  let quotedRanges: SourceRange[] | undefined;
+  let quotedRangeIndex = 0;
+  const possessives = /['’]s\b/giu;
+  possessives.lastIndex = range.start;
+  let possessiveMatch: RegExpExecArray | null;
+  while (
+    (possessiveMatch = possessives.exec(source)) &&
+    possessiveMatch.index < range.end
+  ) {
+    quotedRanges ??= findQuotedRanges(source, range);
+    while (
+      quotedRangeIndex < quotedRanges.length &&
+      quotedRanges[quotedRangeIndex].end <= possessiveMatch.index
+    ) {
+      quotedRangeIndex++;
     }
-    markers.push({ start: match.index, end: match.index + match[0].length });
+    if (
+      possessives.lastIndex <= range.end &&
+      !(
+        quotedRanges[quotedRangeIndex] &&
+        quotedRanges[quotedRangeIndex].start <= possessiveMatch.index &&
+        quotedRanges[quotedRangeIndex].end > possessiveMatch.index
+      )
+    ) {
+      markers.push({
+        start: possessiveMatch.index,
+        end: possessiveMatch.index + possessiveMatch[0].length
+      });
+    }
   }
   return markers;
 }
@@ -12378,27 +12363,26 @@ function parseComputedFieldHeader(
     return undefined;
   }
   const fieldArticle = readWord(source, verb.end, end);
-  if (!fieldArticle || !definiteArticles.has(fieldArticle.value.toLowerCase())) {
+  if (!fieldArticle || !articles.has(fieldArticle.value.toLowerCase())) {
     return undefined;
   }
-  const typeOwnerMarkers = new Set(['dum', 'duma', 'duns', 'dumas']);
-  const globalOwnerMarkers = new Set(['deste', 'destes', 'desta', 'destas']);
-  const structureMarker = findAnyWord(
+  const possessiveMarker = findStructureAccessMarkers(
     source,
-    fieldArticle.end,
-    end,
-    new Set([...typeOwnerMarkers, ...globalOwnerMarkers])
-  );
-  if (!structureMarker) {
+    { start: fieldArticle.end, end }
+  ).find(marker => /^['’]s$/iu.test(source.slice(marker.start, marker.end)));
+  if (!possessiveMarker) {
     return undefined;
   }
-  const structureStart = skipWhitespace(source, structureMarker.end, end);
-  const returnMarker = findWord(source, structureStart, end, 'into');
+  const returnMarker = findWord(source, possessiveMarker.end, end, 'into');
   if (!returnMarker) {
     return undefined;
   }
-  const nameRange = trimRange(source, fieldArticle.end, structureMarker.start);
-  const structureRange = trimRange(source, structureStart, returnMarker.start);
+  const nameRange = trimRange(source, possessiveMarker.end, returnMarker.start);
+  const structureRange = trimRange(
+    source,
+    fieldArticle.end,
+    possessiveMarker.start
+  );
   const returnArticle = readWord(source, returnMarker.end, end);
   if (
     nameRange.start === nameRange.end ||
@@ -12411,10 +12395,7 @@ function parseComputedFieldHeader(
   return {
     name: createTypeReference(source, nameRange),
     structureType: createTypeReference(source, structureRange),
-    globalVariable: globalOwnerMarkers.has(
-      source.slice(structureMarker.start, structureMarker.end)
-        .toLowerCase()
-    )
+    globalVariable: definiteArticles.has(fieldArticle.value.toLowerCase())
       ? createTypeReference(source, structureRange)
       : undefined,
     returnMarker
