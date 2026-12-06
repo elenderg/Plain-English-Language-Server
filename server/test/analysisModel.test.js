@@ -36,7 +36,7 @@ function createWorkspace(sources) {
     const uri = `${directory}/${source.name}`;
     const document = TextDocument.create(
       uri,
-      'pop',
+      'plain',
       1,
       source.text
     );
@@ -470,7 +470,7 @@ test('records region boundaries and reuses unchanged routine checkpoints', () =>
 });
 
 test('resolves only declaration regions outside the dependency closure', () => {
-  const uri = `${directory}/types.pop`;
+  const uri = `${directory}/types.plain`;
   const source = [
     'Uma pessoa é uma estrutura.',
     'Um cliente é uma pessoa.',
@@ -782,14 +782,14 @@ test('keeps trailing predicate phrases significant in alternate routine headers'
 test('navigates derived type names to their base type declaration', () => {
   const { documents, index } = createWorkspace([
     {
-      name: 'Tipos.pop',
+      name: 'Tipos.plain',
       text: [
         'Uma cor é uma estrutura.',
         'Uma cor bem clara é uma cor.'
       ].join('\n')
     },
     {
-      name: 'Rotinas.pop',
+      name: 'Rotinas.plain',
       text: [
         'Rotina para que se escolha aleatoriamente uma cor bem clara:',
         '  Retorne.'
@@ -797,7 +797,7 @@ test('navigates derived type names to their base type declaration', () => {
     }
   ]);
   const typeDocument = documents.find(document =>
-    document.uri.endsWith('/Tipos.pop')
+    document.uri.endsWith('/Tipos.plain')
   );
   const derivedType = typeDocument.parsed.declarations.find(declaration =>
     declaration.name.normalizedName === 'cor bem clara'
@@ -896,8 +896,8 @@ test('exposes declaration syntax before semantic resolution', () => {
 
 test('parses complete syntax regions from repository fixtures independently', () => {
   const fixtures = [
-    path.join(__dirname, '../../client/testFixture/definition.pop'),
-    path.join(__dirname, '../../client/testFixture/formatting.pop')
+    path.join(__dirname, '../../client/testFixture/definition.plain'),
+    path.join(__dirname, '../../client/testFixture/formatting.plain')
   ];
   let parsedRegionCount = 0;
   const profileSamples = [];
@@ -998,7 +998,7 @@ test('parses complete syntax regions from repository fixtures independently', ()
 test('resolves selected routine regions equivalently to the full routine pass', () => {
   const fixtures = [
     {
-      name: 'routine-worklist.pop',
+      name: 'routine-worklist.plain',
       source: [
         'Uma pessoa é uma estrutura.',
         'Rotina para que se primeira:',
@@ -1008,8 +1008,8 @@ test('resolves selected routine regions equivalently to the full routine pass', 
       ].join('\n')
     },
     ...[
-      path.join(__dirname, '../../client/testFixture/definition.pop'),
-      path.join(__dirname, '../../client/testFixture/formatting.pop')
+      path.join(__dirname, '../../client/testFixture/definition.plain'),
+      path.join(__dirname, '../../client/testFixture/formatting.plain')
     ].map(fixture => ({
       name: fixture,
       source: readFileSync(fixture, 'utf8')
@@ -1234,7 +1234,7 @@ test('resolves contracted address and content operators in routine arguments', (
 test('resolves scalar arguments after alternate right-shift predicates', () => {
   const { documents } = createWorkspace([
     {
-      name: 'Tipos.pop',
+      name: 'Tipos.plain',
       text: [
         'Um número é uma estrutura.',
         'Uma unidade é um número.',
@@ -1243,7 +1243,7 @@ test('resolves scalar arguments after alternate right-shift predicates', () => {
       ].join('\n')
     },
     {
-      name: 'Rotinas.pop',
+      name: 'Rotinas.plain',
       text: [
         'Rotina para que se desloque um número  para a direita uns bits;',
         'Rotina para que se desloque um número uns bits para a direita:',
@@ -1251,7 +1251,7 @@ test('resolves scalar arguments after alternate right-shift predicates', () => {
       ].join('\n')
     },
     {
-      name: 'teste.pop',
+      name: 'teste.plain',
       text: [
         'Rotina para que se converta um código da cor para um número:',
         '  Desloque o código da cor para a direita 0 bits.',
@@ -1260,7 +1260,7 @@ test('resolves scalar arguments after alternate right-shift predicates', () => {
     }
   ]);
   const parsed = documents.find(document =>
-    document.uri.endsWith('/teste.pop')
+    document.uri.endsWith('/teste.plain')
   ).parsed;
   const caller = parsed.routines.find(routine =>
     routine.parameters.some(parameter =>
@@ -1284,7 +1284,7 @@ test('resolves scalar arguments after alternate right-shift predicates', () => {
 test('splits cross-file calls using alternate routine parameter separators', () => {
   const { documents } = createWorkspace([
     {
-      name: 'types.pop',
+      name: 'types.plain',
       text: [
         'Um número é uma estrutura.',
         'Uma unidade é um número.',
@@ -1292,7 +1292,7 @@ test('splits cross-file calls using alternate routine parameter separators', () 
       ].join('\n')
     },
     {
-      name: 'routines.pop',
+      name: 'routines.plain',
       text: [
         'Rotina para que se desloque um número uns bits para a esquerda;',
         'Rotina para que se desloque um número para a esquerda uns bits:',
@@ -1300,7 +1300,7 @@ test('splits cross-file calls using alternate routine parameter separators', () 
       ].join('\n')
     },
     {
-      name: 'caller.pop',
+      name: 'caller.plain',
       text: [
         'Rotina para que se teste um número denominado valor e uns bits denominados contagem de deslocamentos:',
         '  Desloque o valor para a esquerda [usando] a contagem de deslocamentos.'
@@ -1546,10 +1546,10 @@ test('filters routine candidates using computed and declared field types', () =>
   );
 });
 
-test.skip('preserves routine resolution for the real POP regression fixture', () => {
+test.skip('preserves routine resolution for the real plain regression fixture', () => {
   const fixtureDirectory = path.join(__dirname, '../testes');
   const fixtureNames = readdirSync(fixtureDirectory)
-    .filter(name => name.endsWith('.pop'));
+    .filter(name => name.endsWith('.plain'));
   const sources = fixtureNames.map(name => ({
     name,
     source: readFileSync(path.join(fixtureDirectory, name), 'latin1')
@@ -1562,11 +1562,11 @@ test.skip('preserves routine resolution for the real POP regression fixture', ()
     globalVariables: baseParses.flatMap(parsed => parsed.globalVariables),
     routines: baseParses.flatMap(parsed => parsed.routines)
   };
-  const affectedFixtureNames = ['arquivo (19).pop'];
+  const affectedFixtureNames = ['arquivo (19).plain'];
 
   for (const name of affectedFixtureNames) {
     const source = sources.find(fixture => fixture.name === name)?.source;
-    assert.ok(source, `Missing POP fixture ${name}.`);
+    assert.ok(source, `Missing plain fixture ${name}.`);
     const optimized = parseTypeDeclarations(source, catalog);
     const complete = parseTypeDeclarations(
       source,
@@ -1705,7 +1705,7 @@ test('prefers a separator-aligned overload over a scalar-tail fallback', () => {
 test('resolves range conditions with numeric arguments from cross-file boolean overloads', () => {
   const { documents } = createWorkspace([
     {
-      name: 'Tipos.pop',
+      name: 'Tipos.plain',
       text: [
         'Um número é uma estrutura.',
         'Uma string é uma estrutura.',
@@ -1713,7 +1713,7 @@ test('resolves range conditions with numeric arguments from cross-file boolean o
       ].join('\n')
     },
     {
-      name: 'Funções.pop',
+      name: 'Funções.plain',
       text: [
         ...Array(200).fill(''),
         'Função para que se determine se um byte está entre um segundo byte e um terceiro byte:',
@@ -1723,7 +1723,7 @@ test('resolves range conditions with numeric arguments from cross-file boolean o
       ].join('\n')
     },
     {
-      name: 'Rotinas.pop',
+      name: 'Rotinas.plain',
       text: [
         'Rotina para que se converta um byte para um query byte:',
         '  Se o byte estiver entre 48 e 57, retorne.',
@@ -1733,7 +1733,7 @@ test('resolves range conditions with numeric arguments from cross-file boolean o
     }
   ]);
   const routines = documents.find(document =>
-    document.uri.endsWith('/Rotinas.pop')
+    document.uri.endsWith('/Rotinas.plain')
   ).parsed.routines;
   const caller = routines.find(routine =>
     routine.parameters.some(parameter =>
@@ -3230,7 +3230,7 @@ test('reports ambiguity between direct and nested structure fields', () => {
 test('chooses the first matching field when ambiguous fields have different types', () => {
   const sources = [
     {
-      name: 'types.pop',
+      name: 'types.plain',
       text: [
         'Um número é uma estrutura.',
         'Um byte é um número.',
@@ -3243,11 +3243,11 @@ test('chooses the first matching field when ambiguous fields have different type
       ].join('\n')
     },
     {
-      name: 'variables.pop',
+      name: 'variables.plain',
       text: 'O cliente é uma pessoa.'
     },
     {
-      name: 'routines.pop',
+      name: 'routines.plain',
       text: [
         'Rotina para que se receba um byte:',
         '  Retorne.',
@@ -3256,7 +3256,7 @@ test('chooses the first matching field when ambiguous fields have different type
       ].join('\n')
     },
     {
-      name: 'caller.pop',
+      name: 'caller.plain',
       text: [
         'Rotina para que se teste:',
         '  Receba o valor deste cliente.'
@@ -3682,7 +3682,7 @@ test('detects an implicit local after a routine verb and any indefinite article 
 test('stops a named local before a chained routine call', () => {
   const { documents } = createWorkspace([
     {
-      name: 'types.pop',
+      name: 'types.plain',
       text: [
         'Um byte é um byte.',
         'Um ponteiro é uma estrutura com 4 bytes.',
@@ -3694,7 +3694,7 @@ test('stops a named local before a chained routine call', () => {
       ].join('\n')
     },
     {
-      name: 'routines.pop',
+      name: 'routines.plain',
       text: [
         'Rotina para que se converta uma string para uma string de caracteres amplos e anexe o caractere NULL nela:',
         '  Retorne.',
@@ -3703,7 +3703,7 @@ test('stops a named local before a chained routine call', () => {
       ].join('\n')
     },
     {
-      name: 'caller.pop',
+      name: 'caller.plain',
       text: [
         'Rotina para que se exercite usando uma string:',
         '  Converta a string para uma string de caracteres amplos denominada nome amplificado do host e anexe o caractere NULL nela.',
@@ -3732,7 +3732,7 @@ test('stops a named local before a chained routine call', () => {
 test('ignores routine qualifiers when inferring locals but preserves call matching', () => {
   const { documents } = createWorkspace([
     {
-      name: 'types.pop',
+      name: 'types.plain',
       text: [
         'Um número é uma estrutura.',
         'Um número de coluna é um número.',
@@ -3740,14 +3740,14 @@ test('ignores routine qualifiers when inferring locals but preserves call matchi
       ].join('\n')
     },
     {
-      name: 'routines.pop',
+      name: 'routines.plain',
       text: [
         'Rotina para que se calcule (para obter um número de coluna usando uma linha de texto):',
         '  Retorne.'
       ].join('\n')
     },
     {
-      name: 'caller.pop',
+      name: 'caller.plain',
       text: [
         'Rotina para que se teste usando um número de coluna:',
         '  Calcule (para obter um número de coluna usando uma linha de texto).',
@@ -3786,8 +3786,8 @@ test('preserves useful analysis for incomplete declarations', () => {
 
 test('indexes type references, declarations, and document dependencies', () => {
   const { documents, index } = createWorkspace([
-    { name: 'types.pop', text: 'Uma pessoa é uma estrutura.' },
-    { name: 'variables.pop', text: 'Um cliente é uma pessoa.' }
+    { name: 'types.plain', text: 'Uma pessoa é uma estrutura.' },
+    { name: 'variables.plain', text: 'Um cliente é uma pessoa.' }
   ]);
   const [types, variables] = documents;
 
@@ -3804,7 +3804,7 @@ test('indexes type references, declarations, and document dependencies', () => {
 test('indexes cross-document type, variable, routine, and field dependencies', () => {
   const { documents, index } = createWorkspace([
     {
-      name: 'declarations.pop',
+      name: 'declarations.plain',
       text: [
         'Uma string é uma estrutura.',
         'Uma garagem é uma estrutura com',
@@ -3817,7 +3817,7 @@ test('indexes cross-document type, variable, routine, and field dependencies', (
       ].join('\n')
     },
     {
-      name: 'consumer.pop',
+      name: 'consumer.plain',
       text: [
         'Um esportivo é um carro.',
         'Rotina para que se teste:',
@@ -3892,7 +3892,7 @@ test('indexes cross-document type, variable, routine, and field dependencies', (
 test('infers a local structure variable from a contracted type in an assignment', () => {
   const { documents } = createWorkspace([
     {
-      name: 'types.pop',
+      name: 'types.plain',
       text: [
         'Um byte é um byte.',
         'Um ponteiro é uma estrutura com 4 bytes.',
@@ -3909,14 +3909,14 @@ test('infers a local structure variable from a contracted type in an assignment'
       ].join('\n')
     },
     {
-      name: 'conversion.pop',
+      name: 'conversion.plain',
       text: [
         'Rotina para que se converta um ponteiro e um número denominado quantidade de caracteres para uma string:',
         '  Retorne.'
       ].join('\n')
     },
     {
-      name: 'caller.pop',
+      name: 'caller.plain',
       text: [
         'Rotina para que se teste uma URL simplificada:',
         '  Atribua a magnitude duns URL_COMPONENTS ao dwStructSize destes URL_COMPONENTS.',
@@ -4011,21 +4011,21 @@ test('resolves workspace computed fields against the current type catalog', () =
 test('resolves a computed field whose owner is named by its type', () => {
   const { documents } = createWorkspace([
     {
-      name: 'types.pop',
+      name: 'types.plain',
       text: [
         'Uma string é uma estrutura.',
         'Um grupo data-hora é uma estrutura.'
       ].join('\n')
     },
     {
-      name: 'computed-field.pop',
+      name: 'computed-field.plain',
       text: [
         'Rotina para que se atribua a string dum grupo data-hora para uma string:',
         '  Retorne.'
       ].join('\n')
     },
     {
-      name: 'caller.pop',
+      name: 'caller.plain',
       text: [
         'Rotina para que se teste:',
         '  Atribua a string deste grupo data-hora à string.'
@@ -4048,7 +4048,7 @@ test('resolves a computed field whose owner is named by its type', () => {
 test('resolves a computed field through a compatible nested field type', () => {
   const { documents } = createWorkspace([
     {
-      name: 'types.pop',
+      name: 'types.plain',
       text: [
         'Um número é uma estrutura.',
         'Uma localização é um número.',
@@ -4057,18 +4057,18 @@ test('resolves a computed field through a compatible nested field type', () => {
       ].join('\n')
     },
     {
-      name: 'computed-field.pop',
+      name: 'computed-field.plain',
       text: [
         'Rotina para que se atribua o centro duma caixa para uma localização:',
         '  Retorne.'
       ].join('\n')
     },
     {
-      name: 'variables.pop',
+      name: 'variables.plain',
       text: 'A figura é uma estrutura com uma caixa.'
     },
     {
-      name: 'caller.pop',
+      name: 'caller.plain',
       text: [
         'Rotina para que se teste uma elipse e uma localização denominada centro localização:',
         '  Atribua o centro desta elipse para a localização.',
@@ -4096,14 +4096,14 @@ test('resolves a computed field through a compatible nested field type', () => {
 test('resolves computed fields owned by a global structure variable', () => {
   const sources = [
     {
-      name: 'types.pop',
+      name: 'types.plain',
       text: [
         'Um número é uma estrutura.',
         'Uma localização é um número.'
       ].join('\n')
     },
     {
-      name: 'variables.pop',
+      name: 'variables.plain',
       text: [
         'O mouse é uma estrutura com',
         '  Um número denominado botão.',
@@ -4111,14 +4111,14 @@ test('resolves computed fields owned by a global structure variable', () => {
       ].join('\n')
     },
     {
-      name: 'computed-field.pop',
+      name: 'computed-field.plain',
       text: [
         'Rotina para que se atribua a localização deste mouse para uma localização:',
         '  Retorne.'
       ].join('\n')
     },
     {
-      name: 'caller.pop',
+      name: 'caller.plain',
       text: [
         'Função para que se determine se uma localização estiver na caixa:',
         '  Diga sim.',
@@ -4162,7 +4162,7 @@ test('resolves computed fields owned by a global structure variable', () => {
 test('resolves nested fields owned by a global structure variable', () => {
   const sources = [
     {
-      name: 'types.pop',
+      name: 'types.plain',
       text: [
         'Um número é uma estrutura.',
         'Um twip é um número.',
@@ -4188,7 +4188,7 @@ test('resolves nested fields owned by a global structure variable', () => {
       ].join('\n')
     },
     {
-      name: 'variables.pop',
+      name: 'variables.plain',
       text: [
         'O tpi é uns twips igual a 1440.',
         'O ppi é uns twips.',
@@ -4200,7 +4200,7 @@ test('resolves nested fields owned by a global structure variable', () => {
       ].join('\n')
     },
     {
-      name: 'routines.pop',
+      name: 'routines.plain',
       text: [
         'Rotina para que se use um número:',
         '  Retorne.',
@@ -4213,7 +4213,7 @@ test('resolves nested fields owned by a global structure variable', () => {
       ].join('\n')
     },
     {
-      name: 'caller.pop',
+      name: 'caller.plain',
       text: [
         'Rotina para que se teste:',
         '  Processe "user32.dll" "GetSystemMetrics" com',
@@ -4282,7 +4282,7 @@ test('resolves nested fields owned by a global structure variable', () => {
 test('resolves routine calls when ambiguous nested fields share a type', () => {
   const sources = [
     {
-      name: 'types.pop',
+      name: 'types.plain',
       text: [
         'Um número é uma estrutura.',
         'Uma coordenada é um número.',
@@ -4299,18 +4299,18 @@ test('resolves routine calls when ambiguous nested fields share a type', () => {
       ].join('\n')
     },
     {
-      name: 'variables.pop',
+      name: 'variables.plain',
       text: 'O menor número é um número.'
     },
     {
-      name: 'routines.pop',
+      name: 'routines.plain',
       text: [
         'Rotina para que se delimite um número para um segundo número e um terceiro número:',
         '  Retorne.'
       ].join('\n')
     },
     {
-      name: 'caller.pop',
+      name: 'caller.plain',
       text: [
         'Rotina para que se delimite a origem de uma caixa de texto e um número:',
         '  Delimite a coordenada X desta caixa de texto para o menor número e a margem desta caixa de texto.',
@@ -4354,7 +4354,7 @@ test('resolves routine calls when ambiguous nested fields share a type', () => {
 test('ignores parameter separators inside string literals', () => {
   const sources = [
     {
-      name: 'types.pop',
+      name: 'types.plain',
       text: [
         'Uma string é uma estrutura.',
         'Um destinatário é uma string.',
@@ -4362,18 +4362,18 @@ test('ignores parameter separators inside string literals', () => {
       ].join('\n')
     },
     {
-      name: 'variables.pop',
+      name: 'variables.plain',
       text: 'O texto CRLF é uma string.'
     },
     {
-      name: 'routines.pop',
+      name: 'routines.plain',
       text: [
         'Rotina para que se acrescente uma string para uma segunda string:',
         '  Retorne.'
       ].join('\n')
     },
     {
-      name: 'caller.pop',
+      name: 'caller.plain',
       text: [
         'Rotina para que se envie usando um email e uma string denominada temp string:',
         '  Acrescente "Para: " junto com o destinatário deste email junto com o texto CRLF para a temp string.',
@@ -4504,8 +4504,8 @@ test('keeps routine-local dependency edges within their document', () => {
     '  Atribua o valor mais 2 para o valor.'
   ].join('\n');
   const { documents } = createWorkspace([
-    { name: 'first.pop', text: source },
-    { name: 'second.pop', text: source }
+    { name: 'first.plain', text: source },
+    { name: 'second.plain', text: source }
   ]);
   const graph = new DeclarationDependencyGraph(documents);
   const localVariableEdges = graph.edges.filter(edge =>
@@ -4522,14 +4522,14 @@ test('keeps routine-local dependency edges within their document', () => {
 test('tracks ambiguous type aliases and unresolved routine calls conservatively', () => {
   const aliasDocuments = createWorkspace([
     {
-      name: 'aliases.pop',
+      name: 'aliases.plain',
       text: [
         'Uma coordenada é uma estrutura.',
         'Uma caixa é uma estrutura com uma nome coordenada.'
       ].join('\n')
     },
     {
-      name: 'calls.pop',
+      name: 'calls.plain',
       text: [
         'Rotina para que se teste:',
         '  Execute.',
@@ -4561,9 +4561,9 @@ test('tracks ambiguous type aliases and unresolved routine calls conservatively'
 
 test('computes conservative impact for added and removed declarations', () => {
   const { documents, index } = createWorkspace([
-    { name: 'types.pop', text: 'Uma pessoa é uma estrutura.' },
-    { name: 'client.pop', text: 'Um cliente é uma pessoa.' },
-    { name: 'unresolved.pop', text: 'Uma sessão é uma conta ausente.' }
+    { name: 'types.plain', text: 'Uma pessoa é uma estrutura.' },
+    { name: 'client.plain', text: 'Um cliente é uma pessoa.' },
+    { name: 'unresolved.plain', text: 'Uma sessão é uma conta ausente.' }
   ]);
   const [types, client, unresolved] = documents;
 
@@ -4596,11 +4596,11 @@ test('computes conservative impact for added and removed declarations', () => {
 
 test('propagates rename impact through resolved and unresolved dependencies', () => {
   const { documents, index } = createWorkspace([
-    { name: 'types.pop', text: 'Uma pessoa é uma estrutura.' },
-    { name: 'derived.pop', text: 'Um cliente é uma pessoa.' },
-    { name: 'consumer.pop', text: 'Um pedido é um cliente.' },
-    { name: 'unresolved.pop', text: 'Uma sessão é uma conta ausente.' },
-    { name: 'unrelated.pop', text: 'Uma palavra é um byte.' }
+    { name: 'types.plain', text: 'Uma pessoa é uma estrutura.' },
+    { name: 'derived.plain', text: 'Um cliente é uma pessoa.' },
+    { name: 'consumer.plain', text: 'Um pedido é um cliente.' },
+    { name: 'unresolved.plain', text: 'Uma sessão é uma conta ausente.' },
+    { name: 'unrelated.plain', text: 'Uma palavra é um byte.' }
   ]);
   const [types, derived, consumer, unresolved, unrelated] = documents;
   const affected = index.getAffectedDocumentsForDeclarationChanges(
@@ -4622,14 +4622,14 @@ test('propagates rename impact through resolved and unresolved dependencies', ()
 test('tracks unresolved routine, variable, and field names for additions', () => {
   const { documents, index } = createWorkspace([
     {
-      name: 'types.pop',
+      name: 'types.plain',
       text: [
         'Uma posição é uma estrutura.',
         'Um retângulo é uma estrutura.'
       ].join('\n')
     },
     {
-      name: 'consumer.pop',
+      name: 'consumer.plain',
       text: [
         'para que se faça algo com um retângulo:',
         '  Empilhe o valor ausente.',
@@ -4649,7 +4649,7 @@ test('tracks unresolved routine, variable, and field names for additions', () =>
     diagnostic.message.startsWith('No compatible routine found')
   ));
 
-  const addedDeclarationUri = `${directory}/new-declarations.pop`;
+  const addedDeclarationUri = `${directory}/new-declarations.plain`;
   const impacts = [
     { kind: 'variable', normalizedName: 'valor ausente' },
     { kind: 'field', normalizedName: 'diâmetro', normalizedContainer: 'retângulo' },
@@ -4687,8 +4687,8 @@ test('diagnoses missing routines with multiword and hyphenated names', () => {
 
 test('keeps cyclic base-type dependencies finite and queryable', () => {
   const { documents, index } = createWorkspace([
-    { name: 'first.pop', text: 'Um primeiro é um segundo.' },
-    { name: 'second.pop', text: 'Um segundo é um primeiro.' }
+    { name: 'first.plain', text: 'Um primeiro é um segundo.' },
+    { name: 'second.plain', text: 'Um segundo é um primeiro.' }
   ]);
   const [first, second] = documents;
 
@@ -4700,8 +4700,8 @@ test('keeps cyclic base-type dependencies finite and queryable', () => {
 
 test('reports duplicate declarations across documents in one directory', () => {
   const { documents } = createWorkspace([
-    { name: 'first.pop', text: 'Uma pessoa é uma estrutura.' },
-    { name: 'second.pop', text: 'Uma pessoa é uma estrutura.' }
+    { name: 'first.plain', text: 'Uma pessoa é uma estrutura.' },
+    { name: 'second.plain', text: 'Uma pessoa é uma estrutura.' }
   ]);
   const duplicates = getWorkspaceDuplicateDeclarations(documents);
 
@@ -4765,7 +4765,7 @@ test('projects allocation, deallocation, and external process operations', () =>
 test('resolves nested pointer fields and deallocates pointer-backed local structures', () => {
   const { documents } = createWorkspace([
     {
-      name: 'types.pop',
+      name: 'types.plain',
       text: [
         'Um número é uma estrutura.',
         'Um ponteiro é uma estrutura com 4 bytes.',
@@ -4784,14 +4784,14 @@ test('resolves nested pointer fields and deallocates pointer-backed local struct
       ].join('\n')
     },
     {
-      name: 'routines.pop',
+      name: 'routines.plain',
       text: [
         'Rotina para que se crie uma série de vértices usando uns vértices:',
         '  Retorne.'
       ].join('\n')
     },
     {
-      name: 'caller.pop',
+      name: 'caller.plain',
       text: [
         'Rotina para que se crie uma hRgn usando um polígono:',
         '  Crie uma série de vértices usando os vértices deste polígono.',

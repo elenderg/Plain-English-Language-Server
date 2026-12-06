@@ -1,4 +1,149 @@
-
+/*
+To pluralize a string: \ nouns only
+  If the string is "alumnus",
+    Put "alumni" into the string;
+    Exit.
+  If the string is "auto",
+    Put "autos" into the string;
+    Exit.
+  If the string is "cello",
+    Put "cellos" into the string;
+    Exit.
+  If the string is "dwarf",
+    Put "dwarfs" into the string;
+    Exit.
+  If the string is "foot",
+    Put "feet" into the string;
+    Exit.
+  If the string is "genus",
+    Put "genera" into the string;
+    Exit.
+  If the string is "goose",
+    Put "geese" into the string;
+    Exit.
+  If the string is "hippo",
+    Put "hippos" into the string;
+    Exit.
+  If the string is "louse",
+    Put "lice" into the string;
+    Exit.
+  If the string is "memo",
+    Put "memos" into the string;
+    Exit.
+  If the string is "mouse",
+    Put "mice" into the string;
+    Exit.
+  If the string is "ox",
+    Put "oxen" into the string;
+    Exit.
+  If the string is "phenomenon",
+    Put "phenomena" into the string;
+    Exit.
+  If the string is "photo",
+    Put "photos" into the string;
+    Exit.
+  If the string is "phylum",
+    Put "phyla" into the string;
+    Exit.
+  If the string is "piano",
+    Put "pianos" into the string;
+    Exit.
+  If the string is "pimento",
+    Put "pimentos" into the string;
+    Exit.
+  If the string is "pro",
+    Put "pros" into the string;
+    Exit.
+  If the string is "proof",
+    Put "proofs" into the string;
+    Exit.
+  If the string is "radius",
+    Put "radii" into the string;
+    Exit.
+  If the string is "rhinoceros",
+    Put "rhinoceri" into the string;
+    Exit.
+  If the string is "roof",
+    Put "roofs" into the string;
+    Exit.
+  If the string is "solo",
+    Put "solos" into the string;
+    Exit.
+  If the string is "soprano",
+    Put "sopranos" into the string;
+    Exit.
+  If the string is "staff",
+    Put "staffs" into the string;
+    Exit.
+  If the string is "tooth",
+    Put "teeth" into the string;
+    Exit.
+  If the string is "torus",
+    Put "tori" into the string;
+    Exit.
+  If the string is "turf",
+    Put "turfs" into the string;
+    Exit.
+  If the string is "virus",
+    Put "viruses" into the string;
+    Exit.
+  If the string ends with "sh",
+    Append "es" to the string;
+    Exit.
+  If the string ends with "ch",
+    Append "es" to the string;
+    Exit.
+  If the string ends with "man",
+    Remove the last two bytes from the string;
+    Append "en" to the string;
+    Exit.
+  If the string ends with "child",
+    Append "ren" to the string;
+    Exit.
+  If the string ends with "ex",
+    Remove the last two bytes from the string;
+    Append "ices" to the string;
+    Exit. \ or add ES
+  If the string ends with "fe",
+    Remove the last two bytes from the string;
+    Append "ves" to the string;
+    Exit.
+  If the string ends with "is",
+    Remove the last two bytes from the string;
+    Append "es" to the string;
+    Exit.
+  If the string ends with "ix",
+    Remove the last two bytes from the string;
+    Append "ices" to the string;
+    Exit. \ or add ES
+  If the string ends with "ma",
+    Append "ta" to the string;
+    Exit. \ or add S
+  If the string ends with any consonant and "y",
+    Remove the last byte from the string;
+    Append "ies" to the string;
+    Exit.
+  If the string ends with any vowel and "o",
+    Append "s" to the string;
+    Exit.
+  If the string ends with any vowel and "y",
+    Append "s" to the string;
+    Exit.
+  If the string ends with "f",
+    Remove the last byte from the string;
+    Append "ves" to the string;
+    Exit.
+  If the string ends with "s",
+    Append "es" to the string;
+    Exit.
+  If the string ends with "x",
+    Append "es" to the string;
+    Exit.
+  If the string ends with "z",
+    Append "es" to the string;
+    Exit.
+  Append "s" to the string.
+*/
 const InvariantWords = new Set([
   'muito',
   'pouco',
@@ -15,33 +160,39 @@ export default function pluralize(word: string): string {
   if (!word) {
     return word;
   }
-  const lowerWord = word.toLocaleLowerCase('pt-BR');
+  const lowerWord = word.toLowerCase();
   if (InvariantWords.has(lowerWord)) {
     return lowerWord;
   }
-  if (lowerWord.endsWith('ão')) {
-    return pluralizeAo(lowerWord);
+  if (lowerWord.endsWith('sh')) {
+    return lowerWord + 'es';
   }
-  if (lowerWord.endsWith('l')) {
-    return pluralizeL(lowerWord);
+  if (lowerWord.endsWith('ch')) {
+    return lowerWord + 'es';
   }
-  if (lowerWord.endsWith('m')) {
-    return pluralizeM(lowerWord);
+  if (lowerWord.endsWith('man')) {
+    return lowerWord.slice(0, -2) + 'en';
   }
-  if (lowerWord.endsWith('n')) {
-    return pluralizeN(lowerWord);
+  if (lowerWord.endsWith('child')) {
+    return lowerWord + 'en';
   }
-  if (lowerWord.endsWith('r')) {
-    return pluralizeR(lowerWord);
+  if (lowerWord.endsWith('ex')) {
+    return lowerWord.slice(0, -2) + 'ices';
+    // or add ES
   }
-  if (lowerWord.endsWith('s')) {
-    return pluralizeS(lowerWord);
+  if (lowerWord.endsWith('fe')) {
+    return lowerWord.slice(0, -2) + 'ves';
   }
-  if (lowerWord.endsWith('x')) {
-    return pluralizeX(lowerWord);
+  if (lowerWord.endsWith('is')) {
+    return lowerWord.slice(0, -2) + 'es';
   }
-  if (lowerWord.endsWith('z')) {
-    return pluralizeZ(lowerWord);
+  if (lowerWord.endsWith('ix')) {
+    return lowerWord.slice(0, -2) + 'ices';
+    // or add ES
+  }
+  if (lowerWord.endsWith('ma')) {
+    return lowerWord + 'ta';
+    // or add S
   }
   return lowerWord + 's'; // pai -> pais
 }
