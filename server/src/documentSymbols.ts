@@ -82,12 +82,12 @@ export function buildDocumentSymbols(
   let inheritanceDistanceQueries = 0;
   const typeSymbols = typeDeclarations.map(declaration => {
     const detail = declaration.pointedType
-      ? `${declaration.baseType.name} para ${declaration.pointedType.name}`
+      ? `${declaration.baseType.name} to ${declaration.pointedType.name}`
       : declaration.baseType.name;
     inheritanceDistanceQueries++;
     const kind = parsed.symbols.getBaseTypeDistance(
       declaration.name.name,
-      'estrutura'
+      'record'
     ) !== undefined
       ? SymbolKind.Struct
       : SymbolKind.Class;

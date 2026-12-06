@@ -8,10 +8,11 @@ import {
 import {
   IGrammar,
   parseRawGrammar,
-  Registry
+  Registry,
+  StateStack
 } from 'vscode-textmate';
 
-const scopeName = 'source.escopo.plain';
+const scopeName = 'source.scope.plain';
 
 export interface MarkdownIt {
   options: {
@@ -83,7 +84,7 @@ function tokenClass(scopes: string[]): string | undefined {
 
 function highlight(grammar: IGrammar, code: string): string {
   const lines = code.split(/\r?\n/);
-  let state = null;
+  let state: StateStack | null = null;
   const html = lines.map((line, lineIndex) => {
     const result = grammar.tokenizeLine(line, state);
     state = result.ruleStack;

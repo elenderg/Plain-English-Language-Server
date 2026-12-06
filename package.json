@@ -1,6 +1,6 @@
 {
   "name": "plain-english-language-server",
-  "displayName": "Servidor de Linguagem Plain English",
+  "displayName": "Plain English Language Server",
   "description": "Servidor de Linguagem (LSP) para Plain English, com recursos de navegação, análise e edição inteligente de código no Visual Studio Code.",
   "author": {
     "name": "Elender Góis Gallas e Élisson Góis Gallas",

@@ -1138,11 +1138,11 @@ export class WorkspaceAnalysisIndex {
             addUnresolvedDependent(directory, 'field', uri);
           }
         } else if (
-          diagnostic.message.startsWith('Unknown "Processe" output type') ||
-          diagnostic.message.startsWith('Unknown "Processe" return type')
+          diagnostic.message.startsWith('Unknown "Call" output type') ||
+          diagnostic.message.startsWith('Unknown "Call" return type')
         ) {
           const typeName =
-            /^Unknown "Processe" (?:output|return) type "(.+)"\.$/u
+            /^Unknown "Call" (?:output|return) type "(.+)"\.$/u
               .exec(diagnostic.message)?.[1];
           if (typeName) {
             addPotentialDependent(
@@ -1473,14 +1473,14 @@ function workspaceNameKey(
 
 function isPrimitiveTypeName(name: string): boolean {
   return name === 'byte' ||
-    name === 'bytes' ||
-    name === 'estrutura' ||
-    name === 'estruturas';
+    name === 'bytes'     ||
+    name === 'record'    ||
+    name === 'records';
 }
 
 function normalizeUnresolvedName(name: string): string {
   const normalizedName = normalizeTypeName(name);
-  return normalizedName.replace(/^(?:o|a|os|as|um|uma|uns|umas)\s+/u, '');
+  return normalizedName.replace(/^(?:the|a|an|some|another)\s+/u, '');
 }
 
 function rangeKey(kind: string, range: SourceRange): string {
@@ -2728,7 +2728,7 @@ export function getDocumentAnalysis(
     }
     for (const instruction of routine.simpleInstructions) {
       const instructionNode = addNode(
-        instruction.kind === 'decode'
+        instruction.kind === 'intel'
           ? 'decode-instruction'
           : 'push-instruction',
         instruction.range,

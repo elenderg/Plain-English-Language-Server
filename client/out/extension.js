@@ -21153,7 +21153,7 @@ async function activate(context) {
     }
   };
   client = new import_node.LanguageClient(
-    "servidorDeLinguagemPortuguesPuro",
+    "plainEnglishLanguageServer",
     "Servidor de Linguagem Portugu\xEAs Puro",
     serverOptions,
     clientOptions

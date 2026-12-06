@@ -107,7 +107,7 @@ async function convertUtf8File(uriString: string): Promise<boolean> {
       throw error;
     }
     await vscode.window.showInformationMessage(
-      `"${path.basename(uri.fsPath)}" não está mais codificado em UTF-8.`
+      `"${path.basename(uri.fsPath)}" is not encoded in UTF-8.`
     );
     return false;
   }
@@ -118,11 +118,11 @@ async function convertUtf8File(uriString: string): Promise<boolean> {
   const probe = convertToWindows1252(source, 'replace');
   let policy: UnrepresentableCharacterPolicy = 'replace';
   if (probe.unrepresentableCount > 0) {
-    const removeAction = 'Remover caracteres incompatíveis';
-    const replaceAction = 'Substituir por ?';
-    const keepAction = 'Manter UTF-8';
+    const removeAction = 'Remove incompatible characters';
+    const replaceAction = 'Replace with ?';
+    const keepAction = 'Keep UTF-8';
     const choice = await vscode.window.showWarningMessage(
-      `"${path.basename(uri.fsPath)}" contém ${probe.unrepresentableCount} caractere(s) que não podem ser representados em Windows-1252.`,
+      `"${path.basename(uri.fsPath)}" contains ${probe.unrepresentableCount} character(s) that cannot be represented in Windows-1252.`,
       { modal: true },
       removeAction,
       replaceAction,
@@ -134,10 +134,10 @@ async function convertUtf8File(uriString: string): Promise<boolean> {
       return false;
     }
   } else {
-    const convertAction = 'Converter para Windows-1252';
-    const keepAction = 'Manter UTF-8';
+    const convertAction = 'Convert to Windows-1252';
+    const keepAction = 'Keep UTF-8';
     const choice = await vscode.window.showWarningMessage(
-      `"${path.basename(uri.fsPath)}" está em UTF-8, mas o compilador aceita Windows-1252. Deseja converter o arquivo?`,
+      `"${path.basename(uri.fsPath)}" is in UTF-8, but the compiler accepts Windows-1252. Do you want to convert the file?`,
       { modal: true },
       convertAction,
       keepAction
@@ -161,22 +161,22 @@ async function convertUtf8File(uriString: string): Promise<boolean> {
         conversion.text
       );
       if (!await workspace.applyEdit(edit)) {
-        throw new Error(`Não foi possível atualizar o documento "${uri.fsPath}".`);
+        throw new Error(`Could not update the document "${uri.fsPath}".`);
       }
     }
     if (openDocument.isDirty && !await openDocument.save()) {
-      throw new Error(`Não foi possível salvar o documento "${uri.fsPath}".`);
+      throw new Error(`Could not save the document "${uri.fsPath}".`);
     }
   }
 
   await workspace.fs.writeFile(uri, conversion.bytes);
   const lossSummary = conversion.unrepresentableCount > 0
-    ? ` ${conversion.unrepresentableCount} caractere(s) incompatível(is) foram ${
-      policy === 'remove' ? 'removidos' : 'substituídos por ?'
+    ? ` ${conversion.unrepresentableCount} incompatible character(s) were ${
+      policy === 'remove' ? 'removed' : 'replaced by ?'
     }.`
     : '';
   await vscode.window.showInformationMessage(
-    `"${path.basename(uri.fsPath)}" foi convertido para Windows-1252.${lossSummary}`
+    `"${path.basename(uri.fsPath)}" was converted to Windows-1252.${lossSummary}`
   );
   return true;
 }
@@ -217,8 +217,8 @@ export async function activate(context: ExtensionContext) {
 
   // Create the language client and start the client.
   client = new LanguageClient(
-    'servidorDeLinguagemPortuguesPuro',
-    'Servidor de Linguagem Plain English',
+    'plainEnglishLanguageServer',
+    'Plain English Language Server',
     serverOptions,
     clientOptions
   );
@@ -244,7 +244,7 @@ export async function activate(context: ExtensionContext) {
           .catch(error => {
             handledEncodingPrompts.delete(params.uri);
             void vscode.window.showErrorMessage(
-              `Falha ao converter "${path.basename(vscode.Uri.parse(params.uri).fsPath)}": ${
+              `Failed to convert "${path.basename(vscode.Uri.parse(params.uri).fsPath)}": ${
                 error instanceof Error ? error.message : String(error)
               }`
             );
@@ -277,7 +277,7 @@ const stopProfileCommand = vscode.commands.registerCommand(
         await client.sendRequest('plain/profile/stop');
 
         vscode.window.showInformationMessage(
-            'Captura de CPU encerrada. Verifique a saída do servidor de linguagem para localizar o arquivo.'
+            'CPU profiling stopped. Check the language server output for the file.'
         );
     }
 );

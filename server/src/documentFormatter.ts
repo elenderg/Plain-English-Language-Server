@@ -34,25 +34,25 @@ interface StatementSyntax {
 }
 
 const wrappedExpressionOperators = new Set([
-  'mais',
-  'menos',
-  'vezes',
-  'dividido por',
-  'junto com'
+  'plus',
+  'minus',
+  'times',
+  'divided by',
+  'then'
 ]);
 const formatterWordCharacter = /[A-Za-z0-9À-ÖØ-öø-ÿ€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ¡¢¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿×÷#@'£\\\-/&]/u;
 const routineSeparators = new Set([
-  'à', 'ao', 'aos', 'às',
-  'com', 'contendo',
-  'dada', 'dadas', 'dado', 'dados',
-  'desde',
-  'desta', 'destas', 'deste', 'destes',
-  'dum', 'duma', 'dumas', 'duns',
-  'em', 'na', 'nas', 'no', 'nos',
-  'num', 'numa', 'numas', 'nuns',
-  'para', 'pela', 'pelas', 'pelo', 'pelos', 'por',
-  'sob', 'sobre',
-  'usando', 'retornando'
+  'to',
+  'with',
+  'given',
+  'from',
+  'into',
+  'in',
+  'at',
+  'on',
+  'onto',
+  'under', 'over',
+  'using', 'returning'
 ]);
 
 export function formatDocument(
@@ -176,7 +176,7 @@ function findFieldSeparatorText(gap: string): string {
   } else {
     const conjunction = /\b(e|ou)\b/iu.exec(masked);
     if (conjunction) {
-      separator = ` ${conjunction[1].toLocaleLowerCase('pt-BR')}`;
+      separator = ` ${conjunction[1].toLowerCase()}`;
       separatorStart = conjunction.index;
       separatorEnd = conjunction.index + conjunction[0].length;
     }
@@ -263,7 +263,7 @@ function formatRoutineBody(
             formattedStatement[0] = capitalizeStatementStart(formattedStatement[0]);
           }
           statements.push(...formattedStatement);
-          if (firstWord === 'itere') {
+          if (firstWord === 'loop') {
             loopDepth++;
           }
         }
@@ -294,7 +294,7 @@ function formatRoutineBody(
     }
     const firstWord = firstWordToken(masked, statement.range);
     let indent = loopDepth;
-    if (firstWord === 'reitere') {
+    if (firstWord === 'repeat') {
       loopDepth = Math.max(0, loopDepth - 1);
       indent = loopDepth;
     }
@@ -312,7 +312,7 @@ function formatRoutineBody(
     }
     statements.push(...formattedStatement);
     hasSeenStatement = true;
-    if (firstWord === 'itere') {
+    if (firstWord === 'loop') {
       loopDepth++;
     }
     cursor = trailingComment?.end ?? statement.range.end;
@@ -488,15 +488,15 @@ function formatStatement(
   const leadingWhitespace = raw.length - raw.trimStart().length;
   const textOffset = sourceOffset + leadingWhitespace;
   const tokens = wordTokens(maskProtectedText(trimmed));
-  if (tokens[0]?.text === 'processe') {
-    const returningToken = tokens.find(token => token.text === 'retornando');
+  if (tokens[0]?.text === 'call') {
+    const returningToken = tokens.find(token => token.text === 'returning');
     if (returningToken && syntax.returning === undefined) {
       syntax.returning = textOffset + returningToken.start;
     }
   }
   if (syntax.returning !== undefined) {
     const returningStart = syntax.returning - textOffset;
-    const returningEnd = returningStart + 'retornando'.length;
+    const returningEnd = returningStart + 'returning'.length;
     const before = trimmed.slice(0, returningStart).trim();
     const after = trimmed.slice(returningEnd).trim();
     const lines = before
@@ -513,7 +513,7 @@ function formatStatement(
       : [];
     const returningIndent = indent +
       Number(syntax.deeperContinuationIndent);
-    lines.push(`${spaces(returningIndent)}Retornando`);
+    lines.push(`${spaces(returningIndent)}Returning`);
     if (after) {
       const afterOffset = textOffset + returningEnd + (
         trimmed.slice(returningEnd).length -
@@ -728,12 +728,12 @@ function normalizeStatementWhitespace(text: string): string {
 
 function capitalizeStatementStart(line: string): string {
   const token = wordTokens(maskProtectedText(line))[0];
-  if (!token || token.text === 'e' || token.text === 'ou') {
+  if (!token || token.text === 'and' || token.text === 'or') {
     return line;
   }
   const character = Array.from(line.slice(token.start))[0];
   return line.slice(0, token.start) +
-    character.toLocaleUpperCase('pt-BR') +
+    character.toLowerCase() +
     line.slice(token.start + character.length);
 }
 
@@ -837,7 +837,7 @@ function getStatementSyntax(
     }
     if (process.returnVariable) {
       returning = wordTokens(masked.slice(process.range.start, process.range.end))
-        .find(token => token.text === 'retornando')
+        .find(token => token.text === 'returning')
         ?.start;
       if (returning !== undefined) {
         returning += process.range.start;
@@ -915,12 +915,12 @@ function findOperator(
     const index = source.indexOf('/', start);
     return index !== -1 && index < end ? index : undefined;
   }
-  if (operator === 'dividido por') {
+  if (operator === 'divided by') {
     const tokens = wordTokens(source.slice(start, end));
     for (let index = 0; index < tokens.length - 1; index++) {
       if (
-        tokens[index].text === 'dividido' &&
-        ['por', 'pelo', 'pela', 'pelos', 'pelas'].includes(tokens[index + 1].text)
+        tokens[index].text === 'divided' &&
+        ['by'].includes(tokens[index + 1].text)
       ) {
         return start + tokens[index].start;
       }
@@ -1011,7 +1011,7 @@ function findOperatorEnd(
   }
   const tokens = wordTokens(source.slice(start, end));
   const operatorWordCount = operator.split(/\s+/u).length;
-  const endTokenIndex = operator === 'dividido por' ? 1 : operatorWordCount - 1;
+  const endTokenIndex = operator === 'divided by' ? 1 : operatorWordCount - 1;
   const endToken = tokens[endTokenIndex];
   return endToken ? start + endToken.end : start + operator.length;
 }
@@ -1062,7 +1062,7 @@ function wordTokens(source: string): WordToken[] {
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(source))) {
     tokens.push({
-      text: match[0].toLocaleLowerCase('pt-BR'),
+      text: match[0].toLowerCase(),
       start: match.index,
       end: match.index + match[0].length
     });
@@ -1158,7 +1158,7 @@ function isStringLiteralOperatorBoundary(source: string, offset: number): boolea
   ) {
     return false;
   }
-  const following = source.slice(offset).trimStart().toLocaleLowerCase('pt-BR');
+  const following = source.slice(offset).trimStart().toLowerCase();
   return [...wrappedExpressionOperators].some(operator =>
     following.startsWith(operator) &&
     !formatterWordCharacter.test(following[operator.length] ?? '')
