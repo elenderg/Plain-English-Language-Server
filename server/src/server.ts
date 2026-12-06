@@ -171,7 +171,7 @@ const semanticPriorityValue: Record<SemanticPriority, number> = {
   idle: 4
 };
 const semanticIncompleteDiagnosticMessage =
-  'A análise semântica deste documento está incompleta; alguns diagnósticos podem ainda não estar disponíveis.';
+  'The semantic analysis of this document is incomplete. Some references may not be fully resolved yet.';
 const semanticQueue: QueuedSemanticStatement[] = [];
 let semanticQueueSequence = 0;
 let semanticQueueRunning = false;
@@ -281,13 +281,13 @@ async function startCpuProfiler(): Promise<void> {
     cpuProfilerStarted = true;
 
     console.log(
-      '[plain-LSP CPU PROF] Captura iniciada.'
+      '[plain-LSP CPU PROF] Started.'
     );
   } catch (error) {
     session.disconnect();
 
     console.error(
-      `[plain-LSP CPU PROF] Falha ao iniciar: ${String(error)}`
+      `[plain-LSP CPU PROF] Failed to start: ${String(error)}`
     );
   }
 }
@@ -322,11 +322,11 @@ async function stopCpuProfiler(): Promise<void> {
       );
 
       console.log(
-        `[plain-LSP CPU PROF] Perfil salvo: ${filename}`
+        `[plain-LSP CPU PROF] Profile saved: ${filename}`
       );
     } catch (error) {
       console.error(
-        `[plain-LSP CPU PROF] Falha ao salvar: ${String(error)}`
+        `[plain-LSP CPU PROF] Failed to save: ${String(error)}`
       );
     } finally {
       session.disconnect();
@@ -1198,8 +1198,8 @@ function documentParseProgress(
   }
   return (phase, state, durationMs) => {
     const message = state === 'start'
-      ? `Iniciando ${phase}.`
-      : `Finalizado ${phase}. Esta etapa levou ${(durationMs ?? 0).toFixed(2)
+      ? `Starting ${phase}.`
+      : `Finished ${phase}. This step took ${(durationMs ?? 0).toFixed(2)
       } ms.`;
     logProfile({
       event: 'stage-progress',
@@ -1278,7 +1278,7 @@ function profileRequest<T>(
     event: 'stage-progress',
     requestId,
     documentUri: documentUri ?? '',
-    message: `Iniciando a solicitação LSP "${name}".`
+    message: `Starting LSP request "${name}".`
   });
   let requestCompleted = false;
   const watchdog = setTimeout(() => {
@@ -1322,7 +1322,7 @@ function profileRequest<T>(
       requestId,
       documentUri: documentUri ?? '',
       durationMs,
-      message: `Finalizada a solicitação LSP "${name}". Esta etapa levou ${durationMs.toFixed(2)
+      message: `Finished LSP request "${name}". This step took ${(durationMs ?? 0).toFixed(2)
         } ms.`
     });
     if (durationMs >= slowProfileThresholdMs) {
@@ -1631,33 +1631,33 @@ function getReservedInstructionHover(
   let value: string | undefined;
   if (node.loopInstruction) {
     keyword = {
-      iterate: 'itere',
-      repeat: 'reitere',
-      break: 'pare'
+      iterate: 'loop',
+      repeat: 'repeat',
+      break: 'break'
     }[node.loopInstruction.kind];
     value = {
-      iterate: 'A instrução *Itere* inicia um laço de repetição. Quando o laço começa na primeira linha do corpo da rotina, a instrução *Itere* pode ser omitida.',
-      repeat: 'A instrução *Reitere* direciona o fluxo de execução de volta ao início do laço de repetição atual.',
-      break: 'A instrução *Pare* abandona o laço de repetição atual e transfere a execução para a primeira linha após o bloco de repetição.'
+      iterate: 'The *loop* instruction starts a loop. When the loop begins at the first line of the routine body, the *loop* instruction can be omitted.',
+      repeat: 'The *repeat* instruction redirects the execution flow back to the beginning of the current loop.',
+      break: 'The *break* instruction abandons the current loop and transfers execution to the first line after the loop block.'
     }[node.loopInstruction.kind];
   } else if (node.returnStatement?.kind === 'return') {
-    keyword = 'retorne';
-    value = 'A instrução *Retorne* abandona a rotina atual e devolve o controle de execução à linha seguinte da rotina que a chamou.';
+    keyword = 'exit';
+    value = 'The *exit* instruction abandons the current routine and returns control to the calling routine.';
   } else if (node.kind === 'process') {
-    keyword = 'processe';
+    keyword = 'call';
     value = [
-      'A instrução *Processe* invoca funções externas (como funções exportadas por DLLs) ou indiretas (por meio de ponteiros).',
+      'The *call* instruction invokes external functions (such as functions exported by DLLs) or indirect functions (through pointers).',
       '',
-      '**Invocação de função externa**',
-      '',
-      '```',
-      'Processe "biblioteca.dll" "função.dll".',
-      '```',
-      '',
-      '**Invocação de função indireta**',
+      '**Invocation of External Function**',
       '',
       '```',
-      'Processe o ponteiro.',
+      'CSall "library.dll" "function.dll".',
+      '```',
+      '',
+      '**Invocation of Indirect Function**',
+      '',
+      '```',
+      'Call the pointer.',
       '```'
     ].join('\n');
   } else if (node.memoryAllocation) {
@@ -1703,38 +1703,38 @@ function getReservedInstructionHover(
       '```'
     ].join('\n');
   } else if (node.simpleInstruction?.kind === 'decode') {
-    keyword = 'decodifique';
+    keyword = 'intel';
     value = [
-      'A instrução *Decodifique* acrescenta trechos de código hexadecimal diretamente ao corpo da rotina.',
+      'The *intel* instruction adds hexadecimal code snippets directly to the routine body.',
       '',
-      '**Exemplos**',
+      '**Examples**',
       '',
       '```',
-      'Decodifique $DEADBEEF.',
-      'Decodifique $BebaCafe.',
+      'Intel $DEADBEEF.',
+      'Intel $C0FFE15BAD.',
       '```'
     ].join('\n');
   } else if (node.simpleInstruction?.kind === 'push') {
-    keyword = 'empilhe';
+    keyword = 'push';
     value = [
-      'A instrução *Empilhe* empilha na pilha (*stack*) um valor de 1, 2 ou 4 bytes.',
+      'The *push* instruction pushes a value of 1, 2, or 4 bytes onto the stack.',
       '',
-      '**Exemplos**',
+      '**Examples**',
       '',
       '```',
-      'Empilhe 123.',
-      'Empilhe a variável.',
+      'Push 123.',
+      'Push the variable.',
       '```'
     ].join('\n');
   } else if (node.preservedParameter) {
-    keyword = 'preserve';
+    keyword = 'privatize';
     value = [
-      'A instrução *Preserve* cria uma cópia temporária do parâmetro ou da variável para permitir modificações sem alterar o conteúdo original do símbolo.',
+      'The *privatize* instruction creates a temporary copy of the parameter or variable to allow modifications without altering the original content of the symbol.',
       '',
-      '**Exemplo**',
+      '**Example**',
       '',
       '```',
-      'Preserve o identificador.',
+      'Privatize the identifier.',
       '```'
     ].join('\n');
   }
@@ -1755,14 +1755,14 @@ function getReservedInstructionHover(
 }
 
 const definiteArticleHover =
-  'Os artigos e pronomes *o*, *a*, *os*, *as*, *este*, *esta*, *estes* e *estas* são utilizados para:\n\n1. Declarar uma variável global.\n2. Fazer referência a um parâmetro, tipo ou variável global declarado anteriormente.\n\n**Exemplos**\n\n```plain\nO valor é um byte.\nIncremente o valor.\n```';
+  'The article *the* are used for:\n\n1. Declaring a global variable.\n2. Referencing a parameter, type or global variable declared previously.\n\n**Examples**\n\n```plain\nThe value is a byte.\nIncrement the value.\n```';
 const indefiniteArticleHover =
-  'Os artigos e pronomes *um*, *uma*, *uns*, *umas*, *esse*, *essa*, *esses* e *essas* são utilizados para declarar um novo tipo.\n\n**Exemplos**\n\n```plain\nUm valor é um byte.\nIncremente um valor.\nRotina para que se faça algo com um byte denominado valor:\n```';
+  'The articles *a*, *an*, *some* and *another* are used to declare a new type.\n\n**Examples**\n\n```plain\nA value is a byte.\nIncrement a value.\nRoutine for doing something with a byte named value:\n```';
 const languageKeywordHovers = new Map<string, string>([
-  ...['o', 'a', 'os', 'as', 'este', 'esta', 'estes', 'estas'].map(word =>
+  ...['the'].map(word =>
     [word, definiteArticleHover] as const
   ),
-  ...['um', 'uma', 'uns', 'umas', 'esse', 'essa', 'esses', 'essas'].map(word =>
+  ...['a', 'an', 'some', 'another'].map(word =>
     [word, indefiniteArticleHover] as const
   ),
   ...['denominado', 'denominada', 'denominados', 'denominadas'].map(word => [
@@ -1771,19 +1771,19 @@ const languageKeywordHovers = new Map<string, string>([
   ] as const),
   [
     'original',
-    'A palavra-chave *original* acessa a cópia de uma variável ou parâmetro protegida anteriormente pela instrução *Preserve*. Após preservar uma variável, referências a seu nome original podem ser modificadas sem alterar a cópia acessada por *original*.\n\n**Exemplo**\n\n```plain\nPreserve a variável.\nAltere a variável original.\n```'
+    'The *original* keyword accesses the copy of a variable or parameter that was previously protected by the *privatize* instruction. After privatizing a variable, references to its original name can be modified without altering the copy accessed by *original*.\n\n**Example**\n\n```plain\nPrivatize the variable.\nModify the original variable.\n```'
   ],
   [
-    'endereçamento',
-    'A keyword *endereçamento* é utilizada para se obter o endereço de um tipo ou variável.\n\n**Exemplos**\n\n```plain\no endereçamento dum byte.\no endereçamento deste número.\n```'
+    'whereabouts',
+    'The *whereabouts* keyword is used to obtain the address of a type or variable.\n\n**Examples**\n\n```plain\nthe whereabouts of a byte.\nthe whereabouts of this number.\n```'
   ],
   [
     'magnitude',
-    'A keyword *magnitude* é utilizada para se obter o tamanho (em bytes) de um tipo ou variável.\n\n**Exemplos**\n\n```plain\na magnitude dum byte.\na magnitude deste número.\n```'
+    'The *magnitude* keyword is used to obtain the size (in bytes) of a type or variable.\n\n**Examples**\n\n```plain\nthe magnitude of a byte.\nthe magnitude of this number.\n```'
   ],
-  ...['tal', 'como', 'qual'].map(word => [
+  ...['as', 'like'].map(word => [
     word,
-    'Em Plain English, a conversão de dados geralmente é feita de forma explícita.\n\n**Exemplos**\n\n```plain\nConverta o número para uma string denominada valor.\nConverta a string para um número denominado quantidade.\n```\n\nApesar disso é possível "forçar" o compilador a tratar um tipo de dado como sendo outro tipo.\nPara fazer isto é necessário utilizar a expressão *tal como* ou *tal qual*.\n\n**Exemplos**\n\n```plain\nAtribua o byte à cifra binária tal como [se ele fosse] um byte.\nConverta a string tal qual uma cifra hexadecimal para um texto hexadecimal.\nConverta o ponteiro para uma string tal qual uma cifra hexadecimal.\nConverta o trecho tal como [se ele fosse] uma cifra hexadecimal para um texto hexadecimal.\nDestrinche a variável global tal como [se ela fosse] uma variável.\nDestrinche o campo tal como [se ele fosse] uma variável.\nDisjuncione logicamente o ponteiro tal como [se ele fosse] um número com o número.\nInicie a folha tal como [se ela fosse] uma folha no modo retrato.\nRedimensione a caixa arredondada tal como [se ela fosse] uma caixa usando a fração.\n```'
+    'In Plain English, data conversion is usually done explicitly.\n\n**Examples**\n\n```plain\nConvert the number to a string named value.\nConvert the string to a number named quantity.\n```\n\nDespite this, it is possible to "force" the compiler to treat a data type as another type.\nTo do this, it is necessary to use the expression *as* or *like*.\n\n**Examples**\n\n```plain\nAssign the byte to a binary figure as [if it were] a byte.\nConvert the string like a hexadecimal figure to a hexadecimal text.\nConvert the pointer to a string like a hexadecimal figure.\nConvert the segment as [if it were] a hexadecimal figure to a hexadecimal text.\nDissect the global variable as [if it were] a variable.\nDissect the field as [if it were] a variable.\nLogically disjoin the pointer as [if it were] a number with the number.\nInitiate the sheet as [if it were] a sheet in portrait mode.\nResize the rounded box as [if it were] a box using the fraction.\n```'
   ] as const),
   ...['deste', 'desta', 'destes', 'destas'].map(word => [
     word,
@@ -4192,7 +4192,7 @@ function pumpSemanticQueue(): void {
         );
         semanticQueueDirty = false;
       }
-      const queued = semanticQueue.plain();
+      const queued = semanticQueue.pop();
       if (!queued) {
         continue;
       }
