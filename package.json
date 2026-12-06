@@ -89,7 +89,7 @@
     "grammars": [
       {
         "language": "plain",
-        "scopeName": "source.escopo.plain",
+        "scopeName": "source.scope.plain",
         "path": "./syntaxes/plain-english.tmLanguage.json"
       },
       {
@@ -99,7 +99,7 @@
           "text.html.markdown"
         ],
         "embeddedLanguages": {
-          "meta.embedded.block.escopo.plain": "plain"
+          "meta.embedded.block.scope.plain": "plain"
         }
       }
     ],
