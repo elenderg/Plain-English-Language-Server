@@ -9236,9 +9236,9 @@ var require_balanced_match = __commonJS({
             begs.push(i);
             ai = str.indexOf(a, i + 1);
           } else if (begs.length == 1) {
-            result = [begs.plain(), bi];
+            result = [begs.pop(), bi];
           } else {
-            beg = begs.plain();
+            beg = begs.pop();
             if (beg < left) {
               left = beg;
               right = bi;
@@ -9305,7 +9305,7 @@ var require_brace_expansion = __commonJS({
           pushAll(parts, p);
           return parts;
         }
-        carry = p.plain();
+        carry = p.pop();
         pushAll(parts, p);
         str = post;
       }
@@ -9936,7 +9936,7 @@ var require_minimatch = __commonJS({
                 re += "\\)";
                 continue;
               }
-              patternListStack.plain();
+              patternListStack.pop();
               clearStateChar();
               hasMagic = true;
               pl = plEntry;
@@ -10002,7 +10002,7 @@ var require_minimatch = __commonJS({
           re = re.substring(0, reClassStart) + "\\[" + sp[0];
           hasMagic = hasMagic || sp[1];
         }
-        for (pl = patternListStack.plain(); pl; pl = patternListStack.plain()) {
+        for (pl = patternListStack.pop(); pl; pl = patternListStack.pop()) {
           let tail;
           tail = re.slice(pl.reStart + pl.open.length);
           this.debug("setting tail", re, pl);
@@ -17370,12 +17370,12 @@ var require_range = __commonJS({
     var isSatisfiable = (comparators, options) => {
       let result = true;
       const remainingComparators = comparators.slice();
-      let testComparator = remainingComparators.plain();
+      let testComparator = remainingComparators.pop();
       while (result && remainingComparators.length) {
         result = remainingComparators.every((otherComparator) => {
           return testComparator.intersects(otherComparator, options);
         });
-        testComparator = remainingComparators.plain();
+        testComparator = remainingComparators.pop();
       }
       return result;
     };
@@ -18638,7 +18638,7 @@ var require_main5 = __commonJS({
           }, has(e4) {
             return void 0 !== this.allocated[e4];
           }, allocate(e4) {
-            var t4 = this.freelist.plain() || this.allocated.length;
+            var t4 = this.freelist.pop() || this.allocated.length;
             return this.allocated[t4] = e4, t4;
           }, free(e4) {
             this.allocated[e4] = void 0, this.freelist.push(e4);
@@ -18822,7 +18822,7 @@ var require_main5 = __commonJS({
           }
           if (r._omalloc = (e4) => (r._omalloc = ge.omalloc)(e4), r._ofree = (e4) => (r._ofree = ge.ofree)(e4), r._getLastOnigError = () => (r._getLastOnigError = ge.getLastOnigError)(), r._createOnigScanner = (e4, t4, n2, i2, o2) => (r._createOnigScanner = ge.createOnigScanner)(e4, t4, n2, i2, o2), r._freeOnigScanner = (e4) => (r._freeOnigScanner = ge.freeOnigScanner)(e4), r._findNextOnigScannerMatch = (e4, t4, n2, i2, o2, a2) => (r._findNextOnigScannerMatch = ge.findNextOnigScannerMatch)(e4, t4, n2, i2, o2, a2), r._findNextOnigScannerMatchDbg = (e4, t4, n2, i2, o2, a2) => (r._findNextOnigScannerMatchDbg = ge.findNextOnigScannerMatchDbg)(e4, t4, n2, i2, o2, a2), r.__embind_initialize_bindings = () => (r.__embind_initialize_bindings = ge._embind_initialize_bindings)(), r.dynCall_jiji = (e4, t4, n2, i2, o2) => (r.dynCall_jiji = ge.dynCall_jiji)(e4, t4, n2, i2, o2), r.UTF8ToString = te, S = function e4() {
             _e || pe(), _e || (S = e4);
-          }, r.preInit) for ("function" == typeof r.preInit && (r.preInit = [r.preInit]); r.preInit.length > 0; ) r.preInit.plain()();
+          }, r.preInit) for ("function" == typeof r.preInit && (r.preInit = [r.preInit]); r.preInit.length > 0; ) r.preInit.pop()();
           return pe(), e3.ready;
         });
         e2.exports = t2;
@@ -19161,7 +19161,7 @@ var require_main6 = __commonJS({
           reset() {
             b._reset(this);
           }
-          plain() {
+          pop() {
             return this.parent;
           }
           safePop() {
@@ -19256,10 +19256,10 @@ var require_main6 = __commonJS({
             this._tokens.push({ startIndex: this._lastTokenEndIndex, endIndex: t3, scopes: n2 }), this._lastTokenEndIndex = t3;
           }
           getResult(e3, t3) {
-            return this._tokens.length > 0 && this._tokens[this._tokens.length - 1].startIndex === t3 - 1 && this._tokens.plain(), 0 === this._tokens.length && (this._lastTokenEndIndex = -1, this.produce(e3, t3), this._tokens[this._tokens.length - 1].startIndex = 0), this._tokens;
+            return this._tokens.length > 0 && this._tokens[this._tokens.length - 1].startIndex === t3 - 1 && this._tokens.pop(), 0 === this._tokens.length && (this._lastTokenEndIndex = -1, this.produce(e3, t3), this._tokens[this._tokens.length - 1].startIndex = 0), this._tokens;
           }
           getBinaryResult(e3, t3) {
-            this._binaryTokens.length > 0 && this._binaryTokens[this._binaryTokens.length - 2] === t3 - 1 && (this._binaryTokens.plain(), this._binaryTokens.plain()), 0 === this._binaryTokens.length && (this._lastTokenEndIndex = -1, this.produce(e3, t3), this._binaryTokens[this._binaryTokens.length - 2] = 0);
+            this._binaryTokens.length > 0 && this._binaryTokens[this._binaryTokens.length - 2] === t3 - 1 && (this._binaryTokens.pop(), this._binaryTokens.pop()), 0 === this._binaryTokens.length && (this._lastTokenEndIndex = -1, this.produce(e3, t3), this._binaryTokens[this._binaryTokens.length - 2] = 0);
             const n2 = new Uint32Array(this._binaryTokens.length);
             for (let e4 = 0, t4 = this._binaryTokens.length; e4 < t4; e4++) n2[e4] = this._binaryTokens[e4];
             return n2;
@@ -19464,18 +19464,18 @@ var require_main6 = __commonJS({
               };
               let h3 = o3.beginRuleCapturedEOL ? 0 : -1;
               const d3 = [];
-              for (let t5 = o3; t5; t5 = t5.plain()) {
+              for (let t5 = o3; t5; t5 = t5.pop()) {
                 const n4 = t5.getRule(e4);
                 n4 instanceof i.BeginWhileRule && d3.push({ rule: n4, stack: t5 });
               }
-              for (let f2 = d3.plain(); f2; f2 = d3.plain()) {
+              for (let f2 = d3.pop(); f2; f2 = d3.pop()) {
                 const { ruleScanner: d4, findOptions: m2 } = u(f2.rule, e4, f2.stack.endRule, n3, r3 === h3), g2 = d4.findNextMatchSync(t4, r3, m2);
                 if (s.DebugFlags.InDebugMode && (console.log("  scanning for while rule"), console.log(d4.toString())), !g2) {
-                  s.DebugFlags.InDebugMode && console.log("  popping " + f2.rule.debugName + " - " + f2.rule.debugWhileRegExp), o3 = f2.stack.plain();
+                  s.DebugFlags.InDebugMode && console.log("  popping " + f2.rule.debugName + " - " + f2.rule.debugWhileRegExp), o3 = f2.stack.pop();
                   break;
                 }
                 if (g2.ruleId !== i.whileRuleId) {
-                  o3 = f2.stack.plain();
+                  o3 = f2.stack.pop();
                   break;
                 }
                 g2.captureIndices && g2.captureIndices.length && (l2(f2.stack, g2.captureIndices[0].start), p(e4, t4, n3, f2.stack, a2, c3, f2.rule.whileCaptures, g2.captureIndices), l2(f2.stack, g2.captureIndices[0].end), h3 = g2.captureIndices[0].end, g2.captureIndices[0].end > r3 && (r3 = g2.captureIndices[0].end, n3 = false));
@@ -19539,15 +19539,15 @@ var require_main6 = __commonJS({
                 const r3 = o2;
                 s.DebugFlags.InDebugMode && console.log("  pushing " + r3.debugName + " - " + r3.debugBeginRegExp), p(e3, t3, n2, c2, h2, d2, r3.beginCaptures, u2), g(c2, u2[0].end), y = u2[0].end;
                 const i2 = r3.getContentName(t3.content, u2), l3 = S2.pushAttributed(i2, e3);
-                if (c2 = c2.withContentNameScopesList(l3), r3.endHasBackReferences && (c2 = c2.withEndRule(r3.getEndWithResolvedBackReferences(t3.content, u2))), !m2 && a3.hasSameRuleAs(c2)) return s.DebugFlags.InDebugMode && console.error("[2] - Grammar is in an endless loop - Grammar pushed the same rule without advancing"), c2 = c2.plain(), g(c2, _), void (b = true);
+                if (c2 = c2.withContentNameScopesList(l3), r3.endHasBackReferences && (c2 = c2.withEndRule(r3.getEndWithResolvedBackReferences(t3.content, u2))), !m2 && a3.hasSameRuleAs(c2)) return s.DebugFlags.InDebugMode && console.error("[2] - Grammar is in an endless loop - Grammar pushed the same rule without advancing"), c2 = c2.pop(), g(c2, _), void (b = true);
               } else if (o2 instanceof i.BeginWhileRule) {
                 const r3 = o2;
                 s.DebugFlags.InDebugMode && console.log("  pushing " + r3.debugName), p(e3, t3, n2, c2, h2, d2, r3.beginCaptures, u2), g(c2, u2[0].end), y = u2[0].end;
                 const i2 = r3.getContentName(t3.content, u2), l3 = S2.pushAttributed(i2, e3);
-                if (c2 = c2.withContentNameScopesList(l3), r3.whileHasBackReferences && (c2 = c2.withEndRule(r3.getWhileWithResolvedBackReferences(t3.content, u2))), !m2 && a3.hasSameRuleAs(c2)) return s.DebugFlags.InDebugMode && console.error("[3] - Grammar is in an endless loop - Grammar pushed the same rule without advancing"), c2 = c2.plain(), g(c2, _), void (b = true);
+                if (c2 = c2.withContentNameScopesList(l3), r3.whileHasBackReferences && (c2 = c2.withEndRule(r3.getWhileWithResolvedBackReferences(t3.content, u2))), !m2 && a3.hasSameRuleAs(c2)) return s.DebugFlags.InDebugMode && console.error("[3] - Grammar is in an endless loop - Grammar pushed the same rule without advancing"), c2 = c2.pop(), g(c2, _), void (b = true);
               } else {
                 const r3 = o2;
-                if (s.DebugFlags.InDebugMode && console.log("  matched " + r3.debugName + " - " + r3.debugMatchRegExp), p(e3, t3, n2, c2, h2, d2, r3.captures, u2), g(c2, u2[0].end), c2 = c2.plain(), !m2) return s.DebugFlags.InDebugMode && console.error("[4] - Grammar is in an endless loop - Grammar is not advancing, nor is it pushing/popping"), c2 = c2.safePop(), g(c2, _), void (b = true);
+                if (s.DebugFlags.InDebugMode && console.log("  matched " + r3.debugName + " - " + r3.debugMatchRegExp), p(e3, t3, n2, c2, h2, d2, r3.captures, u2), g(c2, u2[0].end), c2 = c2.pop(), !m2) return s.DebugFlags.InDebugMode && console.error("[4] - Grammar is in an endless loop - Grammar is not advancing, nor is it pushing/popping"), c2 = c2.safePop(), g(c2, _), void (b = true);
               }
             }
             u2[0].end > r2 && (r2 = u2[0].end, n2 = false);
@@ -19577,7 +19577,7 @@ var require_main6 = __commonJS({
             const _ = l2[t4];
             if (0 === _.length) continue;
             if (_.start > g) break;
-            for (; m.length > 0 && m[m.length - 1].endPos <= _.start; ) u2(m[m.length - 1].scopes, m[m.length - 1].endPos), m.plain();
+            for (; m.length > 0 && m[m.length - 1].endPos <= _.start; ) u2(m[m.length - 1].scopes, m[m.length - 1].endPos), m.pop();
             if (m.length > 0 ? u2(m[m.length - 1].scopes, _.start) : h2(s2, _.start), f2.retokenizeCapturedWithRuleId) {
               const t5 = f2.getName(p2, l2), a3 = s2.contentNameScopesList.pushAttributed(t5, e3), u3 = f2.getContentName(p2, l2), h3 = a3.pushAttributed(u3, e3), d2 = s2.push(f2.retokenizeCapturedWithRuleId, _.start, -1, false, null, a3, h3), m2 = e3.createOnigString(p2.substring(0, _.end));
               c(e3, m2, n2 && 0 === _.start, _.start, d2, i2, o2, false, 0), r.disposeOnigString(m2);
@@ -19589,7 +19589,7 @@ var require_main6 = __commonJS({
               m.push(new d(t5, _.end));
             }
           }
-          for (; m.length > 0; ) u2(m[m.length - 1].scopes, m[m.length - 1].endPos), m.plain();
+          for (; m.length > 0; ) u2(m[m.length - 1].scopes, m[m.length - 1].endPos), m.pop();
         }
         t2._tokenizeString = c;
         class d {
@@ -19608,7 +19608,7 @@ var require_main6 = __commonJS({
             h.push(l), p.push(u);
           }
           function f() {
-            l = h.plain(), u = p.plain();
+            l = h.pop(), u = p.pop();
           }
           function m(e4) {
             n(a, e4);
@@ -19997,7 +19997,7 @@ var require_main6 = __commonJS({
           }
           function y() {
             if (0 === m.length) return S("illegal state stack");
-            d = m.plain(), f = g.plain();
+            d = m.pop(), f = g.pop();
           }
           function S(t4) {
             throw new Error("Near offset " + r + ": " + t4 + " ~~~" + e3.substr(r, 50) + "~~~");
@@ -20903,7 +20903,7 @@ var import_promises = require("node:fs/promises");
 var path = __toESM(require("node:path"));
 var import_vscode_oniguruma = __toESM(require_main5());
 var import_vscode_textmate = __toESM(require_main6());
-var scopeName = "source.escopo.plain";
+var scopeName = "source.scope.plain";
 function escapeHtml(text) {
   return text.replace(/[&<>"']/g, (character) => {
     switch (character) {
@@ -20987,7 +20987,7 @@ async function createMarkdownExtension(extensionPath) {
   });
   const grammar = await registry.loadGrammar(scopeName);
   if (!grammar) {
-    throw new Error(`Could not load the Portugu\xEAs Puro grammar: ${grammarPath}`);
+    throw new Error(`Could not load the Plain English grammar: ${grammarPath}`);
   }
   return {
     extendMarkdownIt(markdown) {
@@ -21064,7 +21064,7 @@ async function convertUtf8File(uriString) {
       throw error;
     }
     await vscode.window.showInformationMessage(
-      `"${path2.basename(uri.fsPath)}" n\xE3o est\xE1 mais codificado em UTF-8.`
+      `"${path2.basename(uri.fsPath)}" is not encoded in UTF-8.`
     );
     return false;
   }
@@ -21072,11 +21072,11 @@ async function convertUtf8File(uriString) {
   const probe = convertToWindows1252(source, "replace");
   let policy = "replace";
   if (probe.unrepresentableCount > 0) {
-    const removeAction = "Remover caracteres incompat\xEDveis";
-    const replaceAction = "Substituir por ?";
-    const keepAction = "Manter UTF-8";
+    const removeAction = "Remove incompatible characters";
+    const replaceAction = "Replace with ?";
+    const keepAction = "Keep UTF-8";
     const choice = await vscode.window.showWarningMessage(
-      `"${path2.basename(uri.fsPath)}" cont\xE9m ${probe.unrepresentableCount} caractere(s) que n\xE3o podem ser representados em Windows-1252.`,
+      `"${path2.basename(uri.fsPath)}" contains ${probe.unrepresentableCount} character(s) that cannot be represented in Windows-1252.`,
       { modal: true },
       removeAction,
       replaceAction,
@@ -21088,10 +21088,10 @@ async function convertUtf8File(uriString) {
       return false;
     }
   } else {
-    const convertAction = "Converter para Windows-1252";
-    const keepAction = "Manter UTF-8";
+    const convertAction = "Convert to Windows-1252";
+    const keepAction = "Keep UTF-8";
     const choice = await vscode.window.showWarningMessage(
-      `"${path2.basename(uri.fsPath)}" est\xE1 em UTF-8, mas o compilador aceita Windows-1252. Deseja converter o arquivo?`,
+      `"${path2.basename(uri.fsPath)}" is in UTF-8, but the compiler accepts Windows-1252. Do you want to convert the file?`,
       { modal: true },
       convertAction,
       keepAction
@@ -21114,17 +21114,17 @@ async function convertUtf8File(uriString) {
         conversion.text
       );
       if (!await import_vscode.workspace.applyEdit(edit)) {
-        throw new Error(`N\xE3o foi poss\xEDvel atualizar o documento "${uri.fsPath}".`);
+        throw new Error(`Could not update the document "${uri.fsPath}".`);
       }
     }
     if (openDocument.isDirty && !await openDocument.save()) {
-      throw new Error(`N\xE3o foi poss\xEDvel salvar o documento "${uri.fsPath}".`);
+      throw new Error(`Could not save the document "${uri.fsPath}".`);
     }
   }
   await import_vscode.workspace.fs.writeFile(uri, conversion.bytes);
-  const lossSummary = conversion.unrepresentableCount > 0 ? ` ${conversion.unrepresentableCount} caractere(s) incompat\xEDvel(is) foram ${policy === "remove" ? "removidos" : "substitu\xEDdos por ?"}.` : "";
+  const lossSummary = conversion.unrepresentableCount > 0 ? ` ${conversion.unrepresentableCount} incompatible character(s) were ${policy === "remove" ? "removed" : "replaced by ?"}.` : "";
   await vscode.window.showInformationMessage(
-    `"${path2.basename(uri.fsPath)}" foi convertido para Windows-1252.${lossSummary}`
+    `"${path2.basename(uri.fsPath)}" was converted to Windows-1252.${lossSummary}`
   );
   return true;
 }
@@ -21154,7 +21154,7 @@ async function activate(context) {
   };
   client = new import_node.LanguageClient(
     "plainEnglishLanguageServer",
-    "Servidor de Linguagem Portugu\xEAs Puro",
+    "Plain English Language Server",
     serverOptions,
     clientOptions
   );
@@ -21177,7 +21177,7 @@ async function activate(context) {
         }).catch((error) => {
           handledEncodingPrompts.delete(params.uri);
           void vscode.window.showErrorMessage(
-            `Falha ao converter "${path2.basename(vscode.Uri.parse(params.uri).fsPath)}": ${error instanceof Error ? error.message : String(error)}`
+            `Failed to convert "${path2.basename(vscode.Uri.parse(params.uri).fsPath)}": ${error instanceof Error ? error.message : String(error)}`
           );
         });
       }
@@ -21203,7 +21203,7 @@ var stopProfileCommand = vscode.commands.registerCommand(
     }
     await client.sendRequest("plain/profile/stop");
     vscode.window.showInformationMessage(
-      "Captura de CPU encerrada. Verifique a sa\xEDda do servidor de linguagem para localizar o arquivo."
+      "CPU profiling stopped. Check the language server output for the file."
     );
   }
 );
