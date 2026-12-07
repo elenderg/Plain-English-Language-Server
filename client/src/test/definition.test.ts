@@ -1351,14 +1351,14 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'An location is an record.',
-      'An retângulo is an record.',
+      'An rectangle is an record.',
       'To put a byte\'s center into an location:',
       '  Exit.',
       'To put a polygon\'s radius into an location:',
       '  Exit.',
       'To calculate a rectangle\'s diameter into an location:',
       '  Exit.',
-      'To do something with an retângulo:',
+      'To do something with an rectangle:',
       '  Put the rectangle\'s diameter into an location.'
     ].join('\n'));
     await diagnosticsUpdated;
@@ -1375,7 +1375,7 @@ suite('Plain English definitions', () => {
     ));
   });
 
-  test.skip('Resolves endereçamento, magnitude, and conteúdo as type operators', async () => {
+  test.skip('Resolves whereabouts, magnitude, and target as type operators', async () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
@@ -1384,51 +1384,51 @@ suite('Plain English definitions', () => {
       'An pchar is an pointer to an character.',
       'An number is an record.',
       'An string is an record with',
-      '  An first character,',
-      '  An last character.',
-      'An first character is an pointer to an byte.',
-      'An last character is an pointer to an byte.',
-      'The conteúdo is an string equal to "conteúdo".',
+      '  An first byte,',
+      '  An last byte.',
+      'An first byte is an pointer to an byte.',
+      'An last byte is an pointer to an byte.',
+      'The target is an string equal to "target".',
       'The magnitude is an string equal to "magnitude".',
-      'The endereçamento is an string equal to "endereçamento".',
+      'The whereabouts is an string equal to "whereabouts".',
       'To do something with an character:',
-      '  Put the character\'s endereçamento into an pchar called address.',
+      '  Put the character\'s whereabouts into an pchar called address.',
       '  Put "oi" into an string.',
       '  Put the string\'s magnitude into an number called size.',
       'To use an number:',
       '  Exit.',
       'To use an byte:',
       '  Exit.',
-      'An ppcinicial is an pointer to an first character.',
-      'To use an ppcinicial:',
+      'An pByte is an pointer to an first byte.',
+      'To use an pByte:',
       '  Exit.',
       'To do something with an string:',
-      '  Put the string\'s conteúdo into an byte called valor.',
+      '  Put the string\'s target into an byte called valor.',
       '  Put the string\'s magnitude into an number called size do character.',
-      '  Put the endereçamento deste first character desta string para an pchar called address do character.',
-      '  Use the magnitude deste first character desta string.',
-      '  Use the conteúdo deste first character desta string.',
-      '  Use the endereçamento deste first character desta string.',
-      '  Escreva the conteúdo junto with the endereçamento junto with the magnitude para StdOut.'
+      '  Put the string\'s first byte\'s whereabouts into an pchar called pchar.',
+      '  Use the string\'s first byte\'s magnitude.',
+      '  Use the string\'s first byte\'s target.',
+      '  Use the string\'s first byte\'s whereabouts.',
+      '  Write the string\'s target then the string\'s whereabouts then the string\'s magnitude to StdOut.'
     ].join('\n'));
     await diagnosticsUpdated;
 
     assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
   });
 
-  test('Resolves conteúdo through derived pointer aliases in boolean conditions', async () => {
+  test('Resolves target through derived pointer aliases in boolean conditions', async () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'An pointer is an record.',
-      'An address de byte is an pointer to an byte.',
-      'An address do character is an address de byte.',
+      'An byte address is an pointer to an byte.',
+      'An pchar is an byte address.',
       'An number is an record.',
       'The character NULL is an byte equal to 0.',
-      'To do something with an address do character:',
-      '  Se the conteúdo deste address do character for the character null, retorne.',
-      'Função To determine se an byte is an segundo byte:',
-      '  Diga sim.'
+      'To do something with an pchar:',
+      '  If the target deste pchar for the character null, exit.',
+      'To decide if an byte is an other byte:',
+      '  Say yes.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -1449,18 +1449,18 @@ suite('Plain English definitions', () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
-      'To atribua an byte para an string:',
-      '  Put 1 para an quantidade de caracteres.',
-      '  Point the first character desta string usando the quantidade de caracteres.',
+      'To put an byte into an string:',
+      '  Put 1 into an char amount.',
+      '  Point the string\'s first byte using the char amount.',
       '',
-      'To point an pointer usando an quantidade de bytes: retorne.',
+      'To point an pointer using an byte amount: exit.',
       '',
-      'An string is an record with an first character and an last character.',
-      'An first character is an pointer to an byte.',
-      'An last character is an pointer to an byte.',
-      'An quantidade de caracteres is some twips.',
+      'An string is an record with an first byte and an last byte.',
+      'An first byte is an pointer to an byte.',
+      'An last byte is an pointer to an byte.',
+      'An char amount is some twips.',
       'An twip is an number.',
-      'An quantidade de bytes is an count.',
+      'An byte amount is an count.',
       'An count is an number.',
       'An number is an record.',
       'An pointer is an record.'
@@ -1480,26 +1480,26 @@ suite('Plain English definitions', () => {
     assert.equal(definition[0].range.start.line, 4);
   });
 
-  test.skip('Resolves endereçamento of the contiguous byte-array field', async () => {
+  test.skip('Resolves whereabouts of the contiguous byte-array field', async () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'An character is an byte.',
       'An pointer is an record.',
-      'An address do character is an pointer to an character.',
+      'An pchar is an pointer to an character.',
       'An coisa is an record with',
       '  123 bytes called dados.',
       'To do something with an coisa:',
-      '  Put the endereçamento destes dados desta coisa para an address do character.',
-      '  Use the endereçamento destes dados desta coisa.',
-      'To use an pointer: retorne.'
+      '  Put the coisa\'s dados\'s whereabouts into an pchar.',
+      '  Use the coisa\'s dados\'s whereabouts.',
+      'To use an pointer: exit.'
     ].join('\n'));
     await diagnosticsUpdated;
 
     assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
 
     const document = await vscode.workspace.openTextDocument(docUri);
-    const fieldOffset = document.getText().lastIndexOf('dados desta coisa') + 1;
+    const fieldOffset = document.getText().lastIndexOf('coisa\'s dados') + 1;
     const definition = await vscode.commands.executeCommand<vscode.Location[]>(
       'vscode.executeDefinitionProvider',
       docUri,
@@ -1518,7 +1518,7 @@ suite('Plain English definitions', () => {
       '  An byte called byte final.',
       'An number is an record with',
       '  An byte called primeiro byte,',
-      '  An byte called segundo byte,',
+      '  An byte called other byte,',
       '  An byte called terceiro byte,',
       '  An byte called quarto byte,',
       '  An word called word de ordem inferior at the primeiro byte,',
@@ -1565,8 +1565,8 @@ suite('Plain English definitions', () => {
       'An number is an record with',
       '  4 bytes,',
       '  4 palavras.',
-      'An type de exemplo is an record with',
-      '  32 bytes called bytes de test.'
+      'An example type is an record with',
+      '  32 bytes called test bytes.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -1583,8 +1583,8 @@ suite('Plain English definitions', () => {
       'vscode.executeDocumentSymbolProvider',
       docUri
     );
-    const namedByteArray = symbols?.find(symbol => symbol.name === 'type de exemplo')
-      ?.children?.find(symbol => symbol.name === 'bytes de test');
+    const namedByteArray = symbols?.find(symbol => symbol.name === 'example type')
+      ?.children?.find(symbol => symbol.name === 'test bytes');
     assert.ok(namedByteArray);
     assert.equal(namedByteArray.detail, '32 bytes');
   });
@@ -1615,7 +1615,7 @@ suite('Plain English definitions', () => {
       'An string is an record.',
       'An number is an record with',
       '  An primeiro byte,',
-      '  An segundo byte,',
+      '  An other byte,',
       '  An terceiro byte and',
       '  An quarto byte.',
       'An box is an record with An primeiro\tocteto and An octeto called explícito.',
@@ -1667,7 +1667,7 @@ suite('Plain English definitions', () => {
       '  An word called word de ordem superior.',
       'An record de exemplo is an record with',
       '  An number,',
-      '  An segundo number.'
+      '  An other number.'
     ].join('\n'));
 
     const document = await vscode.workspace.openTextDocument(docUri);
@@ -1685,8 +1685,8 @@ suite('Plain English definitions', () => {
       assert.equal(definition[0].range.start.line, 1);
     }
 
-    const inferredNameStart = text.lastIndexOf('segundo number');
-    for (const word of ['segundo', 'number']) {
+    const inferredNameStart = text.lastIndexOf('other number');
+    for (const word of ['other', 'number']) {
       const wordOffset = text.indexOf(word, inferredNameStart);
       const definition = await vscode.commands.executeCommand<vscode.Location[]>(
         'vscode.executeDefinitionProvider',
@@ -1705,14 +1705,14 @@ suite('Plain English definitions', () => {
       'An number is an record.',
       'An marcador do pdf is an record.',
       'An pdf state is an record with',
-      '  An marcador do pdf called marcador (referência),',
-      '  An segundo number (referência) and',
+      '  An marcador do pdf called marcador (reference),',
+      '  An other number (reference) and',
       '  An number called number armazenado.'
     ].join('\n'));
 
     const document = await vscode.workspace.openTextDocument(docUri);
     const text = document.getText();
-    const markerOffset = text.indexOf('(referência)') + 3;
+    const markerOffset = text.indexOf('(reference)') + 3;
     const markerDefinition = await vscode.commands.executeCommand<vscode.Location[]>(
       'vscode.executeDefinitionProvider',
       docUri,
@@ -1720,7 +1720,7 @@ suite('Plain English definitions', () => {
     );
     assert.deepEqual(markerDefinition, []);
 
-    const fieldNameOffset = text.indexOf('marcador (referência)') + 2;
+    const fieldNameOffset = text.indexOf('marcador (reference)') + 2;
     const fieldNameDefinition = await vscode.commands.executeCommand<vscode.Location[]>(
       'vscode.executeDefinitionProvider',
       docUri,
@@ -1730,7 +1730,7 @@ suite('Plain English definitions', () => {
     assert.equal(fieldNameDefinition.length, 1);
     assert.equal(fieldNameDefinition[0].range.start.line, 1);
 
-    const inferredTypeOffset = text.indexOf('segundo number') + 2;
+    const inferredTypeOffset = text.indexOf('other number') + 2;
     const inferredTypeDefinition = await vscode.commands.executeCommand<vscode.Location[]>(
       'vscode.executeDefinitionProvider',
       docUri,
@@ -1740,7 +1740,7 @@ suite('Plain English definitions', () => {
     assert.equal(inferredTypeDefinition.length, 1);
     assert.equal(inferredTypeDefinition[0].range.start.line, 0);
 
-    const referenceOnlyNameOffset = text.indexOf('(referência)', text.indexOf('segundo number')) - 2;
+    const referenceOnlyNameOffset = text.indexOf('(reference)', text.indexOf('other number')) - 2;
     const referenceOnlyFieldDefinition = await vscode.commands.executeCommand<vscode.Location[]>(
       'vscode.executeDefinitionProvider',
       docUri,
@@ -1790,7 +1790,7 @@ suite('Plain English definitions', () => {
       'The color do ambiente de trabalho is an color.',
       'The aba atual is an aba.',
       'The number is an number.',
-      'AS CORES DO AMBIENTE SÃO UMAS CORES.'
+      'THE CORES DO AMBIENTE ARE SOME CORES.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -1823,16 +1823,16 @@ suite('Plain English definitions', () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
-      'An fração is an record.',
+      'An fraction is an record.',
       'An string is an record.',
       'An byte is an record.',
-      'An texto hexadecimal is an record.',
+      'An hex string is an record.',
       'An sinalizador is an record.',
-      'The fração simples is an fração equal to 123.',
-      'The fração negativa is an fração equal to -67.',
-      'The razão is an fração equal to +9/-5.',
-      'The number misto is an fração equal to -2+-7/-1.',
-      'The código is an texto hexadecimal equal to $BeBaC0cA.',
+      'The fraction simples is an fraction equal to 123.',
+      'The fraction negativa is an fraction equal to -67.',
+      'The razão is an fraction equal to +9/-5.',
+      'The number misto is an fraction equal to -2+-7/-1.',
+      'The código is an hex string equal to $BeBaC0cA.',
       'The servidor SMTP is an string equal to "localhost".',
       'The texto citado is an string equal to "Ele disse:""Olá. João""".',
       'The aspas duplas are an byte equal to 34.',
@@ -1853,12 +1853,12 @@ suite('Plain English definitions', () => {
       'To consuma an pointer:',
       '  Exit.',
       'To do something with an pointer:',
-      '  Put nulo ao pointer.',
+      '  Put nulo to the pointer.',
       '  Use nulo.',
       '  Processe "lib.dll" "consume" with nulo and nula and nulos and nulas and inexistente and inexistentes and zerado and nil.',
-      '  Se the pointer for inexistente, retorne.',
-      'Função To determine se an pointer is an segundo pointer:',
-      '  Diga sim.'
+      '  If the pointer is nil, exit.',
+      'Função To decide if an pointer is an other pointer:',
+      '  Say yes.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -1869,10 +1869,10 @@ suite('Plain English definitions', () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
-      'An fração is an record.',
+      'An fraction is an record.',
       'An string is an record.',
-      'The fora de faixa is an fração equal to 2147483648.',
-      'The sintaxe incorreta is an fração equal to 2-7/1.',
+      'The fora de faixa is an fraction equal to 2147483648.',
+      'The sintaxe incorreta is an fraction equal to 2-7/1.',
       'The stringcomtab is an string equal to "texto\ttab".'
     ].join('\n'));
     await diagnosticsUpdated;
@@ -1925,7 +1925,7 @@ suite('Plain English definitions', () => {
       '  An address called address da pasta,',
       '  An sinalizador de erros,',
       '  An mensagem de erro and',
-      '  An listagem (referência).'
+      '  An listagem (reference).'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -1953,7 +1953,7 @@ suite('Plain English definitions', () => {
     assert.equal(explicitlyNamedDefinition.length, 1);
     assert.equal(explicitlyNamedDefinition[0].range.start.line, 0);
 
-    const referenceMarkerOffset = text.indexOf('(referência)') + 4;
+    const referenceMarkerOffset = text.indexOf('(reference)') + 4;
     const referenceMarkerDefinition = await vscode.commands.executeCommand<vscode.Location[]>(
       'vscode.executeDefinitionProvider',
       docUri,
@@ -2051,7 +2051,7 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'An number is an record.',
-      'To calcule the IMC do user usando an number called peso and an segundo number retornando an number called IMC:',
+      'To calcule the IMC do user using an number called peso and an other number returning an number called IMC:',
       '  código normal do corpo da rotina',
       'To Baz;',
       'To Bar;',
@@ -2066,7 +2066,7 @@ suite('Plain English definitions', () => {
     const text = document.getText();
     const parameterOffsets = [
       text.indexOf('number called peso') + 2,
-      text.indexOf('segundo number') + 10,
+      text.indexOf('other number') + 10,
       text.lastIndexOf('number called IMC') + 2
     ];
     for (const offset of parameterOffsets) {
@@ -2087,13 +2087,13 @@ suite('Plain English definitions', () => {
     await setTestContent([
       'An string is an record.',
       'An number is an record.',
-      'An quantidade de caracteres is an number.',
-      'An segunda quantidade de caracteres is an number.',
-      'An texto hexadecimal is an record.',
-      'An tabela de tradução is an texto hexadecimal.',
-      'To compare an string with an segunda string usando an quantidade de caracteres and an segunda quantidade de caracteres retornando an number:',
-      '  Compare the string with the segunda string usando the quantidade de caracteres and the segunda quantidade de caracteres and the tabela de caracteres minúsculos ascii retornando the number.',
-      'To compare an string with an segunda string usando an quantidade de caracteres and an segunda quantidade de caracteres and an tabela de tradução retornando an number: retorne.',
+      'An char amount is an number.',
+      'An segunda char amount is an number.',
+      'An hex string is an record.',
+      'An tabela de tradução is an hex string.',
+      'To compare an string with an segunda string using an char amount and an segunda char amount returning an number:',
+      '  Compare the string with the segunda string using the char amount and the segunda char amount and the tabela de caracteres minúsculos ascii returning the number.',
+      'To compare an string with an segunda string using an char amount and an segunda char amount and an tabela de tradução returning an number: exit.',
       'The tabela de caracteres minúsculos ascii is an tabela de tradução equal to $0.'
     ].join('\n'));
     await diagnosticsUpdated;
@@ -2144,7 +2144,7 @@ suite('Plain English definitions', () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent(
-      'To processe usando an null type called entrada retornando an saída inexistente:\n  alguma instrução.'
+      'To call using an null type called entrada returning an saída inexistente:\n  alguma instrução.'
     );
     await diagnosticsUpdated;
 
@@ -2158,8 +2158,8 @@ suite('Plain English definitions', () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
-      'An type usando reservado is an record.',
-      'The variável retornando reservado is an type usando reservado.'
+      'An type using reservado is an record.',
+      'The variável returning reservado is an type using reservado.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -2229,9 +2229,9 @@ suite('Plain English definitions', () => {
       '  Baz the number.',
       '  Baz este number.',
       'To Baz an number:',
-      '  Escreva este number para StdOut.',
+      '  Write este number to StdOut.',
       'To Baz the number:',
-      '  Escreva 456 para StdOut.'
+      '  Write 456 to StdOut.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -2391,8 +2391,8 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'An number is an record.',
-      'To escolha aleatoriamente an number from an segundo number para an terceiro number;',
-      'To escolha aleatoriamente an number between an segundo number and an terceiro number: retorne.'
+      'To escolha aleatoriamente an number from an other number para an terceiro number;',
+      'To escolha aleatoriamente an number between an other number and an terceiro number: exit.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -2442,11 +2442,11 @@ suite('Plain English definitions', () => {
       'An terminal is an record with some quoras.',
       'To adicione an quora para an terminal:',
       '  Acrescente the quora para the quora deste terminal.',
-      '  Se the terminal não is totalmente preenchido, retorne.',
-      'To acrescente an quora para an segundo quora:',
+      '  If the terminal não is totalmente preenchido, exit.',
+      'To acrescente an quora para an other quora:',
       '  Exit.',
-      'Função To determine se an terminal is totalmente preenchido:',
-      '  Diga sim.'
+      'Função To decide if an terminal is totalmente preenchido:',
+      '  Say yes.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -2484,7 +2484,7 @@ suite('Plain English definitions', () => {
       '  Decodifique "oi".',
       '  Decodifique.',
       'To decodifique the letter:',
-      '  Escreva "letter" para StdOut.'
+      '  Write "letter" to StdOut.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -2510,7 +2510,7 @@ suite('Plain English definitions', () => {
       'An number is an byte.',
       'An count is an number.',
       'An string is an record.',
-      'To run usando an byte called octeto, an word duplo called palavra, an count called quantidade and an string called texto:',
+      'To run using an byte called octeto, an word duplo called palavra, an count called quantidade and an string called texto:',
       '  Push 123.',
       '  Push $7B.',
       '  Push the octeto.',
@@ -2606,7 +2606,7 @@ suite('Plain English definitions', () => {
       'An catálogo is an thing.',
       'To do something with an catálogo:',
       '  Destroy the catálogo.',
-      'To destrua an catálogo: retorne.'
+      'To destrua an catálogo: exit.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -2633,7 +2633,7 @@ suite('Plain English definitions', () => {
       'To run:',
       '  Faça algo with some coisas.',
       '  Destroy as coisas.',
-      'To do something with some coisas: retorne.'
+      'To do something with some coisas: exit.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -2661,12 +2661,12 @@ suite('Plain English definitions', () => {
       'To converta an código da color para an color:',
       '  Processe "shlwapi.dll" "ColorRGBToHLS" with',
       '    The código da color and [clrRGB]',
-      '    The endereçamento duma word [*pwHue]',
-      '    and The endereçamento duma segunda word [*pwLuminance]',
-      '    and The endereçamento dum terceiro word. [*pwSaturation]',
+      '    The whereabouts duma word [*pwHue]',
+      '    and The whereabouts duma segunda word [*pwLuminance]',
+      '    and The whereabouts dum terceiro word. [*pwSaturation]',
       '  Use the segunda word.',
       '  Use the terceiro word.',
-      'To use an word: retorne.'
+      'To use an word: exit.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -2696,7 +2696,7 @@ suite('Plain English definitions', () => {
       'To adicione an nome para some alternativas:',
       '  Allocate memory for an alternativa.',
       '  Acrescente the alternativa para as alternativas.',
-      'To atribua an string para an segunda string:',
+      'To put an string para an segunda string:',
       '  Exit.',
       'To acrescente an thing em some things:',
       '  Exit.',
@@ -2809,8 +2809,8 @@ suite('Plain English definitions', () => {
       'An lParam is an number.',
       'An number is an record.',
       'To inicialize the window do programa:',
-      '  Redirecione the lpfnWndProc desta classe da window para the rotina gerencie as mensagens do Windows usando an window do programa and an number called mensagem and an wParam and an lParam.',
-      'To compativelmente gerencie as mensagens do Windows usando an window do programa and an number called mensagem and an wParam and an lParam:',
+      '  Redirecione the lpfnWndProc desta classe da window para the rotina gerencie as mensagens do Windows using an window do programa and an number called mensagem and an wParam and an lParam.',
+      'To compativelmente gerencie as mensagens do Windows using an window do programa and an number called mensagem and an wParam and an lParam:',
       '  Exit.'
     ].join('\n'));
     await diagnosticsUpdated;
@@ -2872,16 +2872,16 @@ suite('Plain English definitions', () => {
       'The record is an record de exemplo.',
       'To foo:',
       '  Processe the pointer de função desta record.',
-      'To bar usando an number:',
-      '  Processe the pointer de função desta record with 1 and the number retornando an number called resultado.',
+      'To bar using an number:',
+      '  Processe the pointer de função desta record with 1 and the number returning an number called resultado.',
       '  Push the resultado.',
       'To baz:',
-      '  Processe the pointer de função desta record retornando an number.',
+      '  Processe the pointer de função desta record returning an number.',
       '  Push the number.',
       'To feche the área de transferência:',
       '  Processe "user32.dll" "CloseClipboard".',
-      'To emita an bipe usando an number called valor:',
-      '  Processe "user32.dll" "MessageBeep" with the valor retornando an number called resultado.',
+      'To emita an bipe using an number called valor:',
+      '  Processe "user32.dll" "MessageBeep" with the valor returning an number called resultado.',
       '  Push the resultado.'
     ].join('\n'));
     await diagnosticsUpdated;
@@ -2911,7 +2911,7 @@ suite('Plain English definitions', () => {
     assert.equal(returnTypeDefinition[0].range.start.line, 0);
   });
 
-  test('Accepts endereçamento of the newly declared type as the Processe argument', async () => {
+  test('Accepts whereabouts of the newly declared type as the Processe argument', async () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
@@ -2921,12 +2921,12 @@ suite('Plain English definitions', () => {
       'To obtenha the modo do console:',
       '  Processe "kernel32.dll" "GetConsoleMode" with',
       '    The number identificador do fluxo de entrada padrão and',
-      '    The endereçamento dum number called modo do console',
+      '    The whereabouts dum number called modo do console',
       '    Retornando an status de erro.',
       '  Put 1 para the modo do console.',
       'To obtenha the address de an byte:',
       '  Processe "kernel32.dll" "GetConsoleMode" with',
-      '    The endereçamento dum byte called address de byte.',
+      '    The whereabouts dum byte called byte address.',
       'To consuma esse byte:',
       '  Exit.'
     ].join('\n'));
@@ -2941,18 +2941,18 @@ suite('Plain English definitions', () => {
     await setTestContent([
       'An number is an record.',
       'The total global is an number equal to 0.',
-      'An fração is an record with',
+      'An fraction is an record with',
       '  An number called numerador and',
       '  An number called denominador.',
-      'To multiplique an number por an fração:',
-      '  Processe "kernel32.dll" "MulDiv" retornando the number.',
+      'To multiplique an number por an fraction:',
+      '  Processe "kernel32.dll" "MulDiv" returning the number.',
       'To atualize:',
-      '  Processe "kernel32.dll" "GetTickCount" retornando the total global.',
+      '  Processe "kernel32.dll" "GetTickCount" returning the total global.',
       'To crie an number:',
       '  Exit.',
       'To use:',
       '  Crie an number called valor local.',
-      '  Processe "kernel32.dll" "GetTickCount" retornando the valor local.'
+      '  Processe "kernel32.dll" "GetTickCount" returning the valor local.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -2974,7 +2974,7 @@ suite('Plain English definitions', () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
-      'To processe:',
+      'To call:',
       '  Exit.'
     ].join('\n'));
     await diagnosticsUpdated;
@@ -2995,8 +2995,8 @@ suite('Plain English definitions', () => {
       '  Exit 0.',
       '  Exit the number.',
       '  Exit falso.',
-      'To retorne alguma coisa:',
-      '  Escreva "test" para StdOut.'
+      'To exit alguma coisa:',
+      '  Write "test" to StdOut.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -3020,13 +3020,13 @@ suite('Plain English definitions', () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
-      'Função To determine se válido:',
-      '  Se an condição for verdadeira, diga sim.',
-      'Função To determine se inválido:',
+      'Função To decide if válido:',
+      '  If an condição for verdadeira, say yes.',
+      'Função To decide if inválido:',
       '  Diga talvez.',
-      'Função To determine se sem resposta:',
-      '  Escreva "sem retorno" para StdOut.',
-      'Função To determine se vazio:'
+      'Função To decide if sem resposta:',
+      '  Write "sem retorno" to StdOut.',
+      'Função To decide if vazio:'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -3035,7 +3035,7 @@ suite('Plain English definitions', () => {
       diagnostic.message === '"Diga" requires the boolean literal "sim" or "não".'
     ).length, 1);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === 'Boolean functions should contain the valid "Diga sim" or "Diga não" statement.'
+      diagnostic.message === 'Boolean functions should contain the valid "Say yes" or "Say no" statement.'
     ).length, 3);
     assert.equal(diagnostics.filter(diagnostic =>
       diagnostic.message.includes('has no statements')
@@ -3047,27 +3047,27 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'An number is an record.',
-      'An address de byte is an pointer to an byte.',
-      'An index is an address de byte.',
+      'An byte address is an pointer to an byte.',
+      'An index is an byte address.',
       'An string is an record.',
       'An thing is an record.',
       'An box de texto is an thing.',
       'An pointer is an record.',
-      'Função To determine se an index ultrapassou the fim de an string:',
+      'Função To decide if an index ultrapassou the fim de an string:',
       '  Decodifique $0.',
-      'Função To determine se an pointer existe:',
+      'Função To decide if an pointer existe:',
       '  Decodifique $0.',
-      'Função To determine se an string termina with an segunda string:',
+      'Função To decide if an string termina with an segunda string:',
       '  Decodifique $0.',
-      'Função To determine se an string começa with an segunda string:',
+      'Função To decide if an string começa with an segunda string:',
       '  Decodifique $0.',
-      'Função To determine se an string começa with an byte:',
+      'Função To decide if an string começa with an byte:',
       '  Decodifique $0.',
-      'Função To determine se an string termina with an byte:',
+      'Função To decide if an string termina with an byte:',
       '  Decodifique $0.',
-      'Função To determine se an box de texto pode ser refeita:',
+      'Função To decide if an box de texto pode ser refeita:',
       '  Decodifique $0.',
-      'Função To determine se an box de texto pode ser desfeita:',
+      'Função To decide if an box de texto pode ser desfeita:',
       '  Decodifique $0.'
     ].join('\n'));
     await diagnosticsUpdated;
@@ -3086,19 +3086,19 @@ suite('Plain English definitions', () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
-      'Função To determine se codificado:',
+      'Função To decide if codificado:',
       '  Decodifique $C7C001000000.',
       '  Decodifique $8B9D08000000.',
-      'Função To determine se texto:',
-      '  Escreva "Decodifique" para StdOut.',
-      'Função To determine se comentário:',
-      '  Escreva "test" para StdOut. \\ Decodifique $C7C001000000'
+      'Função To decide if texto:',
+      '  Write "Decodifique" to StdOut.',
+      'Função To decide if comentário:',
+      '  Write "test" to StdOut. \\ Decodifique $C7C001000000'
     ].join('\n'));
     await diagnosticsUpdated;
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === 'Boolean functions should contain the valid "Diga sim" or "Diga não" statement.'
+      diagnostic.message === 'Boolean functions should contain the valid "Say yes" or "Say no" statement.'
     ).length, 2);
   });
 
@@ -3106,10 +3106,10 @@ suite('Plain English definitions', () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
-      'To diga sim:',
-      '  Diga sim.',
+      'To say yes:',
+      '  Say yes.',
       'To comum:',
-      '  Diga não.'
+      '  Say no.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -3179,7 +3179,7 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'To privatize an number:',
-      '  Escreva "test" para StdOut.'
+      '  Write "test" to StdOut.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -3194,8 +3194,8 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'An number is an record.',
-      'To do something with an number and an segundo number:',
-      '  Put the number plus 2 menos 1 vezes the number dividido por 2 para the segundo number.'
+      'To do something with an number and an other number:',
+      '  Put the number plus 2 menos 1 vezes the number dividido por 2 para the other number.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -3207,13 +3207,13 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'An number is an record.',
-      'An fração is an record.',
-      'To run with an number, an segundo number, an fração:',
-      '  Put - the number para the segundo number.',
-      '  Put + the number para the segundo number.',
-      '  Put the number / the segundo number para the fração.',
-      '  Put the number / 123 para the fração.',
-      '  Put 456 / the segundo number para the fração.'
+      'An fraction is an record.',
+      'To run with an number, an other number, an fraction:',
+      '  Put - the number para the other number.',
+      '  Put + the number para the other number.',
+      '  Put the number / the other number para the fraction.',
+      '  Put the number / 123 para the fraction.',
+      '  Put 456 / the other number para the fraction.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -3225,8 +3225,8 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'To do something:',
-      '  Escreva "Olá, " junto with the nome junto with the sobrenome seguido de "!" para StdOut.',
-      '  Escreva "junto with seguido de" junto with "!" para StdOut.'
+      '  Write "Olá, " then the nome then the sobrenome seguido de "!" to StdOut.',
+      '  Write "then seguido de" then "!" to StdOut.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -3242,14 +3242,14 @@ suite('Plain English definitions', () => {
       '  bar 42.',
       '  bar an number called count.',
       '  baz the count.',
-      '  bar an segundo number.',
-      '  baz the segundo number.',
+      '  bar an other number.',
+      '  baz the other number.',
       '  Put 123 para an number called valor de exemplo.',
       'To bar an number:',
       '  Exit.',
       'To baz an number:',
       '  Exit.',
-      'To atribua an number para an segundo number:',
+      'To put an number para an other number:',
       '  Exit.'
     ].join('\n'));
     await diagnosticsUpdated;
@@ -3260,8 +3260,8 @@ suite('Plain English definitions', () => {
       { call: 'bar 42', expectedLine: 8 },
       { call: 'bar an number called count', expectedLine: 8 },
       { call: 'baz the count', expectedLine: 10 },
-      { call: 'bar an segundo number', expectedLine: 8 },
-      { call: 'baz the segundo number', expectedLine: 10 },
+      { call: 'bar an other number', expectedLine: 8 },
+      { call: 'baz the other number', expectedLine: 10 },
       { call: 'Put 123', expectedLine: 12 }
     ];
     for (const testCase of cases) {
@@ -3284,9 +3284,9 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'To adicione an string para some conjuntos de texto:',
-      '  Crie an conjunto de texto usando the string.',
+      '  Crie an conjunto de texto using the string.',
       '  Acrescente the conjunto de texto para os conjuntos de texto.',
-      'To crie an conjunto de texto usando an string:',
+      'To crie an conjunto de texto using an string:',
       '  Exit.',
       'To acrescente an thing para some things:',
       '  Exit.',
@@ -3294,12 +3294,12 @@ suite('Plain English definitions', () => {
       'An conjunto de texto is an thing with an string.',
       'An character is an byte.',
       'An pointer is an record with 4 bytes.',
-      'An address de byte is an pointer to an byte.',
-      'An first character is an pointer to an byte.',
-      'An last character is an pointer to an byte.',
+      'An byte address is an pointer to an byte.',
+      'An first byte is an pointer to an byte.',
+      'An last byte is an pointer to an byte.',
       'An string is an record with',
-      '  An first character and',
-      '  An last character.'
+      '  An first byte and',
+      '  An last byte.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -3317,7 +3317,7 @@ suite('Plain English definitions', () => {
       'An word de ordem superior is an word.',
       'An number is an record with',
       '  An byte called primeiro byte,',
-      '  An byte called segundo byte,',
+      '  An byte called other byte,',
       '  An byte called terceiro byte,',
       '  An byte called quarto byte,',
       '  An word de ordem inferior at the primeiro byte,',
@@ -3370,24 +3370,24 @@ suite('Plain English definitions', () => {
       '  An spot called canto inferior direito at the coordinate X2, and',
       '  An raio.',
       'An raio is an twip.',
-      'An fração is an number.',
+      'An fraction is an number.',
       'An percentual is an number.',
       'An color is an record.',
       'An hRgn is an pointer.',
       'An pointer is an record.',
-      'To mude an box arredondada usando an raio:',
+      'To mude an box arredondada using an raio:',
       '  Decodifique $0.',
-      'Função To determine se an spot is em an box arredondada:',
+      'Função To decide if an spot is em an box arredondada:',
       '  Decodifique $0.',
-      'Função To determine se an spot is sobre an box arredondada:',
+      'Função To decide if an spot is sobre an box arredondada:',
       '  Decodifique $0.',
-      'To crie an hRgn usando an box arredondada:',
+      'To crie an hRgn using an box arredondada:',
       '  Decodifique $0.',
       'To pinte an box arredondada:',
       '  Decodifique $0.',
       'To pinte an box arredondada with an color:',
       '  Decodifique $0.',
-      'To crie an hRgn usando an box arredondada:',
+      'To crie an hRgn using an box arredondada:',
       '  Decodifique $0.',
       'To cubra internamente an box arredondada:',
       '  Decodifique $0.',
@@ -3397,7 +3397,7 @@ suite('Plain English definitions', () => {
       '  Decodifique $0.',
       'To cubra externamente an box arredondada:',
       '  Decodifique $0.',
-      'To redimensione proporcionalmente an box arredondada usando an fração:',
+      'To redimensione proporcionalmente an box arredondada using an fraction:',
       '  Decodifique $0.',
       'To redimensione proporcionalmente an box arredondada para an percentual:',
       '  Decodifique $0.'
@@ -3479,14 +3479,14 @@ suite('Plain English definitions', () => {
       'An string is an record.',
       'The mensagem is an string.',
       'To run:',
-      '  processe the mensagem.',
-      'To processe an number:',
+      '  call the mensagem.',
+      'To call an number:',
       '  Exit.'
     ].join('\n'));
     await diagnosticsUpdated;
 
     const document = await vscode.workspace.openTextDocument(docUri);
-    const callOffset = document.getText().indexOf('processe the mensagem') + 2;
+    const callOffset = document.getText().indexOf('call the mensagem') + 2;
     const definition = await vscode.commands.executeCommand<vscode.Location[]>(
       'vscode.executeDefinitionProvider',
       docUri,
@@ -3504,11 +3504,11 @@ suite('Plain English definitions', () => {
       'An trecho is an string.',
       'An count is an number.',
       'To do something with an trecho:',
-      '  Put 0 para an number called quantidade de caracteres NULL restantes.',
-      '  Remova os caracteres finais from the trecho usando the quantidade de caracteres NULL restantes.',
-      'To remova os caracteres finais from an string usando an count;',
-      'To remova os bytes finais from an string usando an count: retorne.',
-      'To atribua an number para an segundo number: retorne.'
+      '  Put 0 para an number called char amount NULL restantes.',
+      '  Remova os caracteres finais from the trecho using the char amount NULL restantes.',
+      'To remova os caracteres finais from an string using an count;',
+      'To remova os bytes finais from an string using an count: exit.',
+      'To put an number para an other number: exit.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -3520,8 +3520,8 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'To do something with an number and an box:',
-      '  Mova the box usando the number and 0.',
-      'To mova an box usando some x-twips and some y-twips: retorne.',
+      '  Mova the box using the number and 0.',
+      'To mova an box using some x-twips and some y-twips: exit.',
       'Some x-twips are some twips.',
       'Some y-twips are some twips.',
       'An twip is an number.',
@@ -3553,7 +3553,7 @@ suite('Plain English definitions', () => {
       'To run:',
       '  Put "João" para an string called nome.',
       '  consuma the nome.',
-      'To atribua an string para an segunda string:',
+      'To put an string para an segunda string:',
       '  Exit.',
       'To consuma an string:',
       '  Exit.'
@@ -3742,9 +3742,9 @@ suite('Plain English definitions', () => {
       '  Pinte 2 quadrados in the diagonal.',
       '  Pinte 1/2 quadrado in the diagonal.',
       '  Pinte 2+1/2 quadrados in the diagonal.',
-      'To pinte some quadrados: retorne.',
-      'To pinte some quadrados in the diagonal: retorne.',
-      'To pinte some twips: retorne.',
+      'To pinte some quadrados: exit.',
+      'To pinte some quadrados in the diagonal: exit.',
+      'To pinte some twips: exit.',
       'An quadrado are 1440 unidades numéricas.',
       'An unit numérica is an number.',
       'An twip is an number.',
@@ -3771,7 +3771,7 @@ suite('Plain English definitions', () => {
       'An box is an record.',
       'To do something with an folha:',
       '  Faça the folha 1056 pixels por 816 pixels.',
-      'To faça an box some twips por some outros twips: retorne.'
+      'To faça an box some twips por some outros twips: exit.'
     ];
 
     assert.deepEqual(await updateContent(lines), []);
@@ -3838,7 +3838,7 @@ suite('Plain English definitions', () => {
         return articleCall;
       }
       if (line.includes('faça an box some twips')) {
-        return 'To faça an box with some twips por some outros twips: retorne.';
+        return 'To faça an box with some twips por some outros twips: exit.';
       }
       return line;
     }));
@@ -3863,7 +3863,7 @@ suite('Plain English definitions', () => {
       '  Faça the nova box some twips por some outros twips.',
       '  Faça an outra box some twips por some outros twips.',
       '  Faça the outra box 136 twips por 136 twips.',
-      'To faça an box some twips por some outros twips: retorne.'
+      'To faça an box some twips por some outros twips: exit.'
     ];
     await setTestContent(lines.join('\n'));
     await diagnosticsUpdated;
@@ -3911,7 +3911,7 @@ suite('Plain English definitions', () => {
       'An página is an record.',
       'To inicie an folha:',
       '  Inicie the folha as an página no modo retrato.',
-      'To inicie an página no modo retrato: retorne.'
+      'To inicie an página no modo retrato: exit.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -3944,9 +3944,9 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'To inicie an folha and an título de index remissivo:',
-      '  Inicie the folha no modo retrato usando the título de index remissivo.',
-      'To inicie an folha no modo retrato usando an título de index remissivo:',
-      '  retorne.',
+      '  Inicie the folha no modo retrato using the título de index remissivo.',
+      'To inicie an folha no modo retrato using an título de index remissivo:',
+      '  exit.',
       'An folha is an record.',
       'An título de index remissivo is an string.',
       'An string is an record.'
@@ -3971,8 +3971,8 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'To do something with an number and an múltiplo imediato:',
-      '  Arredonde the number usando the múltiplo imediato dessa quantidade de twips/pixel.',
-      'Para que se arredonde an number usando an múltiplo imediato de an segundo number: retorne.',
+      '  Arredonde the number using the múltiplo imediato dessa quantidade de twips/pixel.',
+      'Para que se arredonde an number using an múltiplo imediato de an other number: exit.',
       'An múltiplo imediato is an number.',
       'The quantidade de twips/pixel is some twips.',
       'An twip is an number.',
@@ -3999,15 +3999,15 @@ suite('Plain English definitions', () => {
     await setTestContent([
       'An number is an record.',
       'An count is an number.',
-      'An fração is an record.',
-      'An proporção is an fração.',
-      'An texto hexadecimal is an record.',
-      'An código hexadecimal is an texto hexadecimal.',
+      'An fraction is an record.',
+      'An proporção is an fraction.',
+      'An hex string is an record.',
+      'An código hexadecimal is an hex string.',
       'An string is an record.',
       'An frase is an string.',
       'The resultado is an string equal to "exemplo".',
       'To do something:',
-      '  Remova os caracteres finais from the resultado usando 1.',
+      '  Remova os caracteres finais from the resultado using 1.',
       '  Receba 0.',
       '  Receba 255.',
       '  Use -2147483648.',
@@ -4018,7 +4018,7 @@ suite('Plain English definitions', () => {
       '  Leia "Este is an exemplo de an string literal".',
       '  Receba 256.',
       '  Use 2147483648.',
-      'To remova os caracteres finais from an string usando an count:',
+      'To remova os caracteres finais from an string using an count:',
       '  Exit.',
       'To receba an byte:',
       '  Exit.',
@@ -4059,9 +4059,9 @@ suite('Plain English definitions', () => {
       'The resultado is an string.',
       'The comprimento is an number.',
       'To do something:',
-      '  Remova os caracteres finais from the resultado usando the comprimento menos 1.',
-      'To remova os caracteres finais from an string usando an count:',
-      '  retorne.'
+      '  Remova os caracteres finais from the resultado using the comprimento menos 1.',
+      'To remova os caracteres finais from an string using an count:',
+      '  exit.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4130,11 +4130,11 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'To foo:',
-      '  Se válido,',
+      '  If válido,',
       '    Bar;',
       '    Exit.',
-      'Função To determine se válido:',
-      '  Diga sim.',
+      'To decide if válido:',
+      '  Say yes.',
       'To bar:',
       '  Exit.'
     ].join('\n'));
@@ -4149,14 +4149,14 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'An string is an record.',
-      'An subtexto is an string.',
-      'The subtexto is an subtexto.',
-      'The segmento is an subtexto.',
+      'An substring is an string.',
+      'The substring is an substring.',
+      'The segmento is an substring.',
       'To do something:',
-      '  Se the segmento for igual ao subtexto,',
-      '    retorne.',
-      'To determine se an string is equal to an segunda string:',
-      '  diga sim.'
+      '  If the segmento is equal to the substring,',
+      '    exit.',
+      'To decide if an string is equal to an segunda string:',
+      '  say yes.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4169,21 +4169,21 @@ suite('Plain English definitions', () => {
     await setTestContent([
       'An string is an record.',
       'To do something:',
-      '  Se válido,',
-      '    Put "oi" para an string called string de test.',
+      '  If válido,',
+      '    Put "oi" into an string called string de test.',
       '  Bar the string de test.',
-      '  Itere.',
-      '    Put "olá" para an string called nova string.',
-      '    Se válido, reitere.',
-      '    Pare.',
+      '  Loop.',
+      '    Put "olá" into an string called nova string.',
+      '    If válido, repeat.',
+      '    Break.',
       '  Reitere.',
       '  Bar the nova string.',
-      'To atribua an string para an segunda string:',
+      'To put an string into an segunda string:',
       '  Exit.',
       'To bar an string:',
       '  Exit.',
-      'Função To determine se válido:',
-      '  Diga sim.'
+      'To decide if válido:',
+      '  Say yes.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4195,21 +4195,21 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'To itere algo:',
-      '  Itere 1.',
-      '  Pare agora.',
+      '  Loop 1.',
+      '  Break agora.',
       '  Reitere outra vez.'
     ].join('\n'));
     await diagnosticsUpdated;
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Itere" is the reserved statement keyword and cannot be used in the routine name.'
+      diagnostic.message === '"Loop" is the reserved statement keyword and cannot be used in the routine name.'
     ).length, 1);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Itere" does not accept an argument.'
+      diagnostic.message === '"Loop" does not accept an argument.'
     ).length, 1);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Pare" does not accept an argument.'
+      diagnostic.message === '"Break" does not accept an argument.'
     ).length, 1);
     assert.equal(diagnostics.filter(diagnostic =>
       diagnostic.message === '"Reitere" does not accept an argument.'
@@ -4223,10 +4223,10 @@ suite('Plain English definitions', () => {
       'An number is an record.',
       'An count is an number.',
       'To foo contendo an count:',
-      '  Se the count for 2,',
+      '  If the count for 2,',
       '    Exit.',
-      'Função To determine se an number is an segundo number:',
-      '  Diga sim.'
+      'Função To decide if an number is an other number:',
+      '  Say yes.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4250,9 +4250,9 @@ suite('Plain English definitions', () => {
     await setTestContent([
       'To inicie an box de texto:',
       '  Limpe an linha de texto.',
-      '  Se the linha de texto in the box de texto não is selecionada, retorne.',
-      'Função To determine se an linha de texto em an box de texto is selecionada: diga sim.',
-      'To limpe an linha de texto: retorne.',
+      '  If the linha de texto in the box de texto não is selecionada, exit.',
+      'Função To decide if an linha de texto em an box de texto is selecionada: say yes.',
+      'To limpe an linha de texto: exit.',
       'An linha de texto is an record.',
       'An box de texto is an record.'
     ].join('\n'));
@@ -4280,7 +4280,7 @@ suite('Plain English definitions', () => {
       'An box is an record.',
       'To do something with an picture:',
       '  Center the picture in the box desta tela (horizontalmente).',
-      'To center an picture em an box (horizontalmente): retorne.'
+      'To center an picture em an box (horizontalmente): exit.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4312,15 +4312,15 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'An pointer is an record.',
-      'An first character is an pointer to an byte.',
-      'An last character is an pointer to an byte.',
+      'An first byte is an pointer to an byte.',
+      'An last byte is an pointer to an byte.',
       'An string is an record with',
-      '  An first character and',
-      '  An last character.',
-      'An subtexto is an string.',
-      'To do something with an subtexto:',
-      '  Se the subtexto is em branco, retorne.',
-      'Função To determine se an string is em branco:',
+      '  An first byte and',
+      '  An last byte.',
+      'An substring is an string.',
+      'To do something with an substring:',
+      '  If the substring is em branco, exit.',
+      'Função To decide if an string is em branco:',
       '  Decodifique $B801000000.',
       '  Decodifique $8B9D08000000.'
     ].join('\n'));
@@ -4340,7 +4340,7 @@ suite('Plain English definitions', () => {
     assert.equal(definition.length, 1);
     assert.equal(definition[0].range.start.line, 9);
 
-    const variableOffset = document.getText().indexOf('subtexto', document.getText().indexOf('Se '));
+    const variableOffset = document.getText().indexOf('substring', document.getText().indexOf('If '));
     const typeDefinition = await vscode.commands.executeCommand<vscode.Location[]>(
       'vscode.executeTypeDefinitionProvider',
       docUri,
@@ -4358,9 +4358,9 @@ suite('Plain English definitions', () => {
       'An number is an record.',
       'An contador is an number.',
       'To do something with an number:',
-      '  Se an contador is ultrapassando the number, retorne.',
-      'To determine se an contador is ultrapassando an number:',
-      '  diga sim.'
+      '  If an contador is ultrapassando the number, exit.',
+      'To decide if an contador is ultrapassando an number:',
+      '  say yes.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4374,11 +4374,11 @@ suite('Plain English definitions', () => {
       'An number is an record.',
       'An twip is an number.',
       'An largura is an twip.',
-      'An quantidade de caracteres is some twips.',
+      'An char amount is some twips.',
       'An string is an record.',
       'To do something with an largura and an segunda largura and an string:',
-      '  Put the largura menos the segunda largura dividido pela quantidade de caracteres desta string para an number.',
-      'To atribua the quantidade de caracteres duma string para an quantidade de caracteres: retorne.'
+      '  Put the largura menos the segunda largura dividido pela char amount desta string para an number.',
+      'To put the char amount duma string para an char amount: exit.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4391,9 +4391,9 @@ suite('Plain English definitions', () => {
     await setTestContent([
       'An number is an record.',
       'To do something:',
-      '  Processe "exemplo.dll" "funcao" retornando an novo number.',
-      '  Se the novo number for 0, retorne.',
-      'To determine se an number is an segundo number: diga sim.'
+      '  Processe "exemplo.dll" "funcao" returning an novo number.',
+      '  If the novo number for 0, exit.',
+      'To decide if an number is an other number: say yes.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4417,9 +4417,9 @@ suite('Plain English definitions', () => {
     await setTestContent([
       'An number is an record.',
       'To do something an number:',
-      '  Se the number for 2147483648, retorne.',
-      '  Se the number for 2147483647, retorne.',
-      'To determine se an number is an segundo number: diga sim.'
+      '  If the number for 2147483648, exit.',
+      '  If the number for 2147483647, exit.',
+      'To decide if an number is an other number: say yes.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4444,9 +4444,9 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'To do something with an byte:',
-      '  Se the byte is between 48 and 57,',
+      '  If the byte is between 48 and 57,',
       '    Exit.',
-      'To determine se an byte is between an segundo byte and an terceiro byte: diga sim.'
+      'To decide if an byte is between an other byte and an terceiro byte: say yes.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4469,12 +4469,12 @@ suite('Plain English definitions', () => {
     await setTestContent([
       'An pointer is an record.',
       'An number is an record.',
-      'An figura geométrica is an pointer.',
-      'To do something with an figura geométrica:',
-      '  Se the figura geométrica for inexistente, retorne.',
-      'To determine se an pointer is an segundo pointer;',
-      'To determine se an number is an segundo number:',
-      '  diga sim.'
+      'An shape is an pointer.',
+      'To do something with an shape:',
+      '  If the shape is nil, exit.',
+      'To decide if an pointer is an other pointer;',
+      'To decide if an number is an other number:',
+      '  say yes.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4486,16 +4486,16 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'An pointer is an record.',
-      'To test an subtexto and an string:',
-      '  Se the subtexto is in the string, retorne.',
-      'Função To determine se an string is em an segunda string:',
-      '  Diga sim.',
-      'An first character is an pointer to an byte.',
-      'An last character is an pointer to an byte.',
+      'To test an substring and an string:',
+      '  If the substring is in the string, exit.',
+      'To decide if an string is em an segunda string:',
+      '  Say yes.',
+      'An first byte is an pointer to an byte.',
+      'An last byte is an pointer to an byte.',
       'An string is an record with',
-      '  An first character and',
-      '  An last character.',
-      'An subtexto is an string.'
+      '  An first byte and',
+      '  An last byte.',
+      'An substring is an string.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4517,9 +4517,9 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'An number is an record.',
-      'To determine se an number is an segundo number ou menos;',
-      'To determine se an number is an segundo number ou menor;',
-      'To determine se an number is menor ou equal to an segundo number: diga sim.'
+      'To decide if an number is an other number ou menos;',
+      'To decide if an number is an other number ou menor;',
+      'To decide if an number is menor ou equal to an other number: say yes.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4537,18 +4537,18 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'To cite an string:',
-      '  Lance an subtexto sobre the string.',
-      '  Itere.',
-      '    Se the subtexto is em branco, pare.',
+      '  Lance an substring sobre the string.',
+      '  Loop.',
+      '    If the substring is em branco, pare.',
       '  Reitere.',
-      'To lance an subtexto sobre an string:',
+      'To lance an substring sobre an string:',
       '  Decodifique $8B8508000000.',
       '  Decodifique $8B9D0C000000.',
       '  Decodifique $8B8B00000000.',
       '  Decodifique $898800000000.',
       '  Decodifique $8B8B04000000.',
       '  Decodifique $898804000000.',
-      'Função To determine se an string is em branco:',
+      'Função To decide if an string is em branco:',
       '  Decodifique $B801000000.',
       '  Decodifique $8B9D08000000.',
       '  Decodifique $833B00.',
@@ -4558,18 +4558,18 @@ suite('Plain English definitions', () => {
       '  Decodifique $0F8C05000000.',
       '  Decodifique $B800000000.',
       'An pointer is an record.',
-      'An first character is an pointer to an byte.',
-      'An last character is an pointer to an byte.',
+      'An first byte is an pointer to an byte.',
+      'An last byte is an pointer to an byte.',
       'An string is an record with',
-      '  An first character and',
-      '  An last character.',
-      'An subtexto is an string.'
+      '  An first byte and',
+      '  An last byte.',
+      'An substring is an string.'
     ].join('\n'));
     await diagnosticsUpdated;
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === 'No boolean function found for condition "the subtexto is em branco".'
+      diagnostic.message === 'No boolean function found for condition "the substring is em branco".'
     ).length, 0, diagnostics.map(diagnostic => diagnostic.message).join('\n'));
 
     const document = await vscode.workspace.openTextDocument(docUri);
@@ -4584,7 +4584,7 @@ suite('Plain English definitions', () => {
     assert.equal(definition.length, 1);
     assert.equal(definition[0].range.start.line, 12);
 
-    const variableOffset = text.indexOf('subtexto', text.indexOf('Se '));
+    const variableOffset = text.indexOf('substring', text.indexOf('If '));
     const typeDefinition = await vscode.commands.executeCommand<vscode.Location[]>(
       'vscode.executeTypeDefinitionProvider',
       docUri,
@@ -4602,24 +4602,24 @@ suite('Plain English definitions', () => {
       'The aspas duplas are an byte equal to 34.',
       'An pointer is an record.',
       'An cifra hexadecimal is an record.',
-      'An first character is an pointer to an byte.',
-      'An last character is an pointer to an byte.',
+      'An first byte is an pointer to an byte.',
+      'An last byte is an pointer to an byte.',
       'An string is an record with',
-      '  An first character and',
-      '  An last character.',
-      'An subtexto is an string.',
+      '  An first byte and',
+      '  An last byte.',
+      'An substring is an string.',
       'To cite an string:',
       '  Put as aspas duplas para an segunda string.',
-      '  Lance an subtexto sobre the string.',
-      '  Itere.',
-      '    Se the subtexto is em branco, pare.',
-      '    Acrescente the conteúdo deste first character deste subtexto para the segunda string.',
+      '  Lance an substring sobre the string.',
+      '  Loop.',
+      '    If the substring is em branco, pare.',
+      '    Acrescente the target deste first byte deste substring para the segunda string.',
       '  Reitere.',
       '  Acrescente as aspas duplas para the segunda string.',
       '  Put the segunda string à string.',
       'To acrescente an byte para an string:',
       '  Exit.',
-      'To lance an subtexto sobre an string:',
+      'To lance an substring sobre an string:',
       '  Decodifique $8B8508000000.',
       '  Decodifique $8B9D0C000000.',
       '  Decodifique $8B8B00000000.',
@@ -4630,12 +4630,12 @@ suite('Plain English definitions', () => {
       '  Converta the pointer to an segunda string.',
       '  Acrescente the segunda string para the string.',
       'To acrescente an string para an segunda string:',
-      '  Se the string is em branco, retorne.',
+      '  If the string is em branco, exit.',
       'To converta an pointer to an string:',
       '  Converta the pointer to the string as an cifra hexadecimal.',
       'To converta an pointer to an cifra hexadecimal:',
       '  Exit.',
-      'Função To determine se an string is em branco:',
+      'Função To decide if an string is em branco:',
       '  Decodifique $B801000000.',
       '  Decodifique $8B9D08000000.'
     ].join('\n'));
@@ -4651,19 +4651,19 @@ suite('Plain English definitions', () => {
     await setTestContent([
       'An number is an record.',
       'An string is an record.',
-      'An fração is an record with',
+      'An fraction is an record with',
       '  An number called numerador and',
       '  An number called denominador.',
       'An numeral misto is an record with',
       '  An number called number inteiro and',
-      '  An fração.',
+      '  An fraction.',
       'To do something with an numeral misto and an string:',
-      '  Acrescente the numerador deste numeral misto seguido de "/" junto with the denominador deste numeral misto para the string.',
-      'To atribua an number para an string:',
+      '  Acrescente the numerador deste numeral misto seguido de "/" then the denominador deste numeral misto para the string.',
+      'To put an number para an string:',
       '  Exit.',
       'To acrescente an string para an segunda string:',
       '  Exit.',
-      'To atribua an string para an segunda string:',
+      'To put an string para an segunda string:',
       '  Exit.'
     ].join('\n'));
     await diagnosticsUpdated;
@@ -4687,14 +4687,14 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'An number is an record.',
-      'To foo usando an number:',
-      '  Se the number não for positivo, retorne.',
-      'Função To determine se an number is positivo:',
-      '  Diga sim.',
-      'Função To determine se an byte is algum character não-alfanumérico:',
-      '  Diga sim.',
-      'Função To determine se an number não is negativo:',
-      '  Diga sim.'
+      'To foo using an number:',
+      '  If the number não for positivo, exit.',
+      'Função To decide if an number is positivo:',
+      '  Say yes.',
+      'Função To decide if an byte is algum character não-alfanumérico:',
+      '  Say yes.',
+      'Função To decide if an number não is negativo:',
+      '  Say yes.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4706,7 +4706,7 @@ suite('Plain English definitions', () => {
     );
 
     const document = await vscode.workspace.openTextDocument(docUri);
-    const conditionOffset = document.getText().indexOf('positivo', document.getText().indexOf('Se '));
+    const conditionOffset = document.getText().indexOf('positivo', document.getText().indexOf('If '));
     const definition = await vscode.commands.executeCommand<vscode.Location[]>(
       'vscode.executeDefinitionProvider',
       docUri,
@@ -4722,9 +4722,9 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'To do something:',
-      '  Se nada is selecionado, retorne.',
-      'Função To determine se algo is selecionado:',
-      '  Diga sim.'
+      '  If nada is selecionado, exit.',
+      'Função To decide if algo is selecionado:',
+      '  Say yes.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4746,7 +4746,7 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'To foo:',
-      '  Bar ao number.',
+      '  Bar to the number.',
       'To bar para the number:',
       '  Exit.'
     ].join('\n'));
@@ -4755,7 +4755,7 @@ suite('Plain English definitions', () => {
     assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
 
     const document = await vscode.workspace.openTextDocument(docUri);
-    const callOffset = document.getText().indexOf('Bar ao number') + 1;
+    const callOffset = document.getText().indexOf('Bar to the number') + 1;
     const definition = await vscode.commands.executeCommand<vscode.Location[]>(
       'vscode.executeDefinitionProvider',
       docUri,
@@ -4774,7 +4774,7 @@ suite('Plain English definitions', () => {
       'An trecho is an string.',
       'To do something with an trecho:',
       '  Elimine os resíduos no trecho.',
-      'To elimine os resíduos em an string: retorne.'
+      'To elimine os resíduos em an string: exit.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4800,12 +4800,12 @@ suite('Plain English definitions', () => {
       'An contador is an number.',
       'To run:',
       '  Foo an contador.',
-      '  Put 0 para an contador called segundo contador.',
-      '  Foo para the segundo contador.',
+      '  Put 0 para an contador called other contador.',
+      '  Foo para the other contador.',
       '  Foo em an contador called terceiro contador.',
       '  Put 1 para an contador called quarto contador.',
       '  Foo with the quarto contador.',
-      '  Foo usando an contador called quinto contador.',
+      '  Foo using an contador called quinto contador.',
       '  Foo with an sexto contador.',
       'To foo an contador:',
       '  Exit.',
@@ -4820,10 +4820,10 @@ suite('Plain English definitions', () => {
     const document = await vscode.workspace.openTextDocument(docUri);
     for (const [callText, expectedLine] of [
       ['Foo an contador', 11],
-      ['Foo para the segundo contador', 13],
+      ['Foo para the other contador', 13],
       ['Foo em an contador', 13],
       ['Foo with the quarto contador', 15],
-      ['Foo usando an contador', 15]
+      ['Foo using an contador', 15]
     ] as const) {
       const offset = document.getText().indexOf(callText) + 1;
       const definition = await vscode.commands.executeCommand<vscode.Location[]>(
@@ -4841,14 +4841,14 @@ suite('Plain English definitions', () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
-      'An fração is an record.',
+      'An fraction is an record.',
       'An string is an record.',
-      'The direita is an fração equal to 1/4.',
+      'The direita is an fraction equal to 1/4.',
       'The esquerda is an string equal to "esquerda".',
-      'To run the programa: retorne.',
+      'To run the programa: exit.',
       'To desloque an byte:',
       '  Desloque the byte para the direita 5 bits.',
-      'To desloque an byte para the direita some bits: retorne.',
+      'To desloque an byte para the direita some bits: exit.',
       'An bit is an unit.',
       'An unit is an number.',
       'An number is an record.',
@@ -4888,7 +4888,7 @@ suite('Plain English definitions', () => {
     await setTestContent([
       'To desloque an byte:',
       '  Desloque the byte 5 bits para the direita.',
-      'To desloque an byte some bits para the direita: retorne.',
+      'To desloque an byte some bits para the direita: exit.',
       'An bit is an unit.',
       'An unit is an number.',
       'An number is an record.'
@@ -4918,7 +4918,7 @@ suite('Plain English definitions', () => {
       'To do something with an string:',
       '  Put 1 para an byte#.',
       '  Insira "," para the string antes desse byte#.',
-      'To insira an string para an segunda string antes de an byte#: retorne.'
+      'To insira an string para an segunda string antes de an byte#: exit.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4946,7 +4946,7 @@ suite('Plain English definitions', () => {
       'An word de ordem superior is an word.',
       'An number is an record with',
       '  An byte called primeiro byte,',
-      '  An byte called segundo byte,',
+      '  An byte called other byte,',
       '  An byte called terceiro byte,',
       '  An byte called quarto byte,',
       '  An word de ordem inferior at the primeiro byte,',
@@ -4991,7 +4991,7 @@ suite('Plain English definitions', () => {
     await setTestContent([
       'An bipe is an byte.',
       'An number is an record.',
-      'To emita an bipe usando an number called bipe:',
+      'To emita an bipe using an number called bipe:',
       '  Exit.'
     ].join('\n'));
     await diagnosticsUpdated;
@@ -5017,13 +5017,13 @@ suite('Plain English definitions', () => {
       'An word de ordem superior is an word.',
       'An number is an record with',
       '  An byte called primeiro byte,',
-      '  An byte called segundo byte,',
+      '  An byte called other byte,',
       '  An byte called terceiro byte,',
       '  An byte called quarto byte,',
       '  An word de ordem inferior at the primeiro byte,',
       '  An word de ordem superior at the terceiro byte.',
-      'An quantidade de bytes is an record.',
-      'To preencha bytes with an byte começando at an pointer por an quantidade de bytes:',
+      'An byte amount is an record.',
+      'To preencha bytes with an byte começando at an pointer por an byte amount:',
       '  Decodifique $8BBD0C000000.',
       '  Decodifique $8B3F.',
       '  Decodifique $8B8D10000000.',
@@ -5032,9 +5032,9 @@ suite('Plain English definitions', () => {
       '  Decodifique $8A00.',
       '  Decodifique $FC.',
       '  Decodifique $F3AA.',
-      'To avance an byte limitando-the para an segundo byte and an terceiro byte:',
+      'To avance an byte limitando-the para an other byte and an terceiro byte:',
       '  Exit.',
-      'To avance an number limitando-the para an segundo number and an terceiro number:',
+      'To avance an number limitando-the para an other number and an terceiro number:',
       '  Exit.'
     ].join('\n'));
     await diagnosticsUpdated;
@@ -5048,13 +5048,13 @@ suite('Plain English definitions', () => {
     const routine = symbols.find(symbol => symbol.name === 'preencha bytes with');
     assert.equal(
       routine?.detail,
-      'rotina byte byte pointer pointer quantidade de bytes quantidade de bytes'
+      'rotina byte byte pointer pointer byte amount byte amount'
     );
     assert.deepEqual(
       symbols.filter(symbol => symbol.name === 'avance').map(symbol => symbol.detail),
       [
-        'rotina byte byte byte segundo byte byte terceiro byte',
-        'rotina number number number segundo number number terceiro number'
+        'rotina byte byte byte other byte byte terceiro byte',
+        'rotina number number number other number number terceiro number'
       ]
     );
   });
@@ -5063,15 +5063,15 @@ suite('Plain English definitions', () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
-      'To arredonde an number para cima usando the potência de dois:',
+      'To arredonde an number para cima using the potência de dois:',
       '  Decodifique $8B8D08000000.',
-      'To atribua an word para eax:',
+      'To put an word para eax:',
       '  Decodifique $8B9D08000000.',
       '  Decodifique $0FBF03.',
-      'To atribua an number para eax:',
+      'To put an number para eax:',
       '  Decodifique $8B9D08000000.',
       '  Decodifique $8B03.',
-      'To atribua an byte para eax:',
+      'To put an byte para eax:',
       '  Decodifique $8B9D08000000.',
       '  Decodifique $0FB603.',
       'An word is an record.',
@@ -5127,11 +5127,11 @@ suite('Plain English definitions', () => {
       'To inclua an byte no final de an string:',
       '  Exit.',
       'An pointer is an record.',
-      'An first character is an pointer to an byte.',
-      'An last character is an pointer to an byte.',
+      'An first byte is an pointer to an byte.',
+      'An last byte is an pointer to an byte.',
       'An string is an record with',
-      '  An first character and',
-      '  An last character.'
+      '  An first byte and',
+      '  An last byte.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -5199,10 +5199,10 @@ suite('Plain English definitions', () => {
       'An par de números is an record with',
       '  An number called number X and',
       '  An number called number Y.',
-      'To multiplique an par de números por an segundo par de números:',
-      '  Multiplique the number X deste par de números pelo number X deste segundo par de números.',
-      '  Multiplique the number Y deste par de números pelo number Y deste segundo par de números.',
-      'To multiplique an number por an segundo number:',
+      'To multiplique an par de números por an other par de números:',
+      '  Multiplique the number X deste par de números pelo number X deste other par de números.',
+      '  Multiplique the number Y deste par de números pelo number Y deste other par de números.',
+      'To multiplique an number por an other number:',
       '  Decodifique $8B8508000000.',
       '  Decodifique $8B00.',
       '  Decodifique $8B9D0C000000.',
@@ -5218,7 +5218,7 @@ suite('Plain English definitions', () => {
     const text = document.getText();
     for (const fieldName of ['number X', 'number Y']) {
       const fieldOffset = text.indexOf(
-        `${fieldName} deste segundo par de números`
+        `${fieldName} deste other par de números`
       );
       const definition = await vscode.commands.executeCommand<vscode.Location[]>(
         'vscode.executeDefinitionProvider',
@@ -5293,16 +5293,16 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'An number is an record.',
-      'An fração is an record with',
+      'An fraction is an record with',
       '  An number called numerador and',
       '  An number called denominador.',
-      'The fração is an fração.',
+      'The fraction is an fraction.',
       'The máximo divisor comum is an number.',
       'To do something:',
-      '  Divida the numerador desta fração pelo máximo divisor comum.',
-      '  Divida the denominador desta fração pelo máximo divisor comum.',
-      'To divida an number por an segundo number:',
-      '  retorne.'
+      '  Divida the numerador desta fraction pelo máximo divisor comum.',
+      '  Divida the denominador desta fraction pelo máximo divisor comum.',
+      'To divida an number por an other number:',
+      '  exit.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -5364,8 +5364,8 @@ suite('Plain English definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
     await setTestContent([
       'To foo:',
-      '  Se inexistente,',
-      '    Se também inexistente,',
+      '  If inexistente,',
+      '    If também inexistente,',
       '      Bar;',
       '    Exit.',
       'To bar:',
