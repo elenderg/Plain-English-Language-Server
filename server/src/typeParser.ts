@@ -7278,7 +7278,7 @@ function resolveRoutineCallCore(
         ? localVariable.type
         : scalarArgumentType ??
         typeOperatorArgument?.valueType ??
-        resolveRoutineArgumentTypeWithCache(
+        resolveRoutineArgumentTypeForParameter(
           source,
           argumentsList[index],
           caller,
@@ -7290,7 +7290,8 @@ function resolveRoutineCallCore(
           variableAccesses,
           hasImplicitDefiniteArticle || implicitDefiniteArticle === true,
           diagnostics,
-          argumentTypeResolutionCache
+          argumentTypeResolutionCache,
+          parameter.type.name
         );
       if (candidateProfile) {
         argumentTypeResolutionMs +=
@@ -7334,7 +7335,13 @@ function resolveRoutineCallCore(
           }
         }
       }
-      const expressionType = localVariable
+      const argumentTypeIsCompatible = argumentType &&
+        getRoutineArgumentTypeDistance(
+          argumentType,
+          parameter.type.name,
+          symbols
+        ) !== undefined;
+      const expressionType = localVariable || argumentTypeIsCompatible
         ? undefined
         : resolveRoutineExpressionType(
           source,
@@ -9207,7 +9214,7 @@ function filterRoutineNameMatchesByKnownArguments(
     if (seedSeparatorMatch?.mismatch) {
       continue;
     }
-    const actualTypes = argumentData.argumentsList.map(argument => {
+    const actualTypes = argumentData.argumentsList.map((argument, index) => {
       const implicitDefiniteArticle =
         candidate.implicitDefiniteArticle === true ||
         hasContractedDefiniteArticleBefore(
@@ -9215,13 +9222,18 @@ function filterRoutineNameMatchesByKnownArguments(
           argument.start,
           candidate.nameEnd
         );
+      const expectedTypeName = getGenericListArgumentTypeContext(
+        source,
+        argument,
+        candidate.parameters[index].type.name,
+        symbols
+      );
       const key =
         `${argument.start}:${argument.end}:` +
-        `${implicitDefiniteArticle ? 1 : 0}`;
+        `${implicitDefiniteArticle ? 1 : 0}` +
+        `${expectedTypeName ? `:${normalizeTypeName(expectedTypeName)}` : ''}`;
       if (!actualTypesByRange.has(key)) {
-        actualTypesByRange.set(
-          key,
-          getKnownRoutineArgumentType(
+        let actualType = getKnownRoutineArgumentType(
             source,
             argument,
             caller,
@@ -9229,7 +9241,32 @@ function filterRoutineNameMatchesByKnownArguments(
             symbols,
             routines,
             implicitDefiniteArticle
-          ) ?? null
+          );
+        if (
+          expectedTypeName &&
+          (
+            !actualType ||
+            getRoutineArgumentTypeDistance(
+              actualType.type,
+              expectedTypeName,
+              symbols
+            ) === undefined
+          )
+        ) {
+          actualType = getKnownRoutineArgumentType(
+            source,
+            argument,
+            caller,
+            globalVariables,
+            symbols,
+            routines,
+            implicitDefiniteArticle,
+            expectedTypeName
+          );
+        }
+        actualTypesByRange.set(
+          key,
+          actualType ?? null
         );
       }
       return actualTypesByRange.get(key) ?? null;
@@ -9520,7 +9557,8 @@ function getKnownRoutineArgumentType(
   globalVariables: GlobalVariableSymbolTable,
   symbols: TypeSymbolTable,
   routines: RoutineDeclaration[],
-  implicitDefiniteArticle: boolean
+  implicitDefiniteArticle: boolean,
+  expectedTypeName?: string
 ): KnownRoutineArgumentType | undefined {
   if (isSimpleDefiniteArticleRoutineVariableArgument(
     source,
@@ -9565,7 +9603,8 @@ function getKnownRoutineArgumentType(
       globalVariables,
       symbols,
       routines,
-      implicitDefiniteArticle
+      implicitDefiniteArticle,
+      expectedTypeName
     );
   }
   if (parsedExpression?.kind === 'binary') {
@@ -9577,7 +9616,8 @@ function getKnownRoutineArgumentType(
         globalVariables,
         symbols,
         routines,
-        implicitDefiniteArticle
+        implicitDefiniteArticle,
+        expectedTypeName
       );
     }
     return undefined;
@@ -9622,7 +9662,9 @@ function getKnownRoutineArgumentType(
     routines,
     [],
     [],
-    implicitDefiniteArticle
+    implicitDefiniteArticle,
+    undefined,
+    expectedTypeName
   );
   return argumentType ? { type: argumentType } : undefined;
 }
@@ -9970,7 +10012,8 @@ function resolveRoutineArgumentType(
   computedFieldAccesses: RoutineComputedFieldAccess[] = [],
   variableAccesses: RoutineVariableAccess[] = [],
   implicitDefiniteArticle = false,
-  diagnostics?: ParserDiagnostic[]
+  diagnostics?: ParserDiagnostic[],
+  expectedTypeName?: string
 ): TypeReference | undefined {
   recordRoutineArgumentTypeCacheMetrics(metrics => {
     metrics.inferenceCalls++;
@@ -9987,7 +10030,8 @@ function resolveRoutineArgumentType(
       computedFieldAccesses,
       variableAccesses,
       implicitDefiniteArticle,
-      diagnostics
+      diagnostics,
+      expectedTypeName
     );
   }
   return profileRoutineResolutionHelper(
@@ -10004,7 +10048,8 @@ function resolveRoutineArgumentType(
       computedFieldAccesses,
       variableAccesses,
       implicitDefiniteArticle,
-      diagnostics
+      diagnostics,
+      expectedTypeName
     )
   );
 }
@@ -10076,12 +10121,17 @@ function resolveRoutineArgumentTypeWithCache(
   variableAccesses: RoutineVariableAccess[],
   implicitDefiniteArticle: boolean,
   diagnostics: ParserDiagnostic[] | undefined,
-  cache: Map<string, RoutineArgumentTypeResolution> | undefined
+  cache: Map<string, RoutineArgumentTypeResolution> | undefined,
+  expectedTypeName?: string
 ): TypeReference | undefined {
   const profiling = Boolean(activeRoutineResolutionProfileCounters);
   const cacheStartedAt = cache && profiling ? performance.now() : 0;
+  const expectedTypeKey = expectedTypeName
+    ? `:${normalizeTypeName(expectedTypeName)}`
+    : '';
   const cacheKey =
-    `${argument.start}:${argument.end}:${implicitDefiniteArticle ? 1 : 0}`;
+     `${argument.start}:${argument.end}:${implicitDefiniteArticle ? 1 : 0}` +
+    expectedTypeKey;
   let lookupMs = 0;
   if (cache) {
     const hasCachedResolution = cache.has(cacheKey);
@@ -10161,7 +10211,8 @@ function resolveRoutineArgumentTypeWithCache(
     computedFieldAccesses,
     variableAccesses,
     implicitDefiniteArticle,
-    diagnostics
+    diagnostics,
+    expectedTypeName
   );
   if (cache) {
     const storeStartedAt = profiling ? performance.now() : 0;
@@ -10189,6 +10240,100 @@ function resolveRoutineArgumentTypeWithCache(
   return type;
 }
 
+function resolveRoutineArgumentTypeForParameter(
+  source: string,
+  argument: SourceRange,
+  caller: RoutineDeclaration,
+  globalVariables: GlobalVariableSymbolTable,
+  symbols: TypeSymbolTable,
+  fieldAccesses: RoutineFieldAccess[],
+  routines: RoutineDeclaration[],
+  computedFieldAccesses: RoutineComputedFieldAccess[],
+  variableAccesses: RoutineVariableAccess[],
+  implicitDefiniteArticle: boolean,
+  diagnostics: ParserDiagnostic[] | undefined,
+  cache: Map<string, RoutineArgumentTypeResolution> | undefined,
+  expectedTypeName: string
+): TypeReference | undefined {
+  const expectedTypeContext = getGenericListArgumentTypeContext(
+    source,
+    argument,
+    expectedTypeName,
+    symbols
+  );
+  if (!expectedTypeContext) {
+    return resolveRoutineArgumentTypeWithCache(
+      source,
+      argument,
+      caller,
+      globalVariables,
+      symbols,
+      fieldAccesses,
+      routines,
+      computedFieldAccesses,
+      variableAccesses,
+      implicitDefiniteArticle,
+      diagnostics,
+      cache
+    );
+  }
+
+  const fieldAccessCount = fieldAccesses.length;
+  const variableAccessCount = variableAccesses.length;
+  const computedFieldAccessCount = computedFieldAccesses.length;
+  const diagnosticCount = diagnostics?.length ?? 0;
+  const type = resolveRoutineArgumentTypeWithCache(
+    source,
+    argument,
+    caller,
+    globalVariables,
+    symbols,
+    fieldAccesses,
+    routines,
+    computedFieldAccesses,
+    variableAccesses,
+    implicitDefiniteArticle,
+    diagnostics,
+    cache
+  );
+  const hasAmbiguousFieldDiagnostic = diagnostics?.slice(diagnosticCount).some(
+    diagnostic =>
+      diagnostic.message.startsWith('Ambiguous structure field access') &&
+      diagnostic.range.start >= argument.start &&
+      diagnostic.range.end <= argument.end
+  );
+  if (
+    type &&
+    getRoutineArgumentTypeDistance(type, expectedTypeContext, symbols) !==
+      undefined &&
+    !hasAmbiguousFieldDiagnostic
+  ) {
+    return type;
+  }
+
+  fieldAccesses.length = fieldAccessCount;
+  variableAccesses.length = variableAccessCount;
+  computedFieldAccesses.length = computedFieldAccessCount;
+  if (diagnostics) {
+    diagnostics.length = diagnosticCount;
+  }
+  return resolveRoutineArgumentTypeWithCache(
+    source,
+    argument,
+    caller,
+    globalVariables,
+    symbols,
+    fieldAccesses,
+    routines,
+    computedFieldAccesses,
+    variableAccesses,
+    implicitDefiniteArticle,
+    diagnostics,
+    cache,
+    expectedTypeContext
+  );
+}
+
 function resolveRoutineArgumentTypeCore(
   source: string,
   argument: SourceRange,
@@ -10200,7 +10345,8 @@ function resolveRoutineArgumentTypeCore(
   computedFieldAccesses: RoutineComputedFieldAccess[] = [],
   variableAccesses: RoutineVariableAccess[] = [],
   implicitDefiniteArticle = false,
-  diagnostics?: ParserDiagnostic[]
+  diagnostics?: ParserDiagnostic[],
+  expectedTypeName?: string
 ): TypeReference | undefined {
   const cast = parseTypeCast(source, argument, symbols);
   if (cast) {
@@ -10215,7 +10361,8 @@ function resolveRoutineArgumentTypeCore(
       computedFieldAccesses,
       variableAccesses,
       implicitDefiniteArticle,
-      diagnostics
+      diagnostics,
+      expectedTypeName
     );
     return originalType ? cast.type : undefined;
   }
@@ -10239,7 +10386,8 @@ function resolveRoutineArgumentTypeCore(
     routines,
     computedFieldAccesses,
     variableAccesses,
-    diagnostics
+    diagnostics,
+    expectedTypeName
   );
   if (fieldAccessType) {
     return fieldAccessType;
@@ -10549,7 +10697,8 @@ function resolveStructureFieldAccess(
   routines: RoutineDeclaration[],
   computedFieldAccesses: RoutineComputedFieldAccess[],
   variableAccesses: RoutineVariableAccess[] = [],
-  diagnostics?: ParserDiagnostic[]
+  diagnostics?: ParserDiagnostic[],
+  expectedTypeName?: string
 ): TypeReference | undefined {
   if (!activeRoutineResolutionProfileCounters) {
     return resolveStructureFieldAccessCore(
@@ -10562,7 +10711,8 @@ function resolveStructureFieldAccess(
       routines,
       computedFieldAccesses,
       variableAccesses,
-      diagnostics
+      diagnostics,
+      expectedTypeName
     );
   }
   return profileRoutineResolutionHelper(
@@ -10578,7 +10728,8 @@ function resolveStructureFieldAccess(
       routines,
       computedFieldAccesses,
       variableAccesses,
-      diagnostics
+      diagnostics,
+      expectedTypeName
     )
   );
 }
@@ -10593,7 +10744,8 @@ function resolveStructureFieldAccessCore(
   routines: RoutineDeclaration[],
   computedFieldAccesses: RoutineComputedFieldAccess[],
   variableAccesses: RoutineVariableAccess[] = [],
-  diagnostics?: ParserDiagnostic[]
+  diagnostics?: ParserDiagnostic[],
+  expectedTypeName?: string
 ): TypeReference | undefined {
   const segments: SourceRange[] = [];
   const accessMarkers = findStructureAccessMarkers(source, argument);
@@ -10809,7 +10961,26 @@ function resolveStructureFieldAccessCore(
       }
       lookupType = pointedType;
     }
-
+    if (
+      index === fieldRanges.length - 1 &&
+      nestedFields.length > 1 &&
+      expectedTypeName
+    ) {
+      const compatibleFields = nestedFields.filter(field =>
+        getRoutineArgumentTypeDistance(
+          field.type,
+          expectedTypeName,
+          symbols
+        ) !== undefined
+      );
+      const compatibleTypes = new Set(compatibleFields.map(field =>
+        field.type.normalizedName
+      ));
+      if (compatibleTypes.size === 1) {
+        field = compatibleFields[0];
+        nestedFields = [];
+      }
+    }
     if (nestedFields.length > 1) {
       const message = `Ambiguous structure field access "${source.slice(fieldRange.start, fieldRange.end).trim()}".`;
       if (!diagnostics?.some(diagnostic =>
@@ -11480,6 +11651,20 @@ function getRoutineArgumentTypeDistance(
   return symbols.getPluralMatches(expectedName)
     .map(symbol => symbols.getBaseTypeDistance(actual.name, symbol.name))
     .find((distance): distance is number => distance !== undefined);
+}
+
+function getGenericListArgumentTypeContext(
+  source: string,
+  argument: SourceRange,
+  expectedTypeName: string,
+  symbols: TypeSymbolTable
+): string | undefined {
+  const expectedType = symbols.lookup(expectedTypeName)?.normalizedName;
+  return expectedType &&
+    ['elemento', 'listagem'].includes(expectedType) &&
+    findStructureAccessMarkers(source, argument).length > 0
+    ? expectedTypeName
+    : undefined;
 }
 
 function getPointerTypeDistance(
