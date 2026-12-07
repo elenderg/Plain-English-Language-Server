@@ -31,10 +31,10 @@ function buildDocumentSymbols(parsed, document, measureTimings = false) {
     let inheritanceDistanceQueries = 0;
     const typeSymbols = typeDeclarations.map(declaration => {
         const detail = declaration.pointedType
-            ? `${declaration.baseType.name} para ${declaration.pointedType.name}`
+            ? `${declaration.baseType.name} to ${declaration.pointedType.name}`
             : declaration.baseType.name;
         inheritanceDistanceQueries++;
-        const kind = parsed.symbols.getBaseTypeDistance(declaration.name.name, 'estrutura') !== undefined
+        const kind = parsed.symbols.getBaseTypeDistance(declaration.name.name, 'record') !== undefined
             ? node_1.SymbolKind.Struct
             : node_1.SymbolKind.Class;
         return node_1.DocumentSymbol.create(declaration.name.name, detail, kind, toRange(declaration.range), toRange(declaration.name.range), fieldChildren(declaration.fields));

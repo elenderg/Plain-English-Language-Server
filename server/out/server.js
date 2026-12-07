@@ -11614,6 +11614,7 @@ function resolveTypeDeclarationSyntaxCore(source, syntax, workspaceSymbols, onPr
       durationMs
     ) : void 0
   );
+  normalizeGlobalVariableScalarTypes(globalVariablesToResolve, symbols);
   const globalVariableSymbols = new GlobalVariableSymbolTable([
     ...globalVariables,
     ...workspaceSymbols?.globalVariables ?? []
@@ -11660,6 +11661,11 @@ function resolveTypeDeclarationSyntaxCore(source, syntax, workspaceSymbols, onPr
   options.onProgress?.("the resolution of global variables", "start");
   const globalVariableResolutionStartedAt = typeResolutionFinishedAt;
   validateGlobalVariableTypes(globalVariablesToResolve, symbols, diagnostics);
+  validateGlobalVariableInitializers(
+    globalVariablesToResolve,
+    symbols,
+    diagnostics
+  );
   const globalVariableResolutionFinishedAt = onProfile || options.onProgress ? import_node_perf_hooks.performance.now() : 0;
   options.onProgress?.(
     "the resolution of global variables",
@@ -15426,7 +15432,7 @@ function resolveRoutineCallCore(source, statementRange, routines, caller, global
         argumentsList[index].start,
         nameEnd
       );
-      const argumentType = localVariable ? localVariable.type : scalarArgumentType ?? typeOperatorArgument?.valueType ?? resolveRoutineArgumentTypeWithCache(
+      const argumentType = localVariable ? localVariable.type : scalarArgumentType ?? typeOperatorArgument?.valueType ?? resolveRoutineArgumentTypeForParameter(
         source,
         argumentsList[index],
         caller,
@@ -15438,7 +15444,8 @@ function resolveRoutineCallCore(source, statementRange, routines, caller, global
         variableAccesses,
         hasImplicitDefiniteArticle || implicitDefiniteArticle === true,
         diagnostics,
-        argumentTypeResolutionCache
+        argumentTypeResolutionCache,
+        parameter.type.name
       );
       if (candidateProfile) {
         argumentTypeResolutionMs += import_node_perf_hooks.performance.now() - argumentTypeStartedAt;
@@ -15474,7 +15481,12 @@ function resolveRoutineCallCore(source, statementRange, routines, caller, global
           }
         }
       }
-      const expressionType = localVariable ? void 0 : resolveRoutineExpressionType(
+      const argumentTypeIsCompatible = argumentType && getRoutineArgumentTypeDistance(
+        argumentType,
+        parameter.type.name,
+        symbols
+      ) !== void 0;
+      const expressionType = localVariable || argumentTypeIsCompatible ? void 0 : resolveRoutineExpressionType(
         source,
         expressionRange,
         caller,
@@ -16846,25 +16858,48 @@ function filterRoutineNameMatchesByKnownArguments(source, statementRange, candid
     if (seedSeparatorMatch?.mismatch) {
       continue;
     }
-    const actualTypes = argumentData.argumentsList.map((argument) => {
+    const actualTypes = argumentData.argumentsList.map((argument, index) => {
       const implicitDefiniteArticle = candidate.implicitDefiniteArticle === true || hasContractedDefiniteArticleBefore(
         source,
         argument.start,
         candidate.nameEnd
       );
-      const key = `${argument.start}:${argument.end}:${implicitDefiniteArticle ? 1 : 0}`;
+      const expectedTypeName = getGenericListArgumentTypeContext(
+        source,
+        argument,
+        candidate.parameters[index].type.name,
+        symbols
+      );
+      const key = `${argument.start}:${argument.end}:${implicitDefiniteArticle ? 1 : 0}${expectedTypeName ? `:${normalizeTypeName(expectedTypeName)}` : ""}`;
       if (!actualTypesByRange.has(key)) {
-        actualTypesByRange.set(
-          key,
-          getKnownRoutineArgumentType(
+        let actualType = getKnownRoutineArgumentType(
+          source,
+          argument,
+          caller,
+          globalVariables,
+          symbols,
+          routines,
+          implicitDefiniteArticle
+        );
+        if (expectedTypeName && (!actualType || getRoutineArgumentTypeDistance(
+          actualType.type,
+          expectedTypeName,
+          symbols
+        ) === void 0)) {
+          actualType = getKnownRoutineArgumentType(
             source,
             argument,
             caller,
             globalVariables,
             symbols,
             routines,
-            implicitDefiniteArticle
-          ) ?? null
+            implicitDefiniteArticle,
+            expectedTypeName
+          );
+        }
+        actualTypesByRange.set(
+          key,
+          actualType ?? null
         );
       }
       return actualTypesByRange.get(key) ?? null;
@@ -17081,7 +17116,7 @@ function areRoutineArgumentRangesEqual(first, second) {
     (range, index) => range.start === second[index].start && range.end === second[index].end
   );
 }
-function getKnownRoutineArgumentType(source, argument, caller, globalVariables, symbols, routines, implicitDefiniteArticle) {
+function getKnownRoutineArgumentType(source, argument, caller, globalVariables, symbols, routines, implicitDefiniteArticle, expectedTypeName) {
   if (isSimpleDefiniteArticleRoutineVariableArgument(
     source,
     argument,
@@ -17123,7 +17158,8 @@ function getKnownRoutineArgumentType(source, argument, caller, globalVariables, 
       globalVariables,
       symbols,
       routines,
-      implicitDefiniteArticle
+      implicitDefiniteArticle,
+      expectedTypeName
     );
   }
   if (parsedExpression?.kind === "binary") {
@@ -17135,7 +17171,8 @@ function getKnownRoutineArgumentType(source, argument, caller, globalVariables, 
         globalVariables,
         symbols,
         routines,
-        implicitDefiniteArticle
+        implicitDefiniteArticle,
+        expectedTypeName
       );
     }
     return void 0;
@@ -17177,7 +17214,9 @@ function getKnownRoutineArgumentType(source, argument, caller, globalVariables, 
     routines,
     [],
     [],
-    implicitDefiniteArticle
+    implicitDefiniteArticle,
+    void 0,
+    expectedTypeName
   );
   return argumentType ? { type: argumentType } : void 0;
 }
@@ -17426,7 +17465,7 @@ function hasContractedDefiniteArticleBefore(source, argumentStart, rangeStart) {
   )?.split(" ");
   return Boolean(expansion && ["the"].includes(expansion[expansion.length - 1]));
 }
-function resolveRoutineArgumentType(source, argument, caller, globalVariables, symbols, fieldAccesses = [], routines = [], computedFieldAccesses = [], variableAccesses = [], implicitDefiniteArticle = false, diagnostics) {
+function resolveRoutineArgumentType(source, argument, caller, globalVariables, symbols, fieldAccesses = [], routines = [], computedFieldAccesses = [], variableAccesses = [], implicitDefiniteArticle = false, diagnostics, expectedTypeName) {
   recordRoutineArgumentTypeCacheMetrics((metrics) => {
     metrics.inferenceCalls++;
   });
@@ -17442,7 +17481,8 @@ function resolveRoutineArgumentType(source, argument, caller, globalVariables, s
       computedFieldAccesses,
       variableAccesses,
       implicitDefiniteArticle,
-      diagnostics
+      diagnostics,
+      expectedTypeName
     );
   }
   return profileRoutineResolutionHelper(
@@ -17459,7 +17499,8 @@ function resolveRoutineArgumentType(source, argument, caller, globalVariables, s
       computedFieldAccesses,
       variableAccesses,
       implicitDefiniteArticle,
-      diagnostics
+      diagnostics,
+      expectedTypeName
     )
   );
 }
@@ -17504,10 +17545,11 @@ function cloneCachedDiagnostic(diagnostic) {
     range: { ...diagnostic.range }
   };
 }
-function resolveRoutineArgumentTypeWithCache(source, argument, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses, implicitDefiniteArticle, diagnostics, cache) {
+function resolveRoutineArgumentTypeWithCache(source, argument, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses, implicitDefiniteArticle, diagnostics, cache, expectedTypeName) {
   const profiling = Boolean(activeRoutineResolutionProfileCounters);
   const cacheStartedAt = cache && profiling ? import_node_perf_hooks.performance.now() : 0;
-  const cacheKey = `${argument.start}:${argument.end}:${implicitDefiniteArticle ? 1 : 0}`;
+  const expectedTypeKey = expectedTypeName ? `:${normalizeTypeName(expectedTypeName)}` : "";
+  const cacheKey = `${argument.start}:${argument.end}:${implicitDefiniteArticle ? 1 : 0}` + expectedTypeKey;
   let lookupMs = 0;
   if (cache) {
     const hasCachedResolution = cache.has(cacheKey);
@@ -17577,7 +17619,8 @@ function resolveRoutineArgumentTypeWithCache(source, argument, caller, globalVar
     computedFieldAccesses,
     variableAccesses,
     implicitDefiniteArticle,
-    diagnostics
+    diagnostics,
+    expectedTypeName
   );
   if (cache) {
     const storeStartedAt = profiling ? import_node_perf_hooks.performance.now() : 0;
@@ -17596,7 +17639,76 @@ function resolveRoutineArgumentTypeWithCache(source, argument, caller, globalVar
   }
   return type;
 }
-function resolveRoutineArgumentTypeCore(source, argument, caller, globalVariables, symbols, fieldAccesses = [], routines = [], computedFieldAccesses = [], variableAccesses = [], implicitDefiniteArticle = false, diagnostics) {
+function resolveRoutineArgumentTypeForParameter(source, argument, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses, implicitDefiniteArticle, diagnostics, cache, expectedTypeName) {
+  const expectedTypeContext = getGenericListArgumentTypeContext(
+    source,
+    argument,
+    expectedTypeName,
+    symbols
+  );
+  if (!expectedTypeContext) {
+    return resolveRoutineArgumentTypeWithCache(
+      source,
+      argument,
+      caller,
+      globalVariables,
+      symbols,
+      fieldAccesses,
+      routines,
+      computedFieldAccesses,
+      variableAccesses,
+      implicitDefiniteArticle,
+      diagnostics,
+      cache
+    );
+  }
+  const fieldAccessCount = fieldAccesses.length;
+  const variableAccessCount = variableAccesses.length;
+  const computedFieldAccessCount = computedFieldAccesses.length;
+  const diagnosticCount = diagnostics?.length ?? 0;
+  const type = resolveRoutineArgumentTypeWithCache(
+    source,
+    argument,
+    caller,
+    globalVariables,
+    symbols,
+    fieldAccesses,
+    routines,
+    computedFieldAccesses,
+    variableAccesses,
+    implicitDefiniteArticle,
+    diagnostics,
+    cache
+  );
+  const hasAmbiguousFieldDiagnostic = diagnostics?.slice(diagnosticCount).some(
+    (diagnostic) => diagnostic.message.startsWith("Ambiguous structure field access") && diagnostic.range.start >= argument.start && diagnostic.range.end <= argument.end
+  );
+  if (type && getRoutineArgumentTypeDistance(type, expectedTypeContext, symbols) !== void 0 && !hasAmbiguousFieldDiagnostic) {
+    return type;
+  }
+  fieldAccesses.length = fieldAccessCount;
+  variableAccesses.length = variableAccessCount;
+  computedFieldAccesses.length = computedFieldAccessCount;
+  if (diagnostics) {
+    diagnostics.length = diagnosticCount;
+  }
+  return resolveRoutineArgumentTypeWithCache(
+    source,
+    argument,
+    caller,
+    globalVariables,
+    symbols,
+    fieldAccesses,
+    routines,
+    computedFieldAccesses,
+    variableAccesses,
+    implicitDefiniteArticle,
+    diagnostics,
+    cache,
+    expectedTypeContext
+  );
+}
+function resolveRoutineArgumentTypeCore(source, argument, caller, globalVariables, symbols, fieldAccesses = [], routines = [], computedFieldAccesses = [], variableAccesses = [], implicitDefiniteArticle = false, diagnostics, expectedTypeName) {
   const cast = parseTypeCast(source, argument, symbols);
   if (cast) {
     const originalType = resolveRoutineArgumentType(
@@ -17610,7 +17722,8 @@ function resolveRoutineArgumentTypeCore(source, argument, caller, globalVariable
       computedFieldAccesses,
       variableAccesses,
       implicitDefiniteArticle,
-      diagnostics
+      diagnostics,
+      expectedTypeName
     );
     return originalType ? cast.type : void 0;
   }
@@ -17632,7 +17745,8 @@ function resolveRoutineArgumentTypeCore(source, argument, caller, globalVariable
     routines,
     computedFieldAccesses,
     variableAccesses,
-    diagnostics
+    diagnostics,
+    expectedTypeName
   );
   if (fieldAccessType) {
     return fieldAccessType;
@@ -17848,7 +17962,7 @@ function trimTypeCastNameAtPreposition(source, typeName) {
   }
   return typeName;
 }
-function resolveStructureFieldAccess(source, argument, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses = [], diagnostics) {
+function resolveStructureFieldAccess(source, argument, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses = [], diagnostics, expectedTypeName) {
   if (!activeRoutineResolutionProfileCounters) {
     return resolveStructureFieldAccessCore(
       source,
@@ -17860,7 +17974,8 @@ function resolveStructureFieldAccess(source, argument, caller, globalVariables, 
       routines,
       computedFieldAccesses,
       variableAccesses,
-      diagnostics
+      diagnostics,
+      expectedTypeName
     );
   }
   return profileRoutineResolutionHelper(
@@ -17876,11 +17991,12 @@ function resolveStructureFieldAccess(source, argument, caller, globalVariables, 
       routines,
       computedFieldAccesses,
       variableAccesses,
-      diagnostics
+      diagnostics,
+      expectedTypeName
     )
   );
 }
-function resolveStructureFieldAccessCore(source, argument, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses = [], diagnostics) {
+function resolveStructureFieldAccessCore(source, argument, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses = [], diagnostics, expectedTypeName) {
   const segments = [];
   const accessMarkers = findStructureAccessMarkers(source, argument);
   if (accessMarkers.length === 0) {
@@ -18066,6 +18182,22 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
         break;
       }
       lookupType = pointedType;
+    }
+    if (index === fieldRanges.length - 1 && nestedFields.length > 1 && expectedTypeName) {
+      const compatibleFields = nestedFields.filter(
+        (field2) => getRoutineArgumentTypeDistance(
+          field2.type,
+          expectedTypeName,
+          symbols
+        ) !== void 0
+      );
+      const compatibleTypes = new Set(compatibleFields.map(
+        (field2) => field2.type.normalizedName
+      ));
+      if (compatibleTypes.size === 1) {
+        field = compatibleFields[0];
+        nestedFields = [];
+      }
     }
     if (nestedFields.length > 1) {
       const message = `Ambiguous structure field access "${source.slice(fieldRange2.start, fieldRange2.end).trim()}".`;
@@ -18522,6 +18654,10 @@ function getRoutineArgumentTypeDistance(actual, expectedName, symbols) {
     }
   }
   return symbols.getPluralMatches(expectedName).map((symbol) => symbols.getBaseTypeDistance(actual.name, symbol.name)).find((distance) => distance !== void 0);
+}
+function getGenericListArgumentTypeContext(source, argument, expectedTypeName, symbols) {
+  const expectedType = symbols.lookup(expectedTypeName)?.normalizedName;
+  return expectedType && ["elemento", "listagem"].includes(expectedType) && findStructureAccessMarkers(source, argument).length > 0 ? expectedTypeName : void 0;
 }
 function getPointerTypeDistance(typeName, symbols) {
   let symbol = symbols.lookup(typeName);
@@ -19866,7 +20002,7 @@ function parseGlobalVariableDeclaration(source, segmentStart, periodIndex, diagn
     }
     if (initializerMarker) {
       const initializerRange = trimRange(source, initializerMarker.end, periodIndex);
-      initializer = parseGlobalVariableLiteral(source, initializerRange);
+      initializer = parseGlobalVariableInitializer(source, initializerRange);
       if (!initializer) {
         diagnostics.push({
           message: "Invalid global variable initializer.",
@@ -19886,7 +20022,7 @@ function parseGlobalVariableDeclaration(source, segmentStart, periodIndex, diagn
     };
   } else {
     const initializerRange = trimRange(source, operator.end, periodIndex);
-    initializer = parseGlobalVariableLiteral(source, initializerRange);
+    initializer = parseGlobalVariableInitializer(source, initializerRange);
     if (!initializer) {
       diagnostics.push({
         message: "Invalid global variable initializer.",
@@ -19920,7 +20056,41 @@ function inferGlobalVariableTypeName(literal) {
       return "string";
     case "null":
       return void 0;
+    case "scalar":
+      return literal.scalarType?.name;
   }
+}
+function parseGlobalVariableInitializer(source, range) {
+  return parseGlobalVariableLiteral(source, range) ?? parseGlobalVariableScalarLiteral(source, range);
+}
+function parseGlobalVariableScalarLiteral(source, range) {
+  const text = source.slice(range.start, range.end);
+  const match = /^([+-]?\d+(?:\+[+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)([\s\S]+)$/u.exec(text);
+  if (!match) {
+    return void 0;
+  }
+  const numericEnd = range.start + match[1].length;
+  const numericLiteral = parseGlobalVariableLiteral(source, {
+    start: range.start,
+    end: numericEnd
+  });
+  if (!numericLiteral || !["integer", "fraction", "mixed"].includes(numericLiteral.kind)) {
+    return void 0;
+  }
+  const scalarTypeRange = trimRange(
+    source,
+    numericEnd + match[2].length,
+    range.end
+  );
+  if (scalarTypeRange.start === scalarTypeRange.end) {
+    return void 0;
+  }
+  return {
+    kind: "scalar",
+    text,
+    range,
+    scalarType: createTypeReference(source, scalarTypeRange)
+  };
 }
 function findDeclarationPeriod(source, start) {
   let inString = false;
@@ -20034,6 +20204,48 @@ function validateGlobalVariableTypes(declarations, symbols, diagnostics) {
       message: `Unknown global variable type "${declaration.type.name}".`,
       range: declaration.type.range
     });
+  }
+}
+function normalizeGlobalVariableScalarTypes(declarations, symbols) {
+  for (const declaration of declarations) {
+    const initializer = declaration.initializer;
+    const scalarTypeReference = initializer?.scalarType;
+    if (initializer?.kind !== "scalar" || !scalarTypeReference) {
+      continue;
+    }
+    const scalarType = symbols.lookup(scalarTypeReference.name);
+    if (!scalarType?.isScalar) {
+      if (!declaration.type) {
+        declaration.inferredTypeName = void 0;
+      }
+      continue;
+    }
+    initializer.scalarType = createSyntheticTypeReference(
+      scalarType.name,
+      scalarTypeReference.range
+    );
+    if (!declaration.type) {
+      declaration.inferredTypeName = scalarType.name;
+    }
+  }
+}
+function validateGlobalVariableInitializers(declarations, symbols, diagnostics) {
+  for (const declaration of declarations) {
+    const initializer = declaration.initializer;
+    if (initializer?.kind !== "scalar") {
+      continue;
+    }
+    const scalarType = initializer.scalarType && symbols.lookup(initializer.scalarType.name);
+    if (scalarType?.isScalar) {
+      continue;
+    }
+    diagnostics.push({
+      message: "Invalid global variable initializer.",
+      range: initializer.range
+    });
+    if (!declaration.type) {
+      declaration.inferredTypeName = void 0;
+    }
   }
 }
 function validateBaseTypes(declarations, symbols, diagnostics) {
@@ -20298,6 +20510,7 @@ function getParsedReferences(parsed, onProfile) {
   for (const declaration of parsed.globalVariables) {
     add("variable", declaration.name.name, declaration.name.range, { declaration: true });
     addType(declaration.type);
+    addType(declaration.initializer?.scalarType);
     addFields(declaration.fields, declaration.type?.name ?? declaration.inferredTypeName ?? "");
   }
   const routineSymbolId = (routine) => routine.bindingId ?? `routine:${JSON.stringify([

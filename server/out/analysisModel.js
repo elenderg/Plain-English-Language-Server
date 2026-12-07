@@ -543,9 +543,9 @@ class WorkspaceAnalysisIndex {
                         addUnresolvedDependent(directory, 'field', uri);
                     }
                 }
-                else if (diagnostic.message.startsWith('Unknown "Processe" output type') ||
-                    diagnostic.message.startsWith('Unknown "Processe" return type')) {
-                    const typeName = /^Unknown "Processe" (?:output|return) type "(.+)"\.$/u
+                else if (diagnostic.message.startsWith('Unknown "Call" output type') ||
+                    diagnostic.message.startsWith('Unknown "Call" return type')) {
+                    const typeName = /^Unknown "Call" (?:output|return) type "(.+)"\.$/u
                         .exec(diagnostic.message)?.[1];
                     if (typeName) {
                         addPotentialDependent(directory, 'type', (0, typeParser_1.normalizeTypeName)(typeName), undefined, uri);
@@ -776,12 +776,12 @@ function workspaceNameKey(kind, name, container) {
 function isPrimitiveTypeName(name) {
     return name === 'byte' ||
         name === 'bytes' ||
-        name === 'estrutura' ||
-        name === 'estruturas';
+        name === 'record' ||
+        name === 'records';
 }
 function normalizeUnresolvedName(name) {
     const normalizedName = (0, typeParser_1.normalizeTypeName)(name);
-    return normalizedName.replace(/^(?:o|a|os|as|um|uma|uns|umas)\s+/u, '');
+    return normalizedName.replace(/^(?:the|a|an|some|another)\s+/u, '');
 }
 function rangeKey(kind, range) {
     return `${kind}:${range.start}:${range.end}`;
@@ -1562,7 +1562,7 @@ function getDocumentAnalysis(parsed, sourceLength = getDocumentSourceEnd(parsed)
             addNode('loop-instruction', instruction.range, statementParentForRangeWithCondition(instruction.range), undefined, { loopInstruction: instruction });
         }
         for (const instruction of routine.simpleInstructions) {
-            const instructionNode = addNode(instruction.kind === 'decode'
+            const instructionNode = addNode(instruction.kind === 'intel'
                 ? 'decode-instruction'
                 : 'push-instruction', instruction.range, statementParentForRangeWithCondition(instruction.range), undefined, { simpleInstruction: instruction });
             addAccessNodes(instructionNode, undefined, instruction.variableAccesses);

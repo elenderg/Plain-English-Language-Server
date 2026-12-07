@@ -42,7 +42,7 @@ export interface TypeDeclaration {
     fields?: TypeField[];
     scalarFactor?: string;
     scalarFactorRange?: SourceRange;
-    operator: 'é' | 'são';
+    operator: 'is' | 'are';
     range: SourceRange;
 }
 export interface GlobalVariableDeclaration {
@@ -53,13 +53,14 @@ export interface GlobalVariableDeclaration {
     initializer?: GlobalVariableLiteral;
     fields?: TypeField[];
     article: string;
-    operator: 'é' | 'são';
+    operator: 'is' | 'are';
     range: SourceRange;
 }
 export interface GlobalVariableLiteral {
-    kind: 'integer' | 'fraction' | 'mixed' | 'hexadecimal' | 'string' | 'null';
+    kind: 'integer' | 'fraction' | 'mixed' | 'hexadecimal' | 'string' | 'null' | 'scalar';
     text: string;
     range: SourceRange;
+    scalarType?: TypeReference;
 }
 export interface RoutineParameter {
     name: TypeReference;
@@ -74,7 +75,7 @@ export interface PreservedRoutineParameter {
     scope?: number;
     range: SourceRange;
 }
-export type ExpressionOperator = 'mais' | 'menos' | 'vezes' | 'dividido por' | 'junto com' | 'seguido de' | '/';
+export type ExpressionOperator = 'plus' | 'minus' | 'times' | 'dividided by' | 'then' | '/';
 export interface RoutineExpressionOperand {
     kind: 'operand';
     text: string;
@@ -168,7 +169,7 @@ export interface RoutineDeclaration {
     computedField?: RoutineComputedField;
     returnParameter?: RoutineParameter;
     calls: RoutineCall[];
-    annotation?: 'rotina' | 'função';
+    annotation?: 'routine' | 'function';
     isBooleanFunction: boolean;
     isCompatible: boolean;
     range: SourceRange;
@@ -212,7 +213,7 @@ export interface RoutineProcess {
     range: SourceRange;
 }
 export interface RoutineLoopInstruction {
-    kind: 'iterate' | 'break' | 'repeat';
+    kind: 'loop' | 'break' | 'repeat';
     range: SourceRange;
 }
 export interface RoutineReturnStatement {
@@ -220,7 +221,7 @@ export interface RoutineReturnStatement {
     range: SourceRange;
 }
 export interface RoutineSimpleInstruction {
-    kind: 'decode' | 'push';
+    kind: 'intel' | 'push';
     range: SourceRange;
     literal?: GlobalVariableLiteral;
     variableAccesses?: RoutineVariableAccess[];
