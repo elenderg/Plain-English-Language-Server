@@ -13753,7 +13753,7 @@ function findEqualTo(
   start: number,
   end: number
 ): { start: number; end: number } | undefined {
-  const match = /\bigual\s+a\b/iu.exec(source.slice(start, end));
+  const match = /\bequal\s+to\b/iu.exec(source.slice(start, end));
   if (!match) {
     return undefined;
   }
@@ -14766,7 +14766,7 @@ function findReferenceMarker(
   start: number,
   end: number
 ): { start: number; end: number } | undefined {
-  const match = /\(\s*referência\s*\)/iu.exec(source.slice(start, end));
+  const match = /\(\s*reference\s*\)/iu.exec(source.slice(start, end));
   if (!match) {
     return undefined;
   }

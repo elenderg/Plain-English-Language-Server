@@ -8444,7 +8444,7 @@ function findDeclarationPeriod(source, start) {
     return -1;
 }
 function findEqualTo(source, start, end) {
-    const match = /\bigual\s+a\b/iu.exec(source.slice(start, end));
+    const match = /\bequal\s+to\b/iu.exec(source.slice(start, end));
     if (!match) {
         return undefined;
     }
@@ -9259,7 +9259,7 @@ function parseFields(source, start, end) {
     return fields.length > 0 ? { fields, diagnostics } : undefined;
 }
 function findReferenceMarker(source, start, end) {
-    const match = /\(\s*referência\s*\)/iu.exec(source.slice(start, end));
+    const match = /\(\s*reference\s*\)/iu.exec(source.slice(start, end));
     if (!match) {
         return undefined;
     }
