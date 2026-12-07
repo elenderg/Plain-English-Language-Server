@@ -4176,7 +4176,7 @@ suite('Plain English definitions', () => {
       '    Put "olá" into an string called nova string.',
       '    If válido, repeat.',
       '    Break.',
-      '  Reitere.',
+      '  Repeat.',
       '  Bar the nova string.',
       'To put an string into an segunda string:',
       '  Exit.',
@@ -4197,7 +4197,7 @@ suite('Plain English definitions', () => {
       'To itere algo:',
       '  Loop 1.',
       '  Break agora.',
-      '  Reitere outra vez.'
+      '  Repeat outra vez.'
     ].join('\n'));
     await diagnosticsUpdated;
 
@@ -4212,7 +4212,7 @@ suite('Plain English definitions', () => {
       diagnostic.message === '"Break" does not accept an argument.'
     ).length, 1);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Reitere" does not accept an argument.'
+      diagnostic.message === '"Repeat" does not accept an argument.'
     ).length, 1);
   });
 
@@ -4540,7 +4540,7 @@ suite('Plain English definitions', () => {
       '  Lance an substring sobre the string.',
       '  Loop.',
       '    If the substring is em branco, pare.',
-      '  Reitere.',
+      '  Repeat.',
       'To lance an substring sobre an string:',
       '  Decodifique $8B8508000000.',
       '  Decodifique $8B9D0C000000.',
@@ -4614,7 +4614,7 @@ suite('Plain English definitions', () => {
       '  Loop.',
       '    If the substring is em branco, pare.',
       '    Acrescente the target deste first byte deste substring para the segunda string.',
-      '  Reitere.',
+      '  Repeat.',
       '  Acrescente as aspas duplas para the segunda string.',
       '  Put the segunda string à string.',
       'To acrescente an byte para an string:',
