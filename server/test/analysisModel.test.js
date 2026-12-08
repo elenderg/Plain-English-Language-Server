@@ -1282,7 +1282,7 @@ test('resolves contracted address and content operators in routine arguments', (
     'An number is an record.',
     'An pointer is an pointer to an number.',
     'An pbyte is an pointer to an byte.',
-    'To add an pbyte called endereço into an number called total:',
+    'To add an pbyte called address into an number called total:',
     '  Exit.',
     'To add an number called value into an number called total:',
     '  Exit.',
@@ -2112,8 +2112,8 @@ test('resolves scalar units in compound arithmetic routine arguments', () => {
     'An px are 15 twips.',
     'An coordinate is some twips.',
     'An pair is an record with',
-    '  An number called number X and',
-    '  An number called number Y.',
+    '  An number called X number and',
+    '  An number called Y number.',
     'An spot is an pair with',
     '  An coordinate called coordinate X and',
     '  An coordinate called coordinate Y.',
@@ -2414,9 +2414,9 @@ test('matches trailing suffixes from alternate routine headers', () => {
 test('resolves null checks on the computed field owner through pointer overloads', () => {
   const source = [
     'An pointer is an record.',
-    'An lista is an pointer to an thing record.',
+    'An thing is an pointer to an thing record.',
     'An thing record is an record.',
-    'An text box is an lista.',
+    'An text box is an thing.',
     'An number is an record.',
     'An grid is an record.',
     'To decide if an pointer is an number;',
@@ -2444,8 +2444,8 @@ test('keeps contracted division by computed fields inside routine arguments', ()
   const source = [
     'An number is an record.',
     'An pair is an record with',
-    '  An number called number X and',
-    '  An number called number Y.',
+    '  An number called X number and',
+    '  An number called Y number.',
     'An spot is an pair.',
     'An origin is an spot.',
     'An text box is an record.',
@@ -2861,16 +2861,16 @@ test('uses literal types to skip incompatible single-parameter overloads', () =>
 test('does not match sibling scalar types when resolving routine overloads', () => {
   const source = [
     'An number is an record.',
-    'An luminosidade is an number.',
-    'An brilho is an luminosidade.',
+    'An lightness is an number.',
+    'An brightness is an lightness.',
     'An percentual is an number.',
-    'An color is an record with an luminosidade.',
+    'An color is an record with an lightness.',
     'To pick an number between an other number and an third number:',
     '  Exit.',
-    'To pick an luminosidade between an percentual and an other percentual:',
+    'To pick an lightness between an percentual and an other percentual:',
     '  Exit.',
     'To pick an color between an second color and an third color:',
-    '  Pick the luminosidade desta color between the luminosidade desta second color and the luminosidade desta third color.'
+    '  Pick the color\'s lightness between the second color\'s lightness and the third color\'s lightness.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -2891,12 +2891,12 @@ test('accepts the base-type number literal for the derived scalar but rejects ba
   const source = [
     'An number is an record.',
     'An count is an number.',
-    'An quantidade is an number.',
-    'To duplique an count:',
+    'An amount is an number.',
+    'To double an count:',
     '  Exit.',
     'To test:',
-    '  Duplique 123.',
-    '  Duplique the quantidade.'
+    '  Double 123.',
+    '  Double the amount.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -2958,14 +2958,14 @@ test('filters incompatible literal arguments after splitting multi-parameter cal
 test('does not treat hexadecimal digits as routine argument separators', () => {
   const parsed = parseTypeDeclarations([
     'An hex string is an record.',
-    'An endereço is an record.',
+    'An address is an record.',
     'An fragmento is an record.',
-    'The endereço is an endereço.',
-    'To append an hex string and an endereço into an fragmento:',
+    'The address is an address.',
+    'To append an hex string and an address into an fragmento:',
     '  Exit.',
     'To test with an fragmento:',
-    '  Acrescente $E8 and the endereço into the fragmento.',
-    '  Acrescente $e8 and the endereço into the fragmento.',
+    '  Append $E8 and the address into the fragmento.',
+    '  Append $e8 and the address into the fragmento.',
     '  Exit.'
   ].join('\n'));
   const caller = parsed.routines.find(routine =>
@@ -2980,8 +2980,8 @@ test('does not treat hexadecimal digits as routine argument separators', () => {
   assert.deepEqual(
     caller?.calls.map(call => call.arguments.map(argument => argument.name)),
     [
-      ['$E8', 'the endereço', 'the fragmento'],
-      ['$e8', 'the endereço', 'the fragmento']
+      ['$E8', 'the address', 'the fragmento'],
+      ['$e8', 'the address', 'the fragmento']
     ]
   );
 });
@@ -2990,7 +2990,7 @@ test('tries the derived-type overload first and stops after an exact match', () 
   const source = [
     'An character is an byte.',
     'The x is an character.',
-    'To run the programa:',
+    'To run:',
     '  do something with the x.',
     'To do something with an byte: exit.',
     'To do something with an character: exit.'
@@ -3085,34 +3085,34 @@ test('rejects overloads with the different parameter order before resolving them
 
 test('replays cached argument effects for expressions, fields, variables, and casts', () => {
   const source = [
-    'An cifra binária is an byte.',
-    'An cifra hexadecimal is an byte.',
-    'An posição is an record.',
-    'An spot is an record with An posição called posição X.',
-    'An retângulo is an record with An posição called posição X1, An posição called posição X2.',
+    'An nibble is an byte.',
+    'An nibble string is an byte.',
+    'An location is an record.',
+    'An spot is an record with An location called location X.',
+    'An rectangle is an record with An location called X1 location, An location called location X2.',
     'An string is an record.',
     'The user is an string.',
     'To receive an byte:',
     '  Exit.',
-    'To receive an cifra binária:',
+    'To receive an nibble:',
     '  Exit.',
-    'To receive an cifra hexadecimal:',
+    'To receive an nibble string:',
     '  Exit.',
-    'To receive an posição:',
+    'To receive an location:',
     '  Exit.',
     'To receive an string:',
     '  Exit.',
-    'To put the center dum retângulo into an spot:',
-    '  Put the posição X1 deste retângulo plus the posição X2 deste retângulo à posição X desta spot.',
+    'To put a rectangle\'s center into an spot:',
+    '  Put the rectangle\'s X1 location plus the rectangle\'s location X2 into the spot\'s location X.',
     'To consuma an spot:',
     '  Exit.',
-    'To test with an retângulo and an string:',
-    '  Receive the string tal como an cifra binária.',
-    '  Receive the string tal qual an cifra hexadecimal.',
+    'To test with an rectangle and an string:',
+    '  Receive the string as an nibble.',
+    '  Receive the string like an nibble string.',
     '  Receive the string.',
     '  Receive the user.',
-    '  Receive the posição X1 deste retângulo.',
-    '  Consuma the center deste retângulo.',
+    '  Receive the rectangle\'s X1 location.',
+    '  Consuma the rectangle\'s center.',
     '  Exit.'
   ].join('\n');
   let cachedMetrics;
@@ -3141,13 +3141,13 @@ test('replays cached argument effects for expressions, fields, variables, and ca
     (call.computedFieldAccesses?.length ?? 0) > 0
   ));
   assert.ok(caller.calls.some(call => call.typeReferences?.some(reference =>
-    reference.name === 'cifra binária'
+    reference.name === 'nibble'
   )));
   assert.ok(caller.calls.some(call => call.variableAccesses?.some(access =>
     access.reference.name === 'user'
   )));
   assert.ok(caller.localVariables?.some(variable =>
-    variable.name.name === 'cifra binária'
+    variable.name.name === 'nibble'
   ));
   assert.equal(cached.diagnostics.length, 0, JSON.stringify(cached.diagnostics));
   assert.ok(cachedMetrics.routineResolutionProfile.argumentTypeCache.hits > 0);
@@ -3156,26 +3156,26 @@ test('replays cached argument effects for expressions, fields, variables, and ca
 test('resolves inherited destination fields in arithmetic routine calls', () => {
   const source = [
     'An number is an record.',
-    'An altura is some twips.',
+    'An height is some twips.',
     'An twip is an number.',
     'An box is an record with',
-    '  An number called coordinate Y1 and',
-    '  An number called coordinate Y2.',
+    '  An number called Y1 coordinate and',
+    '  An number called Y2 coordinate.',
     'An TEXTMETRIC is an record with',
     '  An number called tmHeight.',
     'An pair is an record with',
-    '  An number called number X and',
-    '  An number called number Y.',
-    'An deslocamento of coordenadas is an pair.',
-    'To put the altura duma box into an altura:',
+    '  An number called X number and',
+    '  An number called Y number.',
+    'An coordinate offset is an pair.',
+    'To put a box\'s height into an height:',
     '  Exit.',
     'To add an number into an other number:',
     '  Exit.',
-    'To test an deslocamento of coordenadas called deslocamento and an box called box and an TEXTMETRIC called text métrico:',
-    '  Add the altura desta box into the number Y deste deslocamento.',
-    '  Add the tmHeight deste text métrico into the number Y deste deslocamento.',
-    '  Add the altura desta box minus the tmHeight deste text métrico divided by 2 into an number.',
-    '  Add the altura desta box minus the tmHeight deste text métrico divided by 2 into the number Y deste deslocamento.'
+    'To test an coordinate offset called offset and an box called box and an TEXTMETRIC called text metric:',
+    '  Add the box\'s height into the offset\'s Y number.',
+    '  Add the text metric\'s tmHeight into the offset\'s Y number.',
+    '  Add the box\'s height minus the text metric\'s tmHeight divided by 2 into an number.',
+    '  Add the box\'s height minus the text metric\'s tmHeight divided by 2 into the offset\'s Y number.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -3185,7 +3185,7 @@ test('resolves inherited destination fields in arithmetic routine calls', () => 
   assert.deepEqual(parsed.diagnostics, []);
   assert.equal(caller.calls[0].target?.name.normalizedName, 'add');
   assert.ok(caller.calls[0].fieldAccesses.some(access =>
-    access.reference.name === 'number Y'
+    access.reference.name === 'Y number'
   ));
 });
 
@@ -3193,11 +3193,11 @@ test('preserves implicit definite article contexts across overload candidates', 
   const source = [
     'An number is an record.',
     'An pair is an record with',
-    '  An number called number X and',
-    '  An number called number Y.',
+    '  An number called X number and',
+    '  An number called Y number.',
     'To multiply an pair by an other pair:',
-    '  Multiply the number X deste pair pelo number X deste other pair.',
-    '  Multiply the number Y deste pair pelo number Y deste other pair.',
+    '  Multiply the pair\'s X number by the other pair\'sX number.',
+    '  Multiply the pair\'s Y number by the other pair\'s Y number.',
     'To multiply an number by an other number:',
     '  Decodifique $8B8508000000.',
     '  Decodifique $8B00.',
@@ -3238,7 +3238,7 @@ test('replays cached undefined inference and ambiguous-field diagnostics once', 
     'To receive an number:',
     '  Exit.',
     'To test:',
-    '  Receive the value ausente.',
+    '  Receive the missing value.',
     '  Exit.'
   ].join('\n');
   let undefinedMetrics;
@@ -3261,16 +3261,16 @@ test('replays cached undefined inference and ambiguous-field diagnostics once', 
   assert.equal(cachedUndefined.routines[2].calls[0].target, undefined);
 
   const ambiguousSource = [
-    'An posição is an record with an byte called value.',
+    'An location is an record with an byte called value.',
     'An spot is an record with an byte called value.',
-    'An box is an record with An posição called posição A and An spot called posição B.',
-    'A box global is an box.',
+    'An box is an record with An location called location B and An spot called location C.',
+    'A global box is an box.',
     'To receive an byte:',
     '  Exit.',
     'To receive an number:',
     '  Exit.',
     'To test:',
-    '  Receive the value desta box global.',
+    '  Receive the global box\'s value.',
     '  Exit.'
   ].join('\n');
   const cachedAmbiguous = parseTypeDeclarations(ambiguousSource);
@@ -3292,19 +3292,19 @@ test('reports ambiguity between direct and nested structure fields', () => {
   const source = [
     'An string is an record.',
     'An person is an record with',
-    '  An string called nome and',
-    '  An pai.',
-    'An pai is an record with',
-    '  An string called nome.',
+    '  An string called name and',
+    '  An father.',
+    'An father is an record with',
+    '  An string called name.',
     'The client is an person.',
     'To do something:',
-    '  Put "joão" into the nome deste client.',
+    '  Put "joão" into the client\'s name.',
     'To put an string into an second string: exit.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
 
   const ambiguousDiagnostic = parsed.diagnostics.find(diagnostic =>
-    diagnostic.message === 'Ambiguous structure field access "nome".'
+    diagnostic.message === 'Ambiguous structure field access "name".'
   );
   assert.ok(ambiguousDiagnostic);
   assert.equal(ambiguousDiagnostic.severity, 'hint');
@@ -3318,11 +3318,11 @@ test('chooses the first matching field when ambiguous fields have different type
         'An number is an record.',
         'An byte is an number.',
         'An string is an record.',
-        'An pai is an record with',
+        'An father is an record with',
         '  An string called value.',
         'An person is an record with',
         '  An byte called value and',
-        '  An pai.'
+        '  An father.'
       ].join('\n')
     },
     {
@@ -3342,7 +3342,7 @@ test('chooses the first matching field when ambiguous fields have different type
       name: 'caller.plain',
       text: [
         'To test:',
-        '  Receive the value deste client.'
+        '  Receive the client\'s value.'
       ].join('\n')
     }
   ];
@@ -3408,7 +3408,7 @@ test('reuses unchanged declaration syntax and rebases all source ranges', () => 
 
   const changedSource = shiftedSource.replace(
     'called age',
-    'called anos'
+    'called years'
   );
   const changedMetrics = {};
   const changed = parseTypeDeclarations(
@@ -3434,21 +3434,21 @@ test.skip('projects parser declaration and routine records into typed syntax nod
   const source = [
     'An byte is an byte.',
     'An person is an record with an byte called age.',
-    'An carro is an record.',
+    'An car is an record.',
     'The text is an person.',
     'The value is an byte.',
-    'The carro atual is an carro.',
+    'The current car is an car.',
     'To count using an byte called letter:',
     '  Privatize the letter.',
-    '  Put 1 plus 2 into an quantidade.',
-    '  Write "resultado" into the text.',
+    '  Put 1 plus 2 into an amount.',
+    '  Write "result" into the text.',
     '  Exit.',
-    'To conduza an carro called veículo:',
+    'To drive an car called veículo:',
     '  Exit.',
     'To do something:',
-    '  Conduza the carro atual.',
+    '  Drive the current car.',
     '  Loop.',
-    '    Empilhe the value.',
+    '    Push the value.',
     '  Repeat.',
     '  Call "kernel32.dll" "CloseClipboard".'
   ].join('\n');
@@ -3538,7 +3538,7 @@ test('projects base types, pointer targets, and explicit scalar factors distinct
     'An pointer is an record.',
     'An pchar is an pointer to an character.',
     'An twip is an byte.',
-    'An pixel are 15 twips.',
+    'An pixel is 15 twips.',
     'An person is an record with an byte called age.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
@@ -3559,12 +3559,12 @@ test('projects base types, pointer targets, and explicit scalar factors distinct
 
 test('projects inferred global literal initializers for every supported literal kind', () => {
   const source = [
-    'The inteiro is 1.',
+    'The integer is 1.',
     'A fraction is 1/2.',
-    'The misto is 1+1/2.',
+    'The mixed number is 1+1/2.',
     'The hexadecimal is $ff.',
     'The text is "olá".',
-    'The vazio is nulo.'
+    'The void is nil.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -3585,7 +3585,7 @@ test('projects inferred global literal initializers for every supported literal 
 test('projects explicit-type global literal initializers', () => {
   const source = [
     'An string is an record.',
-    'The nome da person is an string igual the "João".'
+    'The person name is an string equal to "João".'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -3605,8 +3605,8 @@ test('projects list declarations as the distinct AST kind', () => {
   const source = [
     'An pointer is an record.',
     'An thing record is an record with an byte called value.',
-    'An lista is an pointer to an thing record.',
-    'An lista anterior is an lista.',
+    'An thing is an pointer to an thing record.',
+    'An previous thing is an thing.',
     'An person is an record.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
@@ -3618,7 +3618,7 @@ test('projects list declarations as the distinct AST kind', () => {
   assert.deepEqual(parsed.diagnostics, []);
   assert.deepEqual(
     listNodes.map(node => node.listDeclaration.name.name),
-    ['lista', 'lista anterior']
+    ['thing', 'previous thing']
   );
   assert.equal(
     [...analysis.nodes.values()].filter(node =>
@@ -3632,15 +3632,15 @@ test('projects special list fields as typed field accesses and type references',
   const source = [
     'An pointer is an record.',
     'An thing record is an record.',
-    'An lista is an pointer to an thing record.',
-    'An linha of text is an record.',
-    'The resultado is an linha of text.',
-    'A lista atual is an lista.',
+    'An thing is an pointer to an thing record.',
+    'An line is an record.',
+    'The result is an line.',
+    'A current thing is an thing.',
     'To test:',
-    '  Put the first linha of text desta lista atual into the resultado.',
-    '  Put the última linha of text desta lista atual into the resultado.',
-    '  Put the próxima linha of text desta lista atual into the resultado.',
-    '  Put the linha of text anterior desta lista atual into the resultado.',
+    '  Put the current thing\'s first line into the result.',
+    '  Put the current thing\'s last line into the result.',
+    '  Put the current thing\'s next line into the result.',
+    '  Put the current thing\'s previous line into the result.',
     '  Exit.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
@@ -3661,17 +3661,17 @@ test('projects special list fields as typed field accesses and type references',
         node.listFieldAccess.elementType.range.end
       )
     ),
-    ['linha of text', 'linha of text', 'linha of text', 'linha of text']
+    ['line', 'line', 'line', 'line']
   );
   for (const node of listFieldNodes) {
     const typeReference = analysis.findReferenceAt(
       node.listFieldAccess.elementType.range.start,
       'type'
     );
-    assert.equal(typeReference.name, 'linha of text');
+    assert.equal(typeReference.name, 'line');
     assert.equal(
       analysis.findTypeDefinitionAt(node.listFieldAccess.elementType.range.start),
-      'linha of text'
+      'line'
     );
     assert.ok(analysis.nodes.get(node.parentId).range.start <= node.range.start);
     assert.ok(analysis.nodes.get(node.parentId).range.end >= node.range.end);
@@ -3707,7 +3707,7 @@ test.skip('projects explicit and implicit local declarations from assignments', 
     'An byte is an byte.',
     'An count is an byte.',
     'To make:',
-    '  Put 1 into an count called quantidade.',
+    '  Put 1 into an count called amount.',
     '  Put 2 into an count.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
@@ -3716,7 +3716,7 @@ test.skip('projects explicit and implicit local declarations from assignments', 
 
   assert.deepEqual(parsed.diagnostics, []);
   assert.equal(locals.length, 2);
-  assert.equal(locals[0].name.name, 'quantidade');
+  assert.equal(locals[0].name.name, 'amount');
   assert.equal(locals[0].implicit, false);
   assert.equal(locals[1].name.name, 'count');
   assert.equal(locals[1].implicit, true);
@@ -3731,11 +3731,11 @@ test.skip('projects explicit and implicit local declarations from assignments', 
 test('detects an implicit local after the routine verb and any indefinite article in statements', () => {
   const source = [
     'An string is an record.',
-    'To limpe an string:',
+    'To clean an string:',
     '  Exit.',
     'To test:',
-    '  Limpe an nova string.',
-    '  Verifique an second string.'
+    '  Clean an new string.',
+    '  Check an second string.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -3747,14 +3747,14 @@ test('detects an implicit local after the routine verb and any indefinite articl
   assert.deepEqual(
     locals.map(local => [local.name.name, local.type.name, local.implicit]),
     [
-      ['nova string', 'string', true],
+      ['new string', 'string', true],
       ['second string', 'string', true]
     ]
   );
   assert.equal(
     [...analysis.nodes.values()].filter(node =>
       node.kind === 'local-variable-declaration' &&
-      ['nova string', 'second string'].includes(
+      ['new string', 'second string'].includes(
         node.localVariableDeclaration.name.name
       )
     ).length,
@@ -3772,16 +3772,16 @@ test('stops the named local before the chained routine call', () => {
         'An first byte is an pointer to an byte.',
         'An last byte is an pointer to an byte.',
         'An string is an record with an first byte and an last byte.',
-        'An string of caracteres amplos is an string.',
+        'An wide string is an string.',
         'An number is an record.'
       ].join('\n')
     },
     {
       name: 'routines.plain',
       text: [
-        'To convert an string into an string of caracteres amplos and anexe the character NULL nela:',
+        'To convert an string into an wide string and null terminate it:',
         '  Exit.',
-        'To anexe the character NULL após an string of caracteres amplos:',
+        'To null terminate an wide string:',
         '  Exit.'
       ].join('\n')
     },
@@ -3789,26 +3789,26 @@ test('stops the named local before the chained routine call', () => {
       name: 'caller.plain',
       text: [
         'To exercite using an string:',
-        '  Converta the string into an string of caracteres amplos called nome amplificado do host and anexe the character NULL nela.',
+        '  Convert the string into an wide string called wide host name and null terminate it.',
         '  Call "winhttp.dll" "WinHttpConnect" with',
-        '    The first byte deste nome amplificado do host [pswzServerName]',
+        '    The wide host name\'s first byte [pswzServerName]',
         '  Returning an number.'
       ].join('\n')
     }
   ]);
   const caller = documents[2].parsed.routines[0];
   const wideString = caller.localVariables.find(variable =>
-    variable.type.normalizedName === 'string of caracteres amplos'
+    variable.type.normalizedName === 'wide string'
   );
   const process = caller.processes[0];
 
   assert.deepEqual(documents[2].parsed.diagnostics, []);
   assert.ok(wideString);
-  assert.equal(wideString.name.normalizedName, 'nome amplificado do host');
+  assert.equal(wideString.name.normalizedName, 'wide host name');
   assert.ok(process);
   assert.deepEqual(
     process.variableAccesses.map(access => access.reference.normalizedName),
-    ['nome amplificado do host']
+    ['wide host name']
   );
 });
 
@@ -3818,22 +3818,22 @@ test('ignores routine qualifiers when inferring locals but preserves call matchi
       name: 'types.plain',
       text: [
         'An number is an record.',
-        'An number of coluna is an number.',
-        'An linha of text is an record.'
+        'An column number is an number.',
+        'An line is an record.'
       ].join('\n')
     },
     {
       name: 'routines.plain',
       text: [
-        'To calcule (into obter an number of coluna using an linha of text):',
+        'To calculate (to get an column number using an line):',
         '  Exit.'
       ].join('\n')
     },
     {
       name: 'caller.plain',
       text: [
-        'To test using an number of coluna:',
-        '  Calcule (into obter an number of coluna using an linha of text).',
+        'To test using an column number:',
+        '  Calculate (to get an column number using an line).',
         '  Exit.'
       ].join('\n')
     }
@@ -3846,10 +3846,10 @@ test('ignores routine qualifiers when inferring locals but preserves call matchi
     caller.localVariables.map(variable => variable.name.normalizedName),
     []
   );
-  assert.equal(call.target.name.normalizedName, 'calcule');
+  assert.equal(call.target.name.normalizedName, 'calculate');
   assert.equal(
     call.target.qualifier,
-    '(into obter an number of coluna using an linha of text)'
+    '(to get an column number using an line)'
   );
 });
 
@@ -3890,21 +3890,21 @@ test('indexes cross-document type, variable, routine, and field dependencies', (
       name: 'declarations.plain',
       text: [
         'An string is an record.',
-        'An garagem is an record with',
+        'An garage is an record with',
         '  An string called color.',
-        'An carro is an record.',
-        'The carro atual is an carro.',
-        'The client is an garagem.',
-        'To conduza an carro:',
+        'An car is an record.',
+        'The current car is an car.',
+        'The client is an garage.',
+        'To drive an car:',
         '  Exit.'
       ].join('\n')
     },
     {
       name: 'consumer.plain',
       text: [
-        'An esportivo is an carro.',
+        'An sportive car is an car.',
         'To test:',
-        '  Conduza the carro atual.',
+        '  Drive the current car.',
         '  Put "azul" into the color deste client.'
       ].join('\n')
     }
@@ -3920,24 +3920,24 @@ test('indexes cross-document type, variable, routine, and field dependencies', (
   const fieldReference = consumer.analysis.references.find(reference =>
     reference.kind === 'field' && !reference.declaration
   );
-  assert.equal(fieldReference.container, 'garagem');
+  assert.equal(fieldReference.container, 'garage');
   assert.ok(index.getReferences(directory, fieldReference).some(candidate =>
     candidate.uri === declarations.uri && candidate.reference.declaration
   ));
   const fieldImpact = index.getAffectedDocumentsForDeclarationChanges(
     declarations.uri,
     directory,
-    [{ kind: 'field', normalizedName: 'color', normalizedContainer: 'garagem' }]
+    [{ kind: 'field', normalizedName: 'color', normalizedContainer: 'garage' }]
   );
   const variableImpact = index.getAffectedDocumentsForDeclarationChanges(
     declarations.uri,
     directory,
-    [{ kind: 'variable', normalizedName: 'carro atual' }]
+    [{ kind: 'variable', normalizedName: 'current car' }]
   );
   const routineImpact = index.getAffectedDocumentsForDeclarationChanges(
     declarations.uri,
     directory,
-    [{ kind: 'routine', normalizedName: 'conduza' }]
+    [{ kind: 'routine', normalizedName: 'drive' }]
   );
   assert.ok(fieldImpact.has(consumer.uri));
   assert.ok(variableImpact.has(consumer.uri));
@@ -3948,11 +3948,11 @@ test('indexes cross-document type, variable, routine, and field dependencies', (
   const consumerRegions = graph.getRegions(consumer.uri);
   const carTypeRegion = declarationRegions.find(region =>
     region.region.kind === 'type' &&
-    region.region.name === 'carro'
+    region.region.name === 'car'
   );
   const consumerTypeRegion = consumerRegions.find(region =>
     region.region.kind === 'type' &&
-    region.region.name === 'esportivo'
+    region.region.name === 'sportive car'
   );
   const consumerRoutineRegion = consumerRegions.find(region =>
     region.region.kind === 'routine'
@@ -3967,7 +3967,7 @@ test('indexes cross-document type, variable, routine, and field dependencies', (
   ));
   const affectedRegions = graph.getAffectedRegionsForDeclarationChanges(
     directory,
-    [{ kind: 'field', normalizedName: 'color', normalizedContainer: 'garagem' }]
+    [{ kind: 'field', normalizedName: 'color', normalizedContainer: 'garage' }]
   );
   assert.ok(affectedRegions.has(consumerRoutineRegion.id));
 });
@@ -3979,16 +3979,16 @@ test('infers the local structure variable from the contracted type in an assignm
       text: [
         'An byte is an byte.',
         'An pointer is an record with 4 bytes.',
-        'An endereço of byte is an pointer to an byte.',
+        'An byte address is an pointer to an byte.',
         'An character is an byte.',
-        'An endereço do character is an endereço of byte.',
+        'An char address is an byte address.',
         'An number is an record.',
         'An string is an record.',
         'An URL_COMPONENTS is an record with',
-        '  An endereço do character called lpszScheme and',
+        '  An char address called lpszScheme and',
         '  An number called dwSchemeLength.',
-        'An nome do protocolo is an string.',
-        'An URL simplificada is an record with an nome do protocolo.'
+        'An protocol name is an string.',
+        'An simple URL is an record with an protocol name.'
       ].join('\n')
     },
     {
@@ -4001,9 +4001,9 @@ test('infers the local structure variable from the contracted type in an assignm
     {
       name: 'caller.plain',
       text: [
-        'To test an URL simplificada:',
-        '  Put the magnitude duns URL_COMPONENTS into the dwStructSize destes URL_COMPONENTS.',
-        '  Converta the lpszScheme destes URL_COMPONENTS and the dwSchemeLength destes URL_COMPONENTS into the nome do protocolo desta URL simplificada.'
+        'To test an simple URL:',
+        '  Put a URL_COMPONENTS\'s magnitude into the URL_COMPONENTS\'s dwStructSize.',
+        '  Convert the URL_COMPONENTS\'s lpszScheme and the URL_COMPONENTS\'s dwSchemeLength into the simple URL\'s protocol name.'
       ].join('\n')
     }
   ]);
@@ -4021,14 +4021,14 @@ test('infers the local structure variable from the contracted type in an assignm
   assert.deepEqual(
     call.arguments.map(argument => argument.name),
     [
-      'the lpszScheme destes URL_COMPONENTS',
-      'the dwSchemeLength destes URL_COMPONENTS',
-      'the nome do protocolo desta URL simplificada'
+      'the URL_COMPONENTS\'s lpszScheme',
+      'the URL_COMPONENTS\'s dwSchemeLength',
+      'the simple URL\'s protocol name'
     ]
   );
   assert.deepEqual(
     call.fieldAccesses.map(access => access.target.name.name),
-    ['lpszScheme', 'dwSchemeLength', 'nome do protocolo']
+    ['lpszScheme', 'dwSchemeLength', 'protocol name']
   );
 });
 
@@ -4047,9 +4047,9 @@ test('resolves workspace computed fields against the current type catalog', () =
   const computedField = parseTypeDeclarations([
     'To decide if an number is an other number:',
     '  Say yes.',
-    'To ponha an number em an other number:',
+    'To put an number into an other number:',
     '  Exit.',
-    'To put the char amount duma string into an char amount:',
+    'To put a string\'s char amount into an char amount:',
     '  Exit.'
   ].join('\n'));
   const declaration = computedField.routines.find(routine =>
@@ -4059,9 +4059,9 @@ test('resolves workspace computed fields against the current type catalog', () =
   assert.equal(declaration.computedField.valueType, undefined);
 
   const callerSource = [
-    'To limpe an string:',
-    '  If the char amount desta string for 0, exit.',
-    '  Ponha 0 na char amount desta string.'
+    'To clean an string:',
+    '  If the string\'s char amount is 0, exit.',
+    '  Put 0 into the string\'s char amount.'
   ].join('\n');
   const catalog = {
     declarations: types.declarations,
@@ -4071,7 +4071,7 @@ test('resolves workspace computed fields against the current type catalog', () =
   const parsed = parseTypeDeclarations(callerSource, catalog);
   const syntax = parseTypeDeclarationSyntax(callerSource);
   const routineRegion = syntax.regions.find(region =>
-    region.kind === 'routine' && region.name === 'limpe'
+    region.kind === 'routine' && region.name === 'clean'
   );
   assert.ok(routineRegion);
   const incremental = resolveRoutineSyntaxRegions(
@@ -4097,13 +4097,13 @@ test('resolves the computed field whose owner is named by its type', () => {
       name: 'types.plain',
       text: [
         'An string is an record.',
-        'An grupo data-hora is an record.'
+        'An date-time is an record.'
       ].join('\n')
     },
     {
       name: 'computed-field.plain',
       text: [
-        'To put the string dum grupo data-hora into an string:',
+        'To put a date-time\'s string into an string:',
         '  Exit.'
       ].join('\n')
     },
@@ -4111,7 +4111,7 @@ test('resolves the computed field whose owner is named by its type', () => {
       name: 'caller.plain',
       text: [
         'To test:',
-        '  Put the string deste grupo data-hora à string.'
+        '  Put the date-time\'s string into the string.'
       ].join('\n')
     }
   ]);
@@ -4122,9 +4122,9 @@ test('resolves the computed field whose owner is named by its type', () => {
   assert.deepEqual(documents[2].parsed.diagnostics, []);
   assert.ok(caller.computedFieldAccesses.some(access =>
     access.target.name.normalizedName ===
-      'put the string dum grupo data-hora' &&
+      'put a date-time\'s string' &&
     access.target.computedField?.structureType.normalizedName ===
-      'grupo data-hora'
+      'date-time'
   ));
 });
 
@@ -4142,7 +4142,7 @@ test('resolves the computed field through the compatible nested field type', () 
     {
       name: 'computed-field.plain',
       text: [
-        'To put the center duma box into an spot:',
+        'To put a box\'s center into an spot:',
         '  Exit.'
       ].join('\n')
     },
@@ -4154,8 +4154,8 @@ test('resolves the computed field through the compatible nested field type', () 
       name: 'caller.plain',
       text: [
         'To test an elipse and an spot called center spot:',
-        '  Put the center desta elipse into the spot.',
-        '  Put the center desta shape into the spot.'
+        '  Put the elipse\'s center into the spot.',
+        '  Put the shape\'s center into the spot.'
       ].join('\n')
     }
   ]);
@@ -4171,7 +4171,7 @@ test('resolves the computed field through the compatible nested field type', () 
     2
   );
   assert.ok(caller.computedFieldAccesses.every(access =>
-    access.target.name.normalizedName === 'put the center duma box' &&
+    access.target.name.normalizedName === 'put a box\'s center' &&
     access.target.computedField?.structureType.normalizedName === 'box'
   ));
 });
@@ -4189,24 +4189,24 @@ test('resolves computed fields owned by the global structure variable', () => {
       name: 'variables.plain',
       text: [
         'The mouse is an record with',
-        '  An number called botão.',
+        '  An number called button.',
         'The value is an spot.'
       ].join('\n')
     },
     {
       name: 'computed-field.plain',
       text: [
-        'To put the spot deste mouse into an spot:',
+        'To put the mouse\'s spot into an spot:',
         '  Exit.'
       ].join('\n')
     },
     {
       name: 'caller.plain',
       text: [
-        'To decide if an spot is na box:',
+        'To decide if an spot is in the box:',
         '  Say yes.',
         'To test:',
-        '  If the spot deste mouse is na box, exit.'
+        '  If the mouse\'s spot is in the box, exit.'
       ].join('\n')
     }
   ];
@@ -4251,35 +4251,35 @@ test('resolves nested fields owned by the global structure variable', () => {
         'An twip is an number.',
         'An coordinate is some twips.',
         'An pair is an record with',
-        '  An number called number X and',
-        '  An number called number Y.',
+        '  An number called X number and',
+        '  An number called Y number.',
         'An spot is an pair with',
         '  An coordinate called coordinate X and',
         '  An coordinate called coordinate Y.',
         'An box is an record with',
-        '  An coordinate called coordinate X1 and',
-        '  An coordinate called coordinate Y1 and',
-        '  An coordinate called coordinate X2 and',
-        '  An coordinate called coordinate Y2 and',
-        '  An spot called canto inferior direito.',
-        'An altura is an number.',
+        '  An coordinate called X1 coordinate and',
+        '  An coordinate called Y1 coordinate and',
+        '  An coordinate called X2 coordinate and',
+        '  An coordinate called Y2 coordinate and',
+        '  An spot called bottom-left corner.',
+        'An height is an number.',
         'An width is an number.',
-        'An coordinate X1 is an coordinate.',
-        'An coordinate Y1 is an coordinate.',
-        'An coordinate X2 is an coordinate.',
-        'An coordinate Y2 is an coordinate.'
+        'An X1 coordinate is an coordinate.',
+        'An Y1 coordinate is an coordinate.',
+        'An X2 coordinate is an coordinate.',
+        'An Y2 coordinate is an coordinate.'
       ].join('\n')
     },
     {
       name: 'variables.plain',
       text: [
-        'The tpi is some twips igual the 1440.',
+        'The tpi is some twips equal to 1440.',
         'The ppi is some twips.',
-        'A twip amount/pixel is some twips.',
-        'A tela is an record with',
+        'A tpp is some twips.',
+        'A screen is an record with',
         '  An box,',
-        '  An altura called altura do pixel and',
-        '  An width called width do pixel.'
+        '  An height called pixel height and',
+        '  An width called pixel width.'
       ].join('\n')
     },
     {
@@ -4291,7 +4291,7 @@ test('resolves nested fields owned by the global structure variable', () => {
         '  Exit.',
         'To put an number:',
         '  Exit.',
-        'To subtraia an number desde an pair:',
+        'To subtract an number from an pair:',
         '  Exit.'
       ].join('\n')
     },
@@ -4301,17 +4301,17 @@ test('resolves nested fields owned by the global structure variable', () => {
         'To test:',
         '  Call "user32.dll" "GetSystemMetrics" with',
         '    0 [nIndex = SM_CXSCREEN]',
-        '    Returning the width do pixel desta tela.',
+        '    Returning the screen\'s pixel width.',
         '  Call "user32.dll" "GetSystemMetrics" with',
         '    1 [nIndex = SM_CYSCREEN]',
-        '    Returning the altura do pixel desta tela.',
-        '  Put the tpi dividided by the ppi à twip amount/pixel.',
-        '  Put the width do pixel desta tela times the twip amount/pixel into an width.',
-        '  Put the altura do pixel desta tela times the twip amount/pixel into an altura.',
-        '  Use the box desta tela.',
-        '  Use the width do pixel desta tela.',
-        '  Use the altura do pixel desta tela.',
-        '  Subtraia the twip amount/pixel desde the canto inferior direito desta tela.'
+        '    Returning the screen\'s pixel height.',
+        '  Put the tpi dividided by the ppi into the tpp.',
+        '  Put the screen\'s pixel width times the tpp into an width.',
+        '  Put the screen\'s pixel height times the tpp into an height.',
+        '  Use the box desta screen.',
+        '  Use the screen\'s pixel width.',
+        '  Use the screen\'s pixel height.',
+        '  Subtract the tpp from the screen\'s bottom-left corner.'
       ].join('\n')
     }
   ];
@@ -4323,29 +4323,29 @@ test('resolves nested fields owned by the global structure variable', () => {
   const references = getParsedReferences(documents[3].parsed).filter(reference =>
     !reference.declaration &&
     [
-      'width do pixel',
-      'altura do pixel',
-      'twip amount/pixel',
-      'tela',
+      'pixel width',
+      'pixel height',
+      'tpp',
+      'screen',
       'box',
-      'canto inferior direito'
+      'bottom-left corner'
     ].includes(reference.name)
   );
 
   assert.deepEqual(documents[3].parsed.diagnostics, []);
   assert.ok(calls.some(call =>
-    call.target?.name.normalizedName === 'subtraia' &&
+    call.target?.name.normalizedName === 'subtract' &&
     call.fieldAccesses?.some(access =>
-      access.reference.name === 'canto inferior direito'
+      access.reference.name === 'bottom-left corner'
     )
   ));
   for (const [name, expectedCount] of [
-    ['width do pixel', 3],
-    ['altura do pixel', 3],
-    ['twip amount/pixel', 4],
-    ['tela', 8],
+    ['pixel width', 3],
+    ['pixel height', 3],
+    ['tpp', 4],
+    ['screen', 8],
     ['box', 1],
-    ['canto inferior direito', 1]
+    ['bottom-left corner', 1]
   ]) {
     const namedReferences = references.filter(reference =>
       reference.name === name
@@ -4369,49 +4369,49 @@ test('resolves routine calls when ambiguous nested fields share the type', () =>
       text: [
         'An number is an record.',
         'An coordinate is an number.',
-        'An margem is an number.',
+        'An margin is an number.',
         'An spot is an record with',
         '  An coordinate called coordinate X and',
         '  An coordinate called coordinate Y.',
         'An box is an record with',
         '  An spot called canto superior esquerdo and',
-        '  An spot called canto inferior direito.',
+        '  An spot called bottom-left corner.',
         'An text box is an record with',
         '  An box and',
-        '  An margem.'
+        '  An margin.'
       ].join('\n')
     },
     {
       name: 'variables.plain',
-      text: 'The menor number is an number.'
+      text: 'The smallest number is an number.'
     },
     {
       name: 'routines.plain',
       text: [
-        'To delimite an number into an other number and an third number:',
+        'To limit an number into an other number and an third number:',
         '  Exit.'
       ].join('\n')
     },
     {
       name: 'caller.plain',
       text: [
-        'To delimite the origin of an text box and an number:',
-        '  Delimite the coordinate X desta text box into the menor number and the margem desta text box.',
-        '  Delimite the coordinate Y desta text box into - the number and 0.'
+        'To limit the origin of an text box and an number:',
+        '  Limit the text box\'s coordinate X into the smallest number and the text box\'s margin.',
+        '  Limit the text box\'s coordinate Y into - the number and 0.'
       ].join('\n')
     }
   ];
   const { documents, index } = createWorkspace(sources);
   const caller = documents[3].parsed.routines.find(routine =>
-    routine.name.normalizedName === 'delimite the origin of'
+    routine.name.normalizedName === 'limit the origin of'
   );
   const calls = caller?.calls.filter(call =>
-    call.name.name.toLocaleLowerCase('pt-BR') === 'delimite'
+    call.name.name.toLowerCase() === 'limit'
   ) ?? [];
   const references = getParsedReferences(documents[3].parsed).filter(reference =>
     reference.kind === 'routine' &&
     !reference.declaration &&
-    sources[3].text.slice(reference.range.start, reference.range.end) === 'Delimite'
+    sources[3].text.slice(reference.range.start, reference.range.end) === 'Limit'
   );
 
   assert.equal(
@@ -4422,7 +4422,7 @@ test('resolves routine calls when ambiguous nested fields share the type', () =>
   );
   assert.equal(calls.length, 2);
   assert.ok(calls.every(call =>
-    call.target?.name.normalizedName === 'delimite'
+    call.target?.name.normalizedName === 'limit'
   ));
   assert.equal(references.length, 2);
   assert.ok(references.every(reference =>
@@ -4440,13 +4440,13 @@ test('ignores parameter separators inside string literals', () => {
       name: 'types.plain',
       text: [
         'An string is an record.',
-        'An destinatário is an string.',
-        'An email is an record with an destinatário.'
+        'An receiver is an string.',
+        'An email is an record with an receiver.'
       ].join('\n')
     },
     {
       name: 'variables.plain',
-      text: 'The text CRLF is an string.'
+      text: 'The CRLF string is an string.'
     },
     {
       name: 'routines.plain',
@@ -4458,19 +4458,19 @@ test('ignores parameter separators inside string literals', () => {
     {
       name: 'caller.plain',
       text: [
-        'To envie using an email and an string called temp string:',
-        '  Acrescente "Para: " junto with the destinatário deste email junto with the text CRLF into the temp string.',
-        '  Acrescente "Responder-Para: " junto with the destinatário deste email junto with the text CRLF into the temp string.'
+        'To send using an email and an string called temp string:',
+        '  Append "To: " then the email\'s receiver then the CRLF string into the temp string.',
+        '  Append "Answer-To: " then the email\'s receiver then the CRLF string into the temp string.'
       ].join('\n')
     }
   ];
   const { documents } = createWorkspace(sources);
   const caller = documents[3].parsed.routines.find(routine =>
-    routine.name.normalizedName === 'envie using'
+    routine.name.normalizedName === 'send using'
   );
   const calls = caller?.calls.filter(call =>
     sources[3].text.slice(call.name.range.start, call.name.range.end)
-      .toLocaleLowerCase('pt-BR') === 'append'
+      .toLowerCase() === 'append'
   ) ?? [];
 
   assert.deepEqual(documents[3].parsed.diagnostics, []);
@@ -4485,10 +4485,10 @@ test('resolves explicit put routine calls before assignment syntax', () => {
   const source = [
     'An pair is an record.',
     'An box is an record with',
-    '  An coordinate called coordinate X1,',
-    '  An coordinate called coordinate Y1,',
-    '  An coordinate called coordinate X2 and',
-    '  An coordinate called coordinate Y2.',
+    '  An coordinate called X1 coordinate,',
+    '  An coordinate called Y1 coordinate,',
+    '  An coordinate called X2 coordinate and',
+    '  An coordinate called Y2 coordinate.',
     'An spot is an pair with',
     '  An coordinate called coordinate X and',
     '  An coordinate called coordinate Y.',
@@ -4502,7 +4502,7 @@ test('resolves explicit put routine calls before assignment syntax', () => {
     'To put an coordinate and an second coordinate into an spot:',
     '  exit.',
     'To put the linha of baixo duma box into an spot:',
-    '  Put the coordinate X1 desta box and the coordinate Y2 desta box into the spot.'
+    '  Put the X1 coordinate desta box and the Y2 coordinate desta box into the spot.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -4522,10 +4522,10 @@ test('resolves explicit put routine calls before assignment syntax', () => {
 
 test('resolves computed fields on the list when its plural is also the type name', () => {
   const types = parseTypeDeclarations([
-    'An lista is an record.',
+    'An thing is an record.',
     'An string is an record.',
     'Umas listas are an record.',
-    'An elemento da stack is an lista with an string.',
+    'An elemento da stack is an thing with an string.',
     'An number is an record.',
     'An count is an number.'
   ].join('\n'));
@@ -4583,7 +4583,7 @@ test('resolves computed fields on the list when its plural is also the type name
 test('keeps routine-local dependency edges within their document', () => {
   const source = [
     'An byte is an byte.',
-    'To calcule using an byte called value:',
+    'To calculate using an byte called value:',
     '  Put the value plus 2 into the value.'
   ].join('\n');
   const { documents } = createWorkspace([
@@ -4608,7 +4608,7 @@ test('tracks ambiguous type aliases and unresolved routine calls conservatively'
       name: 'aliases.plain',
       text: [
         'An coordinate is an record.',
-        'An box is an record with an nome coordinate.'
+        'An box is an record with an name coordinate.'
       ].join('\n')
     },
     {
@@ -4707,23 +4707,23 @@ test('tracks unresolved routine, variable, and field names for additions', () =>
     {
       name: 'types.plain',
       text: [
-        'An posição is an record.',
-        'An retângulo is an record.'
+        'An location is an record.',
+        'An rectangle is an record.'
       ].join('\n')
     },
     {
       name: 'consumer.plain',
       text: [
-        'To do something with an retângulo:',
-        '  Empilhe the value ausente.',
-        '  Put the diâmetro deste retângulo into an posição.',
+        'To do something with an rectangle:',
+        '  Push the missing value.',
+        '  Put the diâmetro deste rectangle into an location.',
         '  Chame the rotina ausente.'
       ].join('\n')
     }
   ]);
   const consumer = documents[1];
   assert.ok(consumer.parsed.diagnostics.some(diagnostic =>
-    diagnostic.message.startsWith('Unknown variable "value ausente"')
+    diagnostic.message.startsWith('Unknown variable "missing value"')
   ));
   assert.ok(consumer.parsed.diagnostics.some(diagnostic =>
     diagnostic.message.startsWith('Unknown structure field access')
@@ -4734,8 +4734,8 @@ test('tracks unresolved routine, variable, and field names for additions', () =>
 
   const addedDeclarationUri = `${directory}/new-declarations.plain`;
   const impacts = [
-    { kind: 'variable', normalizedName: 'value ausente' },
-    { kind: 'field', normalizedName: 'diâmetro', normalizedContainer: 'retângulo' },
+    { kind: 'variable', normalizedName: 'missing value' },
+    { kind: 'field', normalizedName: 'diâmetro', normalizedContainer: 'rectangle' },
     { kind: 'routine', normalizedName: 'rotina ausente' }
   ];
   for (const change of impacts) {
@@ -4750,7 +4750,7 @@ test('tracks unresolved routine, variable, and field names for additions', () =>
 
 test('diagnoses missing routines with multiword and hyphenated names', () => {
   const parsed = parseTypeDeclarations([
-    'To run the programa:',
+    'To run:',
     '  foo.',
     '  foo bar.',
     '  f-the-the.',
@@ -4798,12 +4798,12 @@ test('reports duplicate declarations across documents in one directory', () => {
 test('projects allocation, deallocation, and external process operations', () => {
   const source = [
     'An pointer is an record.',
-    'An lista is an pointer to an thing record.',
+    'An thing is an pointer to an thing record.',
     'An thing record is an record.',
-    'An versículo is an lista.',
-    'An picture is an lista.',
+    'An versículo is an thing.',
+    'An picture is an thing.',
     'A picture is an picture.',
-    'An catálogo is an lista.',
+    'An catálogo is an thing.',
     'A referência is an catálogo.',
     'To libere:',
     '  Destrua the referência.',
@@ -4855,15 +4855,15 @@ test('resolves nested pointer fields and deallocates pointer-backed local struct
         'An hRgn is an pointer.',
         'An spot is an record.',
         'An pointer da spot is an pointer to an spot.',
-        'An quantidade of vértices is an number.',
+        'An amount of vértices is an number.',
         'An série of vértices conjunto is an record with',
-        '  An quantidade of vértices and',
+        '  An amount of vértices and',
         '  An pointer da spot.',
         'An série of vértices is an pointer to an série of vértices conjunto.',
         'An thing record is an record.',
-        'An lista is an pointer to an thing record.',
-        'An vértice is an lista.',
-        'An polígono is an lista with some vértices.'
+        'An thing is an pointer to an thing record.',
+        'An vértice is an thing.',
+        'An polígono is an thing with some vértices.'
       ].join('\n')
     },
     {
@@ -4881,10 +4881,10 @@ test('resolves nested pointer fields and deallocates pointer-backed local struct
         '  Crie an série of vértices with the vértices deste polígono.',
         '  Call "gdi32.dll" "LPtoDP" with',
         '    The pointer da spot desta série of vértices [lppt] and',
-        '    A quantidade of vértices desta série of vértices [c].',
+        '    A amount of vértices desta série of vértices [c].',
         '  Call "gdi32.dll" "CreatePolygonRgn" with',
         '    The pointer da spot desta série of vértices [*pptl] and',
-        '    A quantidade of vértices desta série of vértices [cPoint] and',
+        '    A amount of vértices desta série of vértices [cPoint] and',
         '    2 [iMode = WINDING]',
         '  Returning the hRgn.',
         '  Destrua the série of vértices.'
@@ -4907,8 +4907,8 @@ test('resolves nested pointer fields and deallocates pointer-backed local struct
       process.fieldAccesses.map(access => access.target.name.name)
     ),
     [
-      ['pointer da spot', 'quantidade of vértices'],
-      ['pointer da spot', 'quantidade of vértices']
+      ['pointer da spot', 'amount of vértices'],
+      ['pointer da spot', 'amount of vértices']
     ]
   );
   assert.equal(deallocation.type.normalizedName, 'série of vértices');
@@ -4918,14 +4918,14 @@ test('resolves expressions in external process arguments', () => {
   const source = [
     'An number is an record.',
     'An string is an record.',
-    'An fonte is an record with an number called altura.',
+    'An fonte is an record with an number called height.',
     'A fonte is an fonte.',
     'A message is "olá".',
     'To test:',
     '  Call "lib.dll" "func" with',
-    '   - A altura desta fonte plus 2 minus 1 times 3 divided by 4 and',
-    '     A message junto with "!" seguido of "?" and',
-    '     - A altura desta fonte.'
+    '   - A height desta fonte plus 2 minus 1 times 3 divided by 4 and',
+    '     A message then "!" seguido of "?" and',
+    '     - A height desta fonte.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const process = parsed.routines[0].processes[0];
@@ -4934,9 +4934,9 @@ test('resolves expressions in external process arguments', () => {
   assert.deepEqual(
     process.arguments.map(argument => argument.name),
     [
-      '- A altura desta fonte plus 2 minus 1 times 3 divided by 4',
-      'A message junto with "!" seguido of "?"',
-      '- A altura desta fonte'
+      '- A height desta fonte plus 2 minus 1 times 3 divided by 4',
+      'A message then "!" seguido of "?"',
+      '- A height desta fonte'
     ]
   );
   assert.deepEqual(
@@ -4944,7 +4944,7 @@ test('resolves expressions in external process arguments', () => {
     ['fraction', 'string', 'number']
   );
   assert.ok(process.fieldAccesses.some(access =>
-    access.target.name.name === 'altura'
+    access.target.name.name === 'height'
   ));
 });
 
@@ -4963,7 +4963,7 @@ test('resolves numeric concatenation as one routine argument', () => {
     'To produza the relatório of informações using an relatório:',
     '  Exit.',
     'To produza the relatório of informações using an number and an other number:',
-    '  Produza the relatório of informações using the number seguido of ", " junto with the other number.',
+    '  Produza the relatório of informações using the number seguido of ", " then the other number.',
     '  Exit.'
   ];
   const parsed = parseTypeDeclarations([
@@ -4985,7 +4985,7 @@ test('resolves numeric concatenation as one routine argument', () => {
   );
   assert.deepEqual(
     call.arguments.map(argument => argument.name),
-    ['the number seguido of ", " junto with the other number']
+    ['the number seguido of ", " then the other number']
   );
 
   const withoutConversion = parseTypeDeclarations([
@@ -5016,7 +5016,7 @@ test('resolves string concatenation with the converted structure field', () => {
   ];
   const callerRoutine = [
     'To test an definição da fonte and an objeto pdf:',
-    '  Acrescente "/FontBBox [" junto with the box of fonte desta definição da fonte seguido of "]" into the objeto pdf.'
+    '  Append "/FontBBox [" then the box of fonte desta definição da fonte seguido of "]" into the objeto pdf.'
   ];
   const source = [
     ...declarations,
@@ -5033,7 +5033,7 @@ test('resolves string concatenation with the converted structure field', () => {
   assert.deepEqual(parsed.diagnostics, []);
   assert.equal(call?.target?.name.normalizedName, 'append');
   assert.deepEqual(call?.arguments.map(argument => argument.name), [
-    '"/FontBBox [" junto with the box of fonte desta definição da fonte seguido of "]"',
+    '"/FontBBox [" then the box of fonte desta definição da fonte seguido of "]"',
     'the objeto pdf'
   ]);
   assert.ok(call?.fieldAccesses?.some(access =>
@@ -5123,7 +5123,7 @@ test('resolves slash-containing names and slash-separated fractions', () => {
     'An number is an record.',
     'An twip is an number.',
     'An fraction is an number.',
-    'A twip amount/pixel is some twips.',
+    'A tpp is some twips.',
     'The numerator is an number.',
     'The denominator is an number.',
     'An box is an record.',
@@ -5134,7 +5134,7 @@ test('resolves slash-containing names and slash-separated fractions', () => {
     'To use an fraction:',
     '  Exit.',
     'To test:',
-    '  Ajuste the box using 0 and the twip amount/pixel and 0 and - the twip amount/pixel.',
+    '  Ajuste the box using 0 and the tpp and 0 and - the tpp.',
     '  Put 3/4 into the second fraction.',
     '  Put the numerator / the denominator into the second fraction.',
     '  Use 6 divided by 2.'
@@ -5157,20 +5157,20 @@ test('resolves slash-containing names and slash-separated fractions', () => {
   assert.equal(caller.assignments[1].expression.operator, '/');
   assert.equal(
     caller.calls[0].arguments[2].name,
-    'the twip amount/pixel'
+    'the tpp'
   );
   assert.deepEqual(
     call.arguments.map(argument => argument.name),
     [
       'the box',
       '0',
-      'the twip amount/pixel',
+      'the tpp',
       '0',
-      '- the twip amount/pixel'
+      '- the tpp'
     ]
   );
   assert.ok(call.variableAccesses.some(access =>
-    access.reference.name === 'twip amount/pixel'
+    access.reference.name === 'tpp'
   ));
 });
 
@@ -5228,7 +5228,7 @@ test('projects decoded-literal and push instructions as typed statements', () =>
     'A sequência is an sequência.',
     'To processe:',
     '  Decodifique $ff.',
-    '  Empilhe the value.'
+    '  Push the value.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -5269,7 +5269,7 @@ test('preserves structured conditional targets and expression operators', () => 
     '  If the segmento for igual into the substring,',
     '    exit.',
     '  Put -1 plus +2 into the value.',
-    'To determine se an string is igual the an second string:',
+    'To determine se an string is equal to an second string:',
     '  Say yes.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
@@ -5355,12 +5355,12 @@ test('preserves every parsed expression operator as an exact AST range', () => {
     'minus',
     'times',
     'divided by',
-    'junto with',
+    'then',
     'seguido of'
   ];
   const source = [
     'The number is an byte.',
-    'To calcule:',
+    'To calculate:',
     ...operators.map(operator =>
       `  Put 1 ${operator} 2 into the number.`
     ),
@@ -5402,7 +5402,7 @@ test('preserves every parsed expression operator as an exact AST range', () => {
 test('segments expression operands into source text and resolved references', () => {
   const source = [
     'An byte is an byte.',
-    'To calcule using an byte called value:',
+    'To calculate using an byte called value:',
     '  Put the value plus 2 into the value.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
@@ -5564,7 +5564,7 @@ test('models implicit and incomplete loop bodies without inventing delimiters', 
   const implicitSource = [
     'To do something:',
     '  If válido, reitere.',
-    '  Put 1 plus 2 into an quantidade.',
+    '  Put 1 plus 2 into an amount.',
     '  Repeat.'
   ].join('\n');
   const implicitParsed = parseTypeDeclarations(implicitSource);
@@ -5586,7 +5586,7 @@ test('models implicit and incomplete loop bodies without inventing delimiters', 
   const incompleteSource = [
     'To do something:',
     '  Loop.',
-    '  Put 1 plus 2 into an quantidade.'
+    '  Put 1 plus 2 into an amount.'
   ].join('\n');
   const incompleteParsed = parseTypeDeclarations(incompleteSource);
   const incompleteRoutine = incompleteParsed.routines[0];
@@ -5612,11 +5612,11 @@ test.skip('nests explicit loop blocks and assigns statements to their nearest bo
   const source = [
     'To do something:',
     '  Loop.',
-    '    Put 1 plus 2 into an quantidade.',
+    '    Put 1 plus 2 into an amount.',
     '    Loop.',
-    '      Put 3 plus 4 into an quantidade.',
+    '      Put 3 plus 4 into an amount.',
     '    Repeat.',
-    '    Put 5 plus 6 into an quantidade.',
+    '    Put 5 plus 6 into an amount.',
     '  Repeat.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);

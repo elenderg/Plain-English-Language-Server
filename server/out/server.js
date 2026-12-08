@@ -10953,7 +10953,6 @@ var routinePredicateWords = /* @__PURE__ */ new Set([
   "can",
   "can't",
   "cannot",
-  "cannot",
   "could",
   "couldn't",
   "do",
@@ -10965,7 +10964,6 @@ var routinePredicateWords = /* @__PURE__ */ new Set([
   "has",
   "have",
   "is",
-  "is",
   "isn't",
   "look",
   "looks",
@@ -10975,6 +10973,7 @@ var routinePredicateWords = /* @__PURE__ */ new Set([
   "needs",
   "should",
   "shouldn't",
+  "start",
   "starts",
   "was",
   "wasn't",
@@ -10995,8 +10994,6 @@ var routineWordReplacements = /* @__PURE__ */ new Map([
   ["to", "in"],
   ["is", "is"],
   ["are", "is"],
-  ["isn't", "is not"],
-  ["are'nt", "is not"],
   ["backward", "backward"],
   ["backwards", "backward"],
   ["counterclockwise", "backward"],
@@ -11004,7 +11001,32 @@ var routineWordReplacements = /* @__PURE__ */ new Map([
   ["anticlockwise", "backward"],
   ["anti-clockwise", "backward"],
   ["at", "at"],
-  ["on", "at"]
+  ["on", "at"],
+  ["another", "an other"],
+  ["isn't", "is not"],
+  ["ain't", "is not"],
+  ["are'nt", "is not"],
+  ["wasn't", "is not"],
+  ["weren't", "is not"],
+  ["can't", "can not"],
+  ["cannot", "can not"],
+  ["couldn't", "can not"],
+  ["didn't", "do not"],
+  ["doesn't", "do not"],
+  ["don't", "do not"],
+  ["hasn't", "has not"],
+  ["haven't", "has not"],
+  ["hadn't", "has not"],
+  ["mustn't", "must not"],
+  ["needn't", "need not"],
+  ["shouldn't", "should not"],
+  ["won't", "will not"],
+  ["wouldn't", "will not"],
+  ["daren't", "dare not"],
+  ["mayn't", "may not"],
+  ["mightn't", "may not"],
+  ["oughtn't", "ought not"],
+  ["shan't", "shall not"]
 ]);
 var routineContractions = /* @__PURE__ */ new Map([
   ["isn't", "is not"],
@@ -11030,7 +11052,8 @@ var routineContractions = /* @__PURE__ */ new Map([
   ["mayn't", "may not"],
   ["mightn't", "may not"],
   ["oughtn't", "ought not"],
-  ["shan't", "shall not"]
+  ["shan't", "shall not"],
+  ["another", "an other"]
 ]);
 function isIndefiniteArticleOrDeContraction(word) {
   const normalizedWord = word.toLowerCase();
@@ -18247,7 +18270,7 @@ function resolveListSpecialField(source, listType, range, symbols, caller) {
   }
   const rawFieldName = source.slice(range.start, range.end);
   const prefixForm = /^(first|last|next|previous)\s+(.+)$/iu.exec(rawFieldName);
-  const suffixForm = /^(.+)\s+(anterior|precedente)$/iu.exec(rawFieldName);
+  const suffixForm = /^(.+)\s+(previous|previous)$/iu.exec(rawFieldName);
   const match = prefixForm ?? suffixForm;
   if (!match) {
     return void 0;
@@ -20131,7 +20154,7 @@ function findDeclarationPeriod(source, start) {
   return -1;
 }
 function findEqualTo(source, start, end) {
-  const match = /\bigual\s+a\b/iu.exec(source.slice(start, end));
+  const match = /\bequal\s+to\b/iu.exec(source.slice(start, end));
   if (!match) {
     return void 0;
   }
@@ -20836,7 +20859,7 @@ function parseFields(source, start, end) {
   return fields.length > 0 ? { fields, diagnostics } : void 0;
 }
 function findReferenceMarker(source, start, end) {
-  const match = /\(\s*referência\s*\)/iu.exec(source.slice(start, end));
+  const match = /\(\s*reference\s*\)/iu.exec(source.slice(start, end));
   if (!match) {
     return void 0;
   }
