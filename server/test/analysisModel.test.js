@@ -1925,8 +1925,8 @@ test('does not split conditional conditions at commas inside string literals', (
     'To decide if an string is an string called other:',
     '  Say yes.',
     'To decide if an string is empty:',
-    '  If the string is ",", diga sim.',
-    '  Diga not.'
+    '  If the string is ",", say yes.',
+    '  Say no.'
   ].join('\n'));
   const caller = parsed.routines.find(routine =>
     routine.name.normalizedName === 'is empty'
@@ -3199,12 +3199,12 @@ test('preserves implicit definite article contexts across overload candidates', 
     '  Multiply the pair\'s X number by the other pair\'sX number.',
     '  Multiply the pair\'s Y number by the other pair\'s Y number.',
     'To multiply an number by an other number:',
-    '  Decodifique $8B8508000000.',
-    '  Decodifique $8B00.',
-    '  Decodifique $8B9D0C000000.',
-    '  Decodifique $F72B.',
-    '  Decodifique $8B9D08000000.',
-    '  Decodifique $8903.'
+    '  Intel $8B8508000000.',
+    '  Intel $8B00.',
+    '  Intel $8B9D0C000000.',
+    '  Intel $F72B.',
+    '  Intel $8B9D08000000.',
+    '  Intel $8903.'
   ].join('\n');
   let cachedMetrics;
   const cached = parseTypeDeclarations(
@@ -4497,12 +4497,12 @@ test('resolves explicit put routine calls before assignment syntax', () => {
     'An number is an record.',
     'To do something with an coordinate and an second coordinate into an spot:',
     '  exit.',
-    'To foo the center duma box and an spot:',
-    '  do something with the coordinate x1 desta box and the coordinate x2 desta box into the spot.',
+    'To foo a box\'s center and an spot:',
+    '  do something with the box\'s coordinate x1 and the box\'s coordinate x2 into the spot.',
     'To put an coordinate and an second coordinate into an spot:',
     '  exit.',
-    'To put the linha of baixo duma box into an spot:',
-    '  Put the X1 coordinate desta box and the Y2 coordinate desta box into the spot.'
+    'To put a box\'s bottom line into an spot:',
+    '  Put the box\'s X1 coordinate and the box\'s Y2 coordinate into the spot.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -4511,7 +4511,7 @@ test('resolves explicit put routine calls before assignment syntax', () => {
   const computedField = parsed.routines.find(routine => routine.computedField);
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(caller?.name.normalizedName, 'foo the center of');
+  assert.equal(caller?.name.normalizedName, 'foo the center of'); // TODO: Change to 'foo the' <record name> 's center' once the parser supports it
   assert.deepEqual(
     caller?.parameters.map(parameter => parameter.type.normalizedName),
     ['box', 'spot']
@@ -4524,21 +4524,21 @@ test('resolves computed fields on the list when its plural is also the type name
   const types = parseTypeDeclarations([
     'An thing is an record.',
     'An string is an record.',
-    'Umas listas are an record.',
-    'An elemento da stack is an thing with an string.',
+    'Some things are an record.',
+    'An stack item is an thing with an string.',
     'An number is an record.',
     'An count is an number.'
   ].join('\n'));
   const variables = parseTypeDeclarations(
-    'A stack is some elements das stacks.'
+    'A stack is some stack items.'
   );
   const source = [
     'To decide if an number is an other number:',
     '  Say yes.',
-    'To decide if the stack possui just one coisa over it:',
-    '  If the count desta stack for 1, diga sim.',
-    '  Diga not.',
-    'To put the count dumas listas into an count:',
+    'To decide if the stack has just one item over it:',
+    '  If the stack\'s count is 1, say yes.',
+    '  Say no.',
+    'To put some things\'s count into an count:',
     '  Exit.'
   ].join('\n');
   const catalog = {
@@ -4561,7 +4561,7 @@ test('resolves computed fields on the list when its plural is also the type name
     catalog
   );
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'possui just one coisa over it'
+    routine.name.normalizedName === 'has just one item over it'
   );
   assert.ok(caller);
 
@@ -4646,7 +4646,7 @@ test('computes conservative impact for added and removed declarations', () => {
   const { documents, index } = createWorkspace([
     { name: 'types.plain', text: 'An person is an record.' },
     { name: 'client.plain', text: 'An client is an person.' },
-    { name: 'unresolved.plain', text: 'An sessão is an conta ausente.' }
+    { name: 'unresolved.plain', text: 'An session is an missing account.' }
   ]);
   const [types, client, unresolved] = documents;
 
@@ -4660,7 +4660,7 @@ test('computes conservative impact for added and removed declarations', () => {
   const addedTypeImpact = index.getAffectedDocumentsForDeclarationChanges(
     types.uri,
     directory,
-    [{ kind: 'type', normalizedName: 'conta ausente' }]
+    [{ kind: 'type', normalizedName: 'missing account' }]
   );
   assert.ok(addedTypeImpact.has(unresolved.uri));
 
@@ -4670,7 +4670,7 @@ test('computes conservative impact for added and removed declarations', () => {
   );
   const addedTypeRegions = graph.getAffectedRegionsForDeclarationChanges(
     directory,
-    [{ kind: 'type', normalizedName: 'conta ausente' }]
+    [{ kind: 'type', normalizedName: 'missing account' }]
   );
   assert.ok(graph.unresolvedReferenceCount > 0);
   assert.ok(unresolvedRegion);
@@ -4681,8 +4681,8 @@ test('propagates rename impact through resolved and unresolved dependencies', ()
   const { documents, index } = createWorkspace([
     { name: 'types.plain', text: 'An person is an record.' },
     { name: 'derived.plain', text: 'An client is an person.' },
-    { name: 'consumer.plain', text: 'An pedido is an client.' },
-    { name: 'unresolved.plain', text: 'An sessão is an conta ausente.' },
+    { name: 'consumer.plain', text: 'An client order is an client.' },
+    { name: 'unresolved.plain', text: 'An session is an missing account.' },
     { name: 'unrelated.plain', text: 'An word is an byte.' }
   ]);
   const [types, derived, consumer, unresolved, unrelated] = documents;
@@ -4691,7 +4691,7 @@ test('propagates rename impact through resolved and unresolved dependencies', ()
     directory,
     [
       { kind: 'type', normalizedName: 'person' },
-      { kind: 'type', normalizedName: 'conta ausente' }
+      { kind: 'type', normalizedName: 'missing account' }
     ]
   );
 
@@ -4716,8 +4716,8 @@ test('tracks unresolved routine, variable, and field names for additions', () =>
       text: [
         'To do something with an rectangle:',
         '  Push the missing value.',
-        '  Put the diâmetro deste rectangle into an location.',
-        '  Chame the rotina ausente.'
+        '  Put the rectangle\'s diameter into an location.',
+        '  Call the missing routine.'
       ].join('\n')
     }
   ]);
@@ -4735,8 +4735,8 @@ test('tracks unresolved routine, variable, and field names for additions', () =>
   const addedDeclarationUri = `${directory}/new-declarations.plain`;
   const impacts = [
     { kind: 'variable', normalizedName: 'missing value' },
-    { kind: 'field', normalizedName: 'diâmetro', normalizedContainer: 'rectangle' },
-    { kind: 'routine', normalizedName: 'rotina ausente' }
+    { kind: 'field', normalizedName: 'diameter', normalizedContainer: 'rectangle' },
+    { kind: 'routine', normalizedName: 'missing routine' }
   ];
   for (const change of impacts) {
     const affected = index.getAffectedDocumentsForDeclarationChanges(
@@ -4770,8 +4770,8 @@ test('diagnoses missing routines with multiword and hyphenated names', () => {
 
 test('keeps cyclic base-type dependencies finite and queryable', () => {
   const { documents, index } = createWorkspace([
-    { name: 'first.plain', text: 'An primeiro is an other.' },
-    { name: 'second.plain', text: 'An other is an primeiro.' }
+    { name: 'first.plain', text: 'An first is an other.' },
+    { name: 'second.plain', text: 'An other is an first.' }
   ]);
   const [first, second] = documents;
 
@@ -4800,17 +4800,17 @@ test('projects allocation, deallocation, and external process operations', () =>
     'An pointer is an record.',
     'An thing is an pointer to an thing record.',
     'An thing record is an record.',
-    'An versículo is an thing.',
+    'An verse is an thing.',
     'An picture is an thing.',
     'A picture is an picture.',
-    'An catálogo is an thing.',
-    'A referência is an catálogo.',
-    'To libere:',
-    '  Destrua the referência.',
+    'An catalog is an thing.',
+    'A reference is an catalog.',
+    'To free:',
+    '  Destroy the reference.',
     'To make algumas alocações:',
-    '  Aloque memória into an versículo.',
-    '  Aloque memória into the picture.',
-    'To feche the área of transferência:',
+    '  Allocate memory for an verse.',
+    '  Allocate memory for the picture.',
+    'To close the área of transferência:',
     '  Call "user32.dll" "CloseClipboard".'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
@@ -4854,40 +4854,40 @@ test('resolves nested pointer fields and deallocates pointer-backed local struct
         'An pointer is an record with 4 bytes.',
         'An hRgn is an pointer.',
         'An spot is an record.',
-        'An pointer da spot is an pointer to an spot.',
-        'An amount of vértices is an number.',
-        'An série of vértices conjunto is an record with',
-        '  An amount of vértices and',
-        '  An pointer da spot.',
-        'An série of vértices is an pointer to an série of vértices conjunto.',
+        'An spot pointer is an pointer to an spot.',
+        'An vertice amount is an number.',
+        'An vertice group is an record with',
+        '  An vertice amount and',
+        '  An spot pointer.',
+        'An vertice record is an pointer to an vertice group.',
         'An thing record is an record.',
         'An thing is an pointer to an thing record.',
-        'An vértice is an thing.',
-        'An polígono is an thing with some vértices.'
+        'An vertex is an thing.',
+        'An polygon is an thing with some vertices.'
       ].join('\n')
     },
     {
       name: 'routines.plain',
       text: [
-        'To crie an série of vértices using some vértices:',
+        'To create an vertice record using some vertices:',
         '  Exit.'
       ].join('\n')
     },
     {
       name: 'caller.plain',
       text: [
-        'To crie an hRgn using an polígono:',
-        '  Crie an série of vértices using the vértices deste polígono.',
-        '  Crie an série of vértices with the vértices deste polígono.',
+        'To create an hRgn using an polygon:',
+        '  Create an vertice record using the polygon\'s vertices.',
+        '  Create an vertice record with the polygon\'s vertices.',
         '  Call "gdi32.dll" "LPtoDP" with',
-        '    The pointer da spot desta série of vértices [lppt] and',
-        '    A amount of vértices desta série of vértices [c].',
+        '    The vertice record\'s spot pointer [lppt] and',
+        '    The vertice record\'s vertice amount [c].',
         '  Call "gdi32.dll" "CreatePolygonRgn" with',
-        '    The pointer da spot desta série of vértices [*pptl] and',
-        '    A amount of vértices desta série of vértices [cPoint] and',
+        '    The vertice record\'s spot pointer [*pptl] and',
+        '    The vertice record\'s vertice amount [cPoint] and',
         '    2 [iMode = WINDING]',
         '  Returning the hRgn.',
-        '  Destrua the série of vértices.'
+        '  Destroy the vertice record.'
       ].join('\n')
     }
   ]);
@@ -4898,8 +4898,8 @@ test('resolves nested pointer fields and deallocates pointer-backed local struct
 
   assert.deepEqual(parsed.diagnostics, []);
   assert.ok(caller.localVariables.some(variable =>
-    variable.name.normalizedName === 'série of vértices' &&
-    variable.type.normalizedName === 'série of vértices'
+    variable.name.normalizedName === 'vertice record' &&
+    variable.type.normalizedName === 'vertice record'
   ));
   assert.equal(processes.length, 2);
   assert.deepEqual(
@@ -4907,25 +4907,25 @@ test('resolves nested pointer fields and deallocates pointer-backed local struct
       process.fieldAccesses.map(access => access.target.name.name)
     ),
     [
-      ['pointer da spot', 'amount of vértices'],
-      ['pointer da spot', 'amount of vértices']
+      ['spot pointer', 'vertice amount'],
+      ['spot pointer', 'vertice amount']
     ]
   );
-  assert.equal(deallocation.type.normalizedName, 'série of vértices');
+  assert.equal(deallocation.type.normalizedName, 'vertice record');
 });
 
 test('resolves expressions in external process arguments', () => {
   const source = [
     'An number is an record.',
     'An string is an record.',
-    'An fonte is an record with an number called height.',
-    'A fonte is an fonte.',
+    'An font is an record with an number called height.',
+    'A font is an font.',
     'A message is "olá".',
     'To test:',
     '  Call "lib.dll" "func" with',
-    '   - A height desta fonte plus 2 minus 1 times 3 divided by 4 and',
-    '     A message then "!" seguido of "?" and',
-    '     - A height desta fonte.'
+    '   - The font\'s height plus 2 minus 1 times 3 divided by 4 and',
+    '     The message then "!" then "?" and',
+    '     - The font\'s height.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const process = parsed.routines[0].processes[0];
@@ -4934,9 +4934,9 @@ test('resolves expressions in external process arguments', () => {
   assert.deepEqual(
     process.arguments.map(argument => argument.name),
     [
-      '- A height desta fonte plus 2 minus 1 times 3 divided by 4',
-      'A message then "!" seguido of "?"',
-      '- A height desta fonte'
+      '- The font\'s height plus 2 minus 1 times 3 divided by 4',
+      'The message then "!" then "?"',
+      '- The font\'s height'
     ]
   );
   assert.deepEqual(
@@ -4952,7 +4952,7 @@ test('resolves numeric concatenation as one routine argument', () => {
   const declarations = [
     'An number is an record.',
     'An string is an record.',
-    'An relatório is an string.'
+    'An report is an string.'
   ];
   const conversion = [
     'To put an number into an string;',
@@ -4960,10 +4960,10 @@ test('resolves numeric concatenation as one routine argument', () => {
     '  Exit.'
   ];
   const reportRoutines = [
-    'To produza the relatório of informações using an relatório:',
+    'To debug using an report:',
     '  Exit.',
-    'To produza the relatório of informações using an number and an other number:',
-    '  Produza the relatório of informações using the number seguido of ", " then the other number.',
+    'To debug using an number and an other number:',
+    '  Debug using the number then ", " then the other number.',
     '  Exit.'
   ];
   const parsed = parseTypeDeclarations([
@@ -4972,20 +4972,20 @@ test('resolves numeric concatenation as one routine argument', () => {
     ...reportRoutines
   ].join('\n'));
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'produza the relatório of informações using' &&
+    routine.name.normalizedName === 'debug using' &&
     routine.parameters.length === 2
   );
   const call = caller.calls[0];
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(call.target.name.normalizedName, 'produza the relatório of informações using');
+  assert.equal(call.target.name.normalizedName, 'debug using');
   assert.deepEqual(
     call.target.parameters.map(parameter => parameter.type.normalizedName),
-    ['relatório']
+    ['report']
   );
   assert.deepEqual(
     call.arguments.map(argument => argument.name),
-    ['the number seguido of ", " then the other number']
+    ['the number then ", " then the other number']
   );
 
   const withoutConversion = parseTypeDeclarations([
@@ -5001,13 +5001,13 @@ test('resolves string concatenation with the converted structure field', () => {
   const declarations = [
     'An number is an record.',
     'An box is an record.',
-    'An box of fonte is an box.',
-    'An definição da fonte is an record with an box of fonte.',
+    'An font box is an box.',
+    'An font definition is an record with an font box.',
     'An string is an record.',
-    'An objeto pdf is an record.'
+    'An PDF object is an record.'
   ];
   const appendRoutine = [
-    'To append an string into an objeto pdf:',
+    'To append an string into an PDF object:',
     '  Exit.'
   ];
   const conversion = [
@@ -5015,8 +5015,8 @@ test('resolves string concatenation with the converted structure field', () => {
     '  Exit.'
   ];
   const callerRoutine = [
-    'To test an definição da fonte and an objeto pdf:',
-    '  Append "/FontBBox [" then the box of fonte desta definição da fonte seguido of "]" into the objeto pdf.'
+    'To test an font definition and an PDF object:',
+    '  Append "/FontBBox [" then the font definition\'s font box then "]" into the PDF object.'
   ];
   const source = [
     ...declarations,
@@ -5033,11 +5033,11 @@ test('resolves string concatenation with the converted structure field', () => {
   assert.deepEqual(parsed.diagnostics, []);
   assert.equal(call?.target?.name.normalizedName, 'append');
   assert.deepEqual(call?.arguments.map(argument => argument.name), [
-    '"/FontBBox [" then the box of fonte desta definição da fonte seguido of "]"',
-    'the objeto pdf'
+    '"/FontBBox [" then the font definition\'s font box then "]"',
+    'the PDF object'
   ]);
   assert.ok(call?.fieldAccesses?.some(access =>
-    access.target.name.name === 'box of fonte'
+    access.target.name.name === 'font box'
   ));
 
   const withoutConversion = parseTypeDeclarations([
@@ -5054,7 +5054,7 @@ test('resolves unary negative expressions in every routine argument position', (
   const source = [
     'An number is an record.',
     'The value is 1.',
-    'To use an number called primeiro and an number called other and an number called third:',
+    'To use an number called first and an number called other and an number called third:',
     '  Exit.',
     'To test:',
     '  Use - The value and The value and - The value.'
@@ -5080,7 +5080,7 @@ test('unary signs do not prevent filtering routine candidates by argument type',
     'An twip amount is some twips.',
     'The twips are some twips.',
     'An byte is an number.',
-    'Uns bytes are some bytes.',
+    'Some bytes are some bytes.',
     'To move an number using some numbers: Exit.',
     'To move an number using some twips: Exit.',
     'To move an number using some bytes: Exit.',
@@ -5123,18 +5123,18 @@ test('resolves slash-containing names and slash-separated fractions', () => {
     'An number is an record.',
     'An twip is an number.',
     'An fraction is an number.',
-    'A tpp is some twips.',
+    'The tpp is some twips.',
     'The numerator is an number.',
     'The denominator is an number.',
     'An box is an record.',
-    'A box is an box.',
-    'A second fraction is an fraction.',
-    'To ajuste an box using an number and an other number and an third number and an quarto number:',
+    'The box is an box.',
+    'The second fraction is an fraction.',
+    'To adjust an box using an number and an other number and an third number and an fourth number:',
     '  Exit.',
     'To use an fraction:',
     '  Exit.',
     'To test:',
-    '  Ajuste the box using 0 and the tpp and 0 and - the tpp.',
+    '  Adjust the box using 0 and the tpp and 0 and - the tpp.',
     '  Put 3/4 into the second fraction.',
     '  Put the numerator / the denominator into the second fraction.',
     '  Use 6 divided by 2.'
@@ -5146,7 +5146,7 @@ test('resolves slash-containing names and slash-separated fractions', () => {
   const [call, fractionCall] = caller.calls;
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(call.target.name.normalizedName, 'ajuste');
+  assert.equal(call.target.name.normalizedName, 'adjust');
   assert.equal(fractionCall.target.name.normalizedName, 'use');
   assert.equal(
     fractionCall.target.parameters[0].type.normalizedName,
@@ -5177,12 +5177,12 @@ test('resolves slash-containing names and slash-separated fractions', () => {
 test('resolves internal function pointers through nested pointer fields', () => {
   const source = [
     'An pointer is an record with 4 bytes.',
-    'To finalize an sintetizador of voz:',
-    '  Call the Release desta VTable deste sintetizador of voz with the sintetizador of voz.',
-    'An sintetizador of voz is an pointer to an objeto sintetizador of voz.',
-    'An objeto sintetizador of voz is an record with an identificador VTable called VTable.',
-    'An identificador VTable is an pointer to an sintetizador of voz VTable.',
-    'An sintetizador of voz VTable is an record with an pointer called Release.'
+    'To finalize an talker:',
+    '  Call the talker\'s VTable\'s Release with the talker.',
+    'An talker is an pointer to an talker object.',
+    'An talker object is an record with an VTable handle called VTable.',
+    'An VTable handle is an pointer to an talker VTable.',
+    'An talker VTable is an record with an pointer called Release.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const process = parsed.routines.flatMap(routine => routine.processes)[0];
@@ -5200,11 +5200,11 @@ test('resolves function pointers through indented types and nested pointer field
     'An pointer is an record.',
     'An IStream is an pointer to an IStream object.',
     'An IStream object is an record with an IStream VTable called VTable.',
-    'An IStream VTable is an pointer to an IStream VTable conjunto.',
-    '  An IStream VTable conjunto is an record with',
+    'An IStream VTable is an pointer to an IStream VTable record.',
+    '  An IStream VTable record is an record with',
     '    An pointer called Release.',
-    'To libere an IStream:',
-    '  Call the Release deste VTable deste IStream with the IStream.'
+    'To free an IStream:',
+    '  Call the IStream\'s VTable\'s Release with the IStream.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const process = parsed.routines.flatMap(routine => routine.processes)[0];
@@ -5219,15 +5219,15 @@ test('resolves function pointers through indented types and nested pointer field
 
 test('projects decoded-literal and push instructions as typed statements', () => {
   const source = [
-    'An byte not assinado is an byte.',
-    'An sequência is an record.',
+    'An unsigned byte is an byte.',
+    'An sequence is an record.',
     'An word is an record.',
     'An count is an word.',
-    'An number is an byte not assinado.',
+    'An number is an unsigned byte.',
     'The value is an number.',
-    'A sequência is an sequência.',
-    'To processe:',
-    '  Decodifique $ff.',
+    'A sequence is an sequence.',
+    'To call:',
+    '  Intel $ff.',
     '  Push the value.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
@@ -5262,14 +5262,14 @@ test('preserves structured conditional targets and expression operators', () => 
     'An string is an record.',
     'An substring is an string.',
     'The substring is an substring.',
-    'The segmento is an substring.',
+    'The segment is an substring.',
     'An number is an record.',
     'The value is an number.',
     'To do something:',
-    '  If the segmento for igual into the substring,',
+    '  If the segment is equal to the substring,',
     '    exit.',
     '  Put -1 plus +2 into the value.',
-    'To determine se an string is equal to an second string:',
+    'To decide if an string is equal to an second string:',
     '  Say yes.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
@@ -5285,7 +5285,7 @@ test('preserves structured conditional targets and expression operators', () => 
   );
   assert.equal(
     condition.conditionExpression.condition.name,
-    'the segmento for igual into the substring'
+    'the segment is equal to the substring'
   );
   assert.ok(condition.conditionExpression.target);
   assert.equal(
@@ -5355,8 +5355,7 @@ test('preserves every parsed expression operator as an exact AST range', () => {
     'minus',
     'times',
     'divided by',
-    'then',
-    'seguido of'
+    'then'
   ];
   const source = [
     'The number is an byte.',
@@ -5441,7 +5440,7 @@ test('keeps rejected nested conditionals as diagnosed source ranges', () => {
   const source = [
     'To foo:',
     '  If nil,',
-    '    If também nil,',
+    '    If also nil,',
     '      Bar;',
     '    Exit.',
     'To bar:',
@@ -5477,14 +5476,14 @@ test.skip('projects explicit loop bodies and nested conditional bodies', () => {
   const source = [
     'An string is an record.',
     'To do something:',
-    '  Put "antes" into an string called antes.',
+    '  Put "before" into an string called before.',
     '  Loop.',
-    '    Put "dentro" into an string called dentro.',
-    '    If válido, reitere.',
+    '    Put "inside" into an string called inside.',
+    '    If valid, repeat.',
     '    Break.',
     '  Repeat.',
-    '  Put "depois" into an string called depois.',
-    'To determine se válido:',
+    '  Put "after" into an string called after.',
+    'To decide if valid:',
     '  Say yes.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
@@ -5524,8 +5523,8 @@ test.skip('projects explicit loop bodies and nested conditional bodies', () => {
       routine.loopBlocks[0].startInstruction.range.start,
       routine.loopBlocks[0].endInstruction.range.end
     ),
-    'Loop.\n    Put "dentro" into an string called dentro.\n' +
-      '    If válido, reitere.\n    Break.\n  Repeat'
+    'Loop.\n    Put "inside" into an string called inside.\n' +
+      '    If valid, repeat.\n    Break.\n  Repeat'
   );
   assert.equal(loop.parentId, routineBody.id);
   assert.equal(loopBody.parentId, loop.id);
@@ -5539,15 +5538,15 @@ test.skip('projects explicit loop bodies and nested conditional bodies', () => {
   assert.ok(conditionalBody.childIds
     .map(childId => analysis.nodes.get(childId))
     .some(statement => statement.kind === 'statement' &&
-      statementText(statement) === 'reitere'));
+      statementText(statement) === 'repeat'));
   const outerStatements = routineBody.childIds
     .map(childId => analysis.nodes.get(childId))
     .filter(node => node.kind === 'statement');
   assert.ok(outerStatements.some(statement =>
-    statementText(statement).startsWith('Put "antes"')
+    statementText(statement).startsWith('Put "before"')
   ));
   assert.ok(outerStatements.some(statement =>
-    statementText(statement).startsWith('Put "depois"')
+    statementText(statement).startsWith('Put "after"')
   ));
 
   for (const node of analysis.nodes.values()) {
@@ -5563,7 +5562,7 @@ test.skip('projects explicit loop bodies and nested conditional bodies', () => {
 test('models implicit and incomplete loop bodies without inventing delimiters', () => {
   const implicitSource = [
     'To do something:',
-    '  If válido, reitere.',
+    '  If valid, repeat.',
     '  Put 1 plus 2 into an amount.',
     '  Repeat.'
   ].join('\n');
