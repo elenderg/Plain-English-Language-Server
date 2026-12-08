@@ -1867,7 +1867,7 @@ test('excludes the current document base routines from contextual candidates', a
       );
       const consumerSource = [
         'An client is an person.',
-        'An letra is an word.'
+        'An letter is an word.'
       ].join('\n');
       writeWindows1252(typesPath, initialTypes);
       writeWindows1252(consumerPath, consumerSource);
@@ -2106,12 +2106,12 @@ test('returns current symbols for documents opened concurrently during startup',
     uri: pathToFileURL(workspace).toString(),
     name: 'document-symbol-startup-test'
   };
-  const diskSource = 'An declaracao antiga is an byte.';
+  const diskSource = 'An old declaration is an byte.';
   const documentSource = [
-    'An caractere is an byte.',
+    'An character is an byte.',
     'An person is an record with an byte called age.',
     'The user is an person.',
-    'into que se conte usando an caractere called letra:',
+    'To count using an character called letter:',
     '  Exit.'
   ].join('\n');
   const documentsToOpen = [16, 16384, 524288].map((paddingSize, documentIndex) => {
@@ -2177,7 +2177,7 @@ test('returns current symbols for documents opened concurrently during startup',
       );
       assert.deepEqual(
         response.result.map(symbol => symbol.name),
-        ['caractere', 'person', 'user', 'conte usando']
+        ['character', 'person', 'user', 'count using']
       );
     }
 
@@ -2209,19 +2209,19 @@ test('document symbols reflect edits and reopening the same URI', async () => {
     name: 'document-symbol-sync-test'
   };
   const initialSource = [
-    'An caractere is an byte.',
+    'An character is an byte.',
     'An person is an record with an byte called age.',
     'The user is an person.'
   ].join('\n');
   const changedSource = [
-    'An caractere is an byte.',
-    'An caixa is an record with an byte called largura.',
-    'The desenho is an caixa.'
+    'An character is an byte.',
+    'An box is an record with an byte called width.',
+    'The drawing is an box.'
   ].join('\n');
   const reopenedSource = [
-    'An caractere is an byte.',
-    'An cor is an record with an byte called matiz.',
-    'The tom is an cor.'
+    'An character is an byte.',
+    'An color is an record with an byte called hue.',
+    'The color hue is an color.'
   ].join('\n');
   writeWindows1252(filePath, initialSource);
 
@@ -2266,7 +2266,7 @@ test('document symbols reflect edits and reopening the same URI', async () => {
     client.send({ jsonrpc: '2.0', method: 'initialized', params: {} });
     openDocument(1, initialSource);
     assert.deepEqual(await getSymbolNames(), [
-      'caractere',
+      'character',
       'person',
       'user'
     ]);
@@ -2280,9 +2280,9 @@ test('document symbols reflect edits and reopening the same URI', async () => {
       }
     });
     assert.deepEqual(await getSymbolNames(), [
-      'caractere',
-      'caixa',
-      'desenho'
+      'character',
+      'box',
+      'drawing'
     ]);
 
     client.send({
@@ -2292,7 +2292,7 @@ test('document symbols reflect edits and reopening the same URI', async () => {
     });
     writeWindows1252(filePath, reopenedSource);
     openDocument(1, reopenedSource);
-    assert.deepEqual(await getSymbolNames(), ['caractere', 'cor', 'tom']);
+    assert.deepEqual(await getSymbolNames(), ['character', 'color', 'color hue']);
 
     await client.request('shutdown', null);
     client.send({ jsonrpc: '2.0', method: 'exit', params: null });

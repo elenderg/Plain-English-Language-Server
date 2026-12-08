@@ -1,3 +1,6 @@
+// This file is part of the Português Puro Language Server project, which is licensed under the MIT license.
+// It should not be used in the Plain English Language Server project, since it contains tests that are specific to the Português Puro language sintax and grammar. The Plain English Language Server project will have its own test files that are tailored to the English language syntax and grammar.
+
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { formatDocument } = require('../out/documentFormatter');
