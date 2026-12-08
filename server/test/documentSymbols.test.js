@@ -7,11 +7,11 @@ const { parseTypeDeclarations } = require('../out/typeParser.js');
 
 test('builds ordered document symbols directly from parsed declarations', () => {
   const source = [
-    'Um caractere é um byte.',
-    'Uma pessoa é uma estrutura com um byte denominado idade.',
-    'O usuário é uma pessoa.',
-    'para que se conte usando um caractere denominado letra:',
-    '  Retorne.'
+    'An character is an byte.',
+    'A person is a structure with a byte called age.',
+    'The user is a person.',
+    'To count using an character called letter:',
+    '  Exit.'
   ].join('\n');
   const uri = 'file:///project/Tipos.plain';
   const document = TextDocument.create(uri, 'plain', 1, source);
@@ -22,15 +22,15 @@ test('builds ordered document symbols directly from parsed declarations', () => 
   );
 
   assert.deepEqual(symbols.map(symbol => symbol.name), [
-    'caractere',
-    'pessoa',
-    'usuário',
-    'conte usando'
+    'character',
+    'person',
+    'user',
+    'count using'
   ]);
   assert.equal(symbols[1].kind, SymbolKind.Struct);
-  assert.equal(symbols[1].children[0].name, 'idade');
+  assert.equal(symbols[1].children[0].name, 'age');
   assert.equal(symbols[3].kind, SymbolKind.Function);
-  assert.equal(symbols[3].children[0].name, 'letra');
+  assert.equal(symbols[3].children[0].name, 'letter');
   assert.equal(metrics.declarations, 2);
   assert.equal(metrics.globalVariables, 1);
   assert.equal(metrics.routines, 1);
