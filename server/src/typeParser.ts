@@ -11041,7 +11041,7 @@ function resolveListSpecialField(
 
   const rawFieldName = source.slice(range.start, range.end);
   const prefixForm = /^(first|last|next|previous)\s+(.+)$/iu.exec(rawFieldName);
-  const suffixForm = /^(.+)\s+(anterior|precedente)$/iu.exec(rawFieldName);
+  const suffixForm = /^(.+)\s+(previous|previous)$/iu.exec(rawFieldName);
   const match = prefixForm ?? suffixForm;
   if (!match) {
     return undefined;

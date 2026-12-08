@@ -56,11 +56,11 @@ function createWorkspace(sources) {
 
 test('builds a position-preserving syntax tree and shared symbol index', () => {
   const source = [
-    'Um caractere é um byte.',
-    'Uma pessoa é uma estrutura com um byte denominado idade.',
-    'O usuário é uma pessoa.',
-    'para que se conte usando um caractere denominado letra:',
-    '  Retorne.'
+    'An caractere is an byte.',
+    'An pessoa is an record with an byte called idade.',
+    'The usuário is an pessoa.',
+    'into que se conte using an caractere called letra:',
+    '  Exit.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -84,20 +84,20 @@ test('builds a position-preserving syntax tree and shared symbol index', () => {
 
 test('resolves variant record field references and reports unknown targets', () => {
   const source = [
-    'Um número é um byte.',
-    'Uma fração é uma estrutura com',
-    '  Um número denominado numerador e',
-    '  Um número denominado denominador,',
-    '  Um número denominado número de cima sob o numerador e',
-    '  Um número denominado número de baixo sob o denominador.'
+    'An número is an byte.',
+    'An fraction is an record with',
+    '  An número called numerador and',
+    '  An número called denominador,',
+    '  An número called número de cima at the numerador and',
+    '  An número called número de baixo at the denominador.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
-  const targetOffset = source.indexOf('numerador', source.indexOf('sob'));
+  const targetOffset = source.indexOf('numerador', source.indexOf('at'));
   const reference = analysis.findReferenceAt(targetOffset, 'field');
 
   assert.equal(reference.name, 'numerador');
-  assert.equal(reference.container, 'fração');
+  assert.equal(reference.container, 'fraction');
   assert.equal(
     analysis.getDeclaration(reference).range.start,
     source.indexOf('numerador')
@@ -107,14 +107,14 @@ test('resolves variant record field references and reports unknown targets', () 
   assert.deepEqual(parsed.diagnostics, []);
 
   const misspelledSource = source.replace(
-    'sob o numerador',
-    'sob o numerado'
+    'at the numerador',
+    'at the numerado'
   );
   const misspelled = parseTypeDeclarations(misspelledSource);
   const diagnostic = misspelled.diagnostics.find(entry =>
     entry.message.startsWith('Invalid variant record:')
   );
-  assert.match(diagnostic.message, /field "numerado".*structure "fração".*Did you mean "numerador"/u);
+  assert.match(diagnostic.message, /field "numerado".*structure "fraction".*Did you mean "numerador"/u);
   assert.equal(
     misspelledSource.slice(diagnostic.range.start, diagnostic.range.end),
     'numerado'
@@ -123,10 +123,10 @@ test('resolves variant record field references and reports unknown targets', () 
 
 test('does not count parentheses inside strings when finding routine headers', () => {
   const parsed = parseTypeDeclarations([
-    'Rotina para que se inicie:',
-    '  Escreva "(" para StdOut.',
-    'Rotina para que se finalize:',
-    '  Retorne.'
+    'To inicie:',
+    '  Write "(" into StdOut.',
+    'To finalize:',
+    '  Exit.'
   ].join('\n'));
 
   assert.deepEqual(
@@ -137,10 +137,10 @@ test('does not count parentheses inside strings when finding routine headers', (
 
 test('does not parse routine headers inside string literals', () => {
   const parsed = parseTypeDeclarations([
-    'Rotina para que se emita mensagem:',
-    '  Escreva "para que se determine se não: literal" para StdOut.',
-    'Rotina para que se finalize:',
-    '  Retorne.'
+    'To emita mensagem:',
+    '  Write "into que se determine se não: literal" into StdOut.',
+    'To finalize:',
+    '  Exit.'
   ].join('\n'));
 
   assert.deepEqual(
@@ -157,9 +157,9 @@ test('does not parse routine headers inside string literals', () => {
 
 test('does not split conditional statements at semicolons inside strings', () => {
   const source = [
-    'Rotina para que se execute:',
+    'To execute:',
     '  Se a condição estiver ativa, foo "parte; restante".',
-    '  Retorne.'
+    '  Exit.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const diagnostic = parsed.diagnostics.find(item =>
@@ -175,27 +175,27 @@ test('does not split conditional statements at semicolons inside strings', () =>
 
 test('rejects a cross-file call with incompatible sibling scalar types', () => {
   const typeSource = [
-    'Um ponteiro é uma estrutura com 4 bytes.',
-    'Um caractere inicial é um ponteiro para um byte.',
-    'Um caractere final é um ponteiro para um byte.',
-    'Uma string é uma estrutura com',
-    '  Um caractere inicial e',
-    '  Um caractere final.',
-    'Uma quantidade de bytes é uma contagem.',
-    'Uma contagem é um número.',
-    'Uma quantidade de caracteres é uns twips.',
-    'Um twip é um número.',
-    'Um número é uma estrutura.'
+    'An pointer is an record with 4 bytes.',
+    'An caractere inicial is an pointer into an byte.',
+    'An caractere final is an pointer into an byte.',
+    'An string is an record with',
+    '  An caractere inicial and',
+    '  An caractere final.',
+    'An quantidade de bytes is an contagem.',
+    'An contagem is an número.',
+    'An quantidade de caracteres is uns twips.',
+    'An twip is an número.',
+    'An número is an record.'
   ].join('\n');
   const routineSource = [
-    'Função para que se atribua a quantidade de caracteres duma string para uma quantidade de caracteres:',
-    '  Retorne.',
-    'para que se reaponte um ponteiro usando uma quantidade de bytes:',
-    '  Retorne.'
+    'To put a quantidade de caracteres duma string into an quantidade de caracteres:',
+    '  Exit.',
+    'into que se reaponte an pointer using an quantidade de bytes:',
+    '  Exit.'
   ].join('\n');
   const callerSource = [
-    'para que se acrescente um byte no final de uma string:',
-    '  Reaponte o caractere inicial desta string usando a quantidade de caracteres desta string mais 1.'
+    'into que se acrescente an byte no final de an string:',
+    '  Reaponte the caractere inicial desta string using a quantidade de caracteres desta string plus 1.'
   ].join('\n');
   const baseParseOptions = {
     resolveRoutineCalls: false,
@@ -221,21 +221,21 @@ test('rejects a cross-file call with incompatible sibling scalar types', () => {
 
 test('accepts a base-type number literal but rejects a numeric expression for a derived scalar', () => {
   const typeSource = [
-    'Um número é uma estrutura.',
-    'Uma contagem é um número.',
-    'Uma quantidade de bytes é uma contagem.',
-    'Um ABC é uma estrutura com um número.',
-    'Um ponteiro é uma estrutura.',
-    'Um endereço do ABC é um ponteiro para um ABC.'
+    'An número is an record.',
+    'An contagem is an número.',
+    'An quantidade de bytes is an contagem.',
+    'An ABC is an record with an número.',
+    'An pointer is an record.',
+    'An endereço do ABC is an pointer into an ABC.'
   ].join('\n');
   const routineSource = [
-    'Rotina para que se associe um ponteiro usando uma quantidade de bytes:',
-    '  Retorne.'
+    'To associe an pointer using an quantidade de bytes:',
+    '  Exit.'
   ].join('\n');
   const callerSource = [
-    'Rotina para que se faça algo:',
-    '  Associe um endereço do ABC denominado original endereço do ABC usando 256.',
-    '  Associe um endereço do ABC usando 256 vezes a magnitude dum ABC.'
+    'To faça algo:',
+    '  Associe an endereço do ABC called original endereço do ABC using 256.',
+    '  Associe an endereço do ABC using 256 times a magnitude dum ABC.'
   ].join('\n');
   const baseParseOptions = {
     resolveRoutineCalls: false,
@@ -263,21 +263,21 @@ test('accepts a base-type number literal but rejects a numeric expression for a 
 
 test('resolves pointer fields through contracted local variable owners', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Uma contagem é um número.',
-    'Uma quantidade de bytes é uma contagem.',
-    'Um byte é uma estrutura.',
-    'Um ponteiro é uma estrutura com 4 bytes.',
-    'Um caractere inicial é um ponteiro para um byte.',
-    'Um caractere final é um ponteiro para um byte.',
-    'Uma string é uma estrutura com',
-    '  Um caractere inicial e',
-    '  Um caractere final.',
-    'Um trecho é uma string.',
-    'Rotina para que se reaponte um ponteiro usando uma quantidade de bytes:',
-    '  Retorne.',
-    'Rotina para que se obtenha uma quantidade de bytes denominada quantidade de caracteres:',
-    '  Reaponte o caractere inicial dum trecho usando a quantidade de caracteres.'
+    'An número is an record.',
+    'An contagem is an número.',
+    'An quantidade de bytes is an contagem.',
+    'An byte is an record.',
+    'An pointer is an record with 4 bytes.',
+    'An caractere inicial is an pointer into an byte.',
+    'An caractere final is an pointer into an byte.',
+    'An string is an record with',
+    '  An caractere inicial and',
+    '  An caractere final.',
+    'An trecho is an string.',
+    'To reaponte an pointer using an quantidade de bytes:',
+    '  Exit.',
+    'To obtenha an quantidade de bytes denominada quantidade de caracteres:',
+    '  Reaponte the caractere inicial dum trecho using a quantidade de caracteres.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -287,7 +287,7 @@ test('resolves pointer fields through contracted local variable owners', () => {
   assert.deepEqual(parsed.diagnostics, []);
   assert.equal(caller.calls[0].target?.name.normalizedName, 'reaponte');
   assert.equal(caller.calls[0].arguments[0].name,
-    'o caractere inicial dum trecho');
+    'the caractere inicial dum trecho');
   assert.ok(caller.localVariables.some(variable =>
     variable.name.normalizedName === 'trecho' &&
     variable.type.normalizedName === 'trecho'
@@ -309,7 +309,7 @@ test('preserves the full symbol catalog for large comment-free documents', () =>
   const count = 1200;
   const source = Array.from(
     { length: count },
-    (_, index) => `Uma pessoa tipo${alphabeticName(index)} é uma estrutura.`
+    (_, index) => `An pessoa tipo${alphabeticName(index)} is an record.`
   ).join('\n');
   const parsed = parseTypeDeclarations(source);
 
@@ -323,7 +323,7 @@ test('preserves the full symbol catalog for large comment-free documents', () =>
   );
 
   const withComment = parseTypeDeclarations(
-    'Uma pessoa é uma estrutura. [ comentário ]\nO valor é uma pessoa.'
+    'An pessoa is an record. [ comentário ]\nO valor is an pessoa.'
   );
   assert.equal(withComment.declarations.length, 1);
   assert.equal(withComment.globalVariables.length, 1);
@@ -332,15 +332,15 @@ test('preserves the full symbol catalog for large comment-free documents', () =>
 
 test('records region boundaries and reuses unchanged routine checkpoints', () => {
   const source = [
-    'Uma pessoa é uma estrutura.',
-    'A pessoa é uma pessoa.',
-    'Rotina para que se primeira:',
+    'An pessoa is an record.',
+    'A pessoa is an pessoa.',
+    'To primeira:',
     '  Segunda.',
-    '  Retorne.',
-    'Rotina para que se segunda:',
-    '  Retorne.',
-    'Rotina para que se terceira:',
-    '  Retorne.'
+    '  Exit.',
+    'To segunda:',
+    '  Exit.',
+    'To terceira:',
+    '  Exit.'
   ].join('\n');
   const previous = parseTypeDeclarations(source);
   assert.deepEqual(previous.diagnostics, []);
@@ -363,8 +363,8 @@ test('records region boundaries and reuses unchanged routine checkpoints', () =>
   }
 
   const updatedSource = source.replace(
-    'Rotina para que se segunda:\n  Retorne.',
-    'Rotina para que se segunda:\n  Pare.'
+    'To segunda:\n  Exit.',
+    'To segunda:\n  Pare.'
   );
   const metrics = {};
   const incrementallyParsed = parseTypeDeclarations(
@@ -442,8 +442,8 @@ test('records region boundaries and reuses unchanged routine checkpoints', () =>
   assert.deepEqual(shiftedNodes, fullShiftedNodes);
 
   const separatorEdit = source.replace(
-    '  Retorne.\nRotina para que se segunda:',
-    '  Retorne.\n\nRotina para que se segunda:'
+    '  Exit.\nRotina into que se segunda:',
+    '  Exit.\n\nRotina into que se segunda:'
   );
   const separatorMetrics = {};
   const separatorParsed = parseTypeDeclarations(
@@ -472,9 +472,9 @@ test('records region boundaries and reuses unchanged routine checkpoints', () =>
 test('resolves only declaration regions outside the dependency closure', () => {
   const uri = `${directory}/types.plain`;
   const source = [
-    'Uma pessoa é uma estrutura.',
-    'Um cliente é uma pessoa.',
-    'Uma palavra é um byte.'
+    'An pessoa is an record.',
+    'An cliente is an pessoa.',
+    'An palavra is an byte.'
   ].join('\n');
   const previous = parseTypeDeclarations(source);
   const graph = new DeclarationDependencyGraph([{
@@ -505,8 +505,8 @@ test('resolves only declaration regions outside the dependency closure', () => {
   assert.equal(affected.has(palavraRegion.id), false);
 
   const updatedSource = source.replace(
-    'Uma pessoa é uma estrutura.',
-    'Uma pessoa é um byte.'
+    'An pessoa is an record.',
+    'An pessoa is an byte.'
   );
   const syntax = parseTypeDeclarationSyntax(updatedSource);
   const reusableRegionKeys = new Set(
@@ -551,8 +551,8 @@ test('resolves only declaration regions outside the dependency closure', () => {
 
 test('verifies routine worklists and falls back when a reused snapshot differs', () => {
   const source = [
-    'Rotina para que se primeira:',
-    '  Retorne.'
+    'To primeira:',
+    '  Exit.'
   ].join('\n');
   const previous = parseTypeDeclarations(source);
   const defaultMetrics = {};
@@ -625,8 +625,8 @@ test('verifies routine worklists and falls back when a reused snapshot differs',
 test('preserves external routine target ranges when rebasing reused routines', () => {
   const librarySource = [
     ' '.repeat(60),
-    'Rotina para que se alvo:',
-    '  Retorne.'
+    'To alvo:',
+    '  Exit.'
   ].join('\n');
   const library = parseTypeDeclarations(librarySource);
   const workspaceSymbols = {
@@ -635,11 +635,11 @@ test('preserves external routine target ranges when rebasing reused routines', (
     routines: library.routines
   };
   const source = [
-    'Rotina para que se edite:',
-    '  Retorne.',
-    'Rotina para que se chamadora:',
+    'To edite:',
+    '  Exit.',
+    'To chamadora:',
     '  Alvo.',
-    '  Retorne.'
+    '  Exit.'
   ].join('\n');
   const previous = parseTypeDeclarations(source, workspaceSymbols);
   const previousTargetRange = previous.routines[1].calls[0].target.range;
@@ -678,13 +678,13 @@ test('preserves external routine target ranges when rebasing reused routines', (
 
 test('rebinds cached calls to routines that are not eligible for reuse', () => {
   const source = [
-    'Rotina para que se edite:',
-    '  Retorne.',
-    'Rotina para que se alvo:',
+    'To edite:',
+    '  Exit.',
+    'To alvo:',
     '  Inexistente.',
-    'Rotina para que se chamadora:',
+    'To chamadora:',
     '  Alvo.',
-    '  Retorne.'
+    '  Exit.'
   ].join('\n');
   const previous = parseTypeDeclarations(source);
   const reusableRoutines = previous.routines.filter(routine => {
@@ -727,10 +727,10 @@ test('rebinds cached calls to routines that are not eligible for reuse', () => {
 
 test('marks only lexically and syntactically complete regions as reusable', () => {
   const source = [
-    'Uma pessoa é uma estrutura.',
-    'O valor é uma pessoa.',
-    'Rotina para que se consulte:',
-    '  Retorne.'
+    'An pessoa is an record.',
+    'The valor is an pessoa.',
+    'To consulte:',
+    '  Exit.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   assert.equal(parsed.regions.length, 3);
@@ -740,8 +740,8 @@ test('marks only lexically and syntactically complete regions as reusable', () =
   }
 
   const changedSource = source.replace(
-    'Uma pessoa é uma estrutura.',
-    'Uma pessoa é um byte.'
+    'An pessoa is an record.',
+    'An pessoa is an byte.'
   );
   const changed = parseTypeDeclarations(changedSource);
   assert.notEqual(
@@ -759,19 +759,19 @@ test('marks only lexically and syntactically complete regions as reusable', () =
   assert.ok(unclosedComment.regions.every(region => !region.complete));
 
   const incompleteRoutine = parseTypeDeclarations([
-    'Rotina para que se consulte:',
-    '  Retorne'
+    'To consulte:',
+    '  Exit'
   ].join('\n'));
   assert.equal(incompleteRoutine.regions[0].complete, false);
 });
 
 test('keeps trailing predicate phrases significant in alternate routine headers', () => {
   const parsed = parseTypeDeclarations([
-    'Um número é uma estrutura.',
-    'Rotina para que se arredonde um número para cima usando a potência imediata de dois;',
-    'Rotina para que se arredonde um número para cima usando a próxima potência de dois;',
-    'Rotina para que se arredonde um número para cima usando a potência de dois:',
-    '  Retorne.'
+    'An número is an record.',
+    'To arredonde an número into cima using a potência imediata de dois;',
+    'To arredonde an número into cima using a próxima potência de dois;',
+    'To arredonde an número into cima using a potência de dois:',
+    '  Exit.'
   ].join('\n'));
 
   assert.equal(parsed.diagnostics.filter(diagnostic =>
@@ -784,15 +784,15 @@ test('navigates derived type names to their base type declaration', () => {
     {
       name: 'Tipos.plain',
       text: [
-        'Uma cor é uma estrutura.',
-        'Uma cor bem clara é uma cor.'
+        'An cor is an record.',
+        'An cor bem clara is an cor.'
       ].join('\n')
     },
     {
       name: 'Rotinas.plain',
       text: [
-        'Rotina para que se escolha aleatoriamente uma cor bem clara:',
-        '  Retorne.'
+        'To escolha aleatoriamente an cor bem clara:',
+        '  Exit.'
       ].join('\n')
     }
   ]);
@@ -816,9 +816,9 @@ test('navigates derived type names to their base type declaration', () => {
 
 test('exposes declaration syntax before semantic resolution', () => {
   const source = [
-    'Uma pessoa é um tipo ausente.',
-    'Rotina para que se consulte:',
-    '  Retorne.'
+    'An pessoa is an tipo ausente.',
+    'To consulte:',
+    '  Exit.'
   ].join('\n');
   const syntax = parseTypeDeclarationSyntax(source, {}, true);
   const parsed = parseTypeDeclarations(source);
@@ -830,7 +830,7 @@ test('exposes declaration syntax before semantic resolution', () => {
   });
   const unresolved = resolveTypeDeclarationSyntax(source, syntax);
   const externalType = parseTypeDeclarations(
-    'Um tipo ausente é uma estrutura.'
+    'An tipo ausente is an record.'
   );
   const resolvedWithWorkspace = resolveTypeDeclarationSyntax(
     source,
@@ -972,7 +972,7 @@ test('parses complete syntax regions from repository fixtures independently', ()
     sample.syntaxMs >= 0 &&
     sample.totalMs >= sample.lexicalMs + sample.syntaxMs
   ));
-  const incompleteSource = 'Uma pessoa é um tipo ausente.';
+  const incompleteSource = 'An pessoa is an tipo ausente.';
   const semanticallyInvalid = parseTypeDeclarations(incompleteSource);
   const syntacticallyCompleteRegion = semanticallyInvalid.regions[0];
   assert.equal(syntacticallyCompleteRegion.syntacticallyComplete, true);
@@ -1000,11 +1000,11 @@ test('resolves selected routine regions equivalently to the full routine pass', 
     {
       name: 'routine-worklist.plain',
       source: [
-        'Uma pessoa é uma estrutura.',
-        'Rotina para que se primeira:',
-        '  Retorne.',
-        'Rotina para que se segunda:',
-        '  Retorne.'
+        'An pessoa is an record.',
+        'To primeira:',
+        '  Exit.',
+        'To segunda:',
+        '  Exit.'
       ].join('\n')
     },
     ...[
@@ -1068,17 +1068,17 @@ test('resolves selected routine regions equivalently to the full routine pass', 
   assert.ok(batchMetrics.totalMs >= batchMetrics.symbolSetupMs);
 
   const librarySource = [
-    'Um byte é um byte.',
-    'Rotina para que se bar:',
-    '  Retorne.'
+    'An byte is an byte.',
+    'To bar:',
+    '  Exit.'
   ].join('\n');
   const callerSource = [
-    'Rotina para que se some um byte denominado valor:',
-    '  Retorne.',
-    'Rotina para que se teste:',
+    'To some an byte called valor:',
+    '  Exit.',
+    'To teste:',
     '  Some 1.',
     '  Bar.',
-    '  Retorne.'
+    '  Exit.'
   ].join('\n');
   const library = parseTypeDeclarations(librarySource);
   const workspaceSymbols = {
@@ -1122,15 +1122,15 @@ test('resolves selected routine regions equivalently to the full routine pass', 
 
 test('resolves routine statements incrementally with full-pass equivalence', () => {
   const source = [
-    'Um byte é um byte.',
-    'Rotina para que se some um byte denominado valor:',
-    '  Retorne.',
-    'Rotina para que se bar:',
-    '  Retorne.',
-    'Rotina para que se teste:',
+    'An byte is an byte.',
+    'To some an byte called valor:',
+    '  Exit.',
+    'To bar:',
+    '  Exit.',
+    'To teste:',
     '  Some 1.',
     '  Bar.',
-    '  Retorne.'
+    '  Exit.'
   ].join('\n');
   const fullParse = parseTypeDeclarations(source);
   const lazyParse = parseTypeDeclarations(
@@ -1175,11 +1175,11 @@ test('resolves routine statements incrementally with full-pass equivalence', () 
 
 test('resolves a type magnitude used as a routine argument', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Rotina para que se adicione um número denominado parcela para um número denominado total:',
-    '  Retorne.',
-    'Rotina para que se faça algo com um número:',
-    '  Adicione a magnitude dum byte para o número.'
+    'An número is an record.',
+    'To adicione an número called parcela into an número called total:',
+    '  Exit.',
+    'To faça algo with an número:',
+    '  Adicione a magnitude dum byte into the número.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine => routine.calls.length > 0);
@@ -1279,24 +1279,24 @@ test('parses type-first possessive computed-field headers', () => {
 
 test('resolves contracted address and content operators in routine arguments', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Um ponteiro é um ponteiro para um número.',
-    'Um pbyte é um ponteiro para um byte.',
-    'Rotina para que se adicione um pbyte denominado endereço para um número denominado total:',
-    '  Retorne.',
-    'Rotina para que se adicione um número denominado valor para um número denominado total:',
-    '  Retorne.',
-    'Rotina para que se use um pbyte:',
-    '  Retorne.',
-    'Rotina para que se use um byte:',
-    '  Retorne.',
-    'Rotina para que se use um número:',
-    '  Retorne.',
-    'Rotina para que se faça algo com um número:',
-    '  Adicione o endereçamento dum byte para o número.',
-    '  Adicione o conteúdo dum ponteiro para o número.',
-    '  Use o conteúdo dum pbyte.',
-    '  Use a magnitude duma estrutura.',
+    'An número is an record.',
+    'An pointer is an pointer into an número.',
+    'An pbyte is an pointer into an byte.',
+    'To adicione an pbyte called endereço into an número called total:',
+    '  Exit.',
+    'To adicione an número called valor into an número called total:',
+    '  Exit.',
+    'To use an pbyte:',
+    '  Exit.',
+    'To use an byte:',
+    '  Exit.',
+    'To use an número:',
+    '  Exit.',
+    'To faça algo with an número:',
+    '  Adicione the endereçamento dum byte into the número.',
+    '  Adicione the conteúdo dum pointer into the número.',
+    '  Use the conteúdo dum pbyte.',
+    '  Use a magnitude duma record.',
     '  Use a magnitude duns bytes.',
     '  Use a magnitude dumas estruturas.'
   ].join('\n');
@@ -1310,7 +1310,7 @@ test('resolves contracted address and content operators in routine arguments', (
   );
   assert.deepEqual(
     caller?.calls.map(call => call.typeReferences?.[0].name),
-    ['byte', 'ponteiro', 'pbyte', 'estrutura', 'bytes', 'estruturas']
+    ['byte', 'pointer', 'pbyte', 'record', 'bytes', 'estruturas']
   );
 });
 
@@ -1319,26 +1319,26 @@ test('resolves scalar arguments after alternate right-shift predicates', () => {
     {
       name: 'Tipos.plain',
       text: [
-        'Um número é uma estrutura.',
-        'Uma unidade é um número.',
-        'Um bit é uma unidade.',
-        'Um código da cor é um número.'
+        'An número is an record.',
+        'An unidade is an número.',
+        'An bit is an unidade.',
+        'An código da cor is an número.'
       ].join('\n')
     },
     {
       name: 'Rotinas.plain',
       text: [
-        'Rotina para que se desloque um número  para a direita uns bits;',
-        'Rotina para que se desloque um número uns bits para a direita:',
-        '  Retorne.'
+        'To desloque an número  into a direita uns bits;',
+        'To desloque an número uns bits into a direita:',
+        '  Exit.'
       ].join('\n')
     },
     {
       name: 'teste.plain',
       text: [
-        'Rotina para que se converta um código da cor para um número:',
-        '  Desloque o código da cor para a direita 0 bits.',
-        '  Desloque o código da cor para a direita 8 bits.'
+        'To converta an código da cor into an número:',
+        '  Desloque the código da cor into a direita 0 bits.',
+        '  Desloque the código da cor into a direita 8 bits.'
       ].join('\n')
     }
   ]);
@@ -1357,8 +1357,8 @@ test('resolves scalar arguments after alternate right-shift predicates', () => {
       call.arguments.map(argument => argument.name)
     ),
     [
-      ['o código da cor', '0 bits'],
-      ['o código da cor', '8 bits']
+      ['the código da cor', '0 bits'],
+      ['the código da cor', '8 bits']
     ]
   );
   assert.ok(caller.calls.every(call => call.target?.name.normalizedName === 'desloque'));
@@ -1369,24 +1369,24 @@ test('splits cross-file calls using alternate routine parameter separators', () 
     {
       name: 'types.plain',
       text: [
-        'Um número é uma estrutura.',
-        'Uma unidade é um número.',
-        'Um bit é uma unidade.'
+        'An número is an record.',
+        'An unidade is an número.',
+        'An bit is an unidade.'
       ].join('\n')
     },
     {
       name: 'routines.plain',
       text: [
-        'Rotina para que se desloque um número uns bits para a esquerda;',
-        'Rotina para que se desloque um número para a esquerda uns bits:',
-        '  Retorne.'
+        'To desloque an número uns bits into a esquerda;',
+        'To desloque an número into a esquerda uns bits:',
+        '  Exit.'
       ].join('\n')
     },
     {
       name: 'caller.plain',
       text: [
-        'Rotina para que se teste um número denominado valor e uns bits denominados contagem de deslocamentos:',
-        '  Desloque o valor para a esquerda [usando] a contagem de deslocamentos.'
+        'To teste an número called valor and uns bits denominados contagem de deslocamentos:',
+        '  Desloque the valor into a esquerda [using] a contagem de deslocamentos.'
       ].join('\n')
     }
   ]);
@@ -1396,7 +1396,7 @@ test('splits cross-file calls using alternate routine parameter separators', () 
   assert.equal(caller.calls[0].target.name.normalizedName, 'desloque');
   assert.deepEqual(
     caller.calls[0].arguments.map(argument => argument.name),
-    ['o valor', 'a contagem de deslocamentos']
+    ['the valor', 'a contagem de deslocamentos']
   );
   assert.deepEqual(
     caller.calls[0].target.parameters.map(parameter => parameter.type.name),
@@ -1406,23 +1406,23 @@ test('splits cross-file calls using alternate routine parameter separators', () 
 
 test('filters routine candidates by argument types without changing separator fallback', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Uma localização é uma estrutura.',
-    'Um par de números é uma estrutura.',
-    'Uma imagem é uma estrutura.',
-    'Uma caixa é uma estrutura.',
-    'Um índice é um número.',
-    'Um twip é um número.',
-    'Rotina para que se mova um índice sobre um número: Retorne.',
-    'Rotina para que se mova uma imagem usando uns twips: Retorne.',
-    'Rotina para que se mova uma imagem usando um par de números: Retorne.',
-    'Rotina para que se mova uma localização para um par de números: Retorne.',
-    'Rotina para que se mova uma caixa usando um par de números: Retorne.',
-    'Rotina para que se mova uma localização usando uns números denominados x e uns números denominados y: Retorne.',
-    'Rotina para que se mova uma localização usando um par de números: Retorne.',
-    'Rotina para que se teste com uma localização denominada localização e um par de números denominado par de números:',
-    '  Mova a localização usando o par de números.',
-    '  Retorne.'
+    'An número is an record.',
+    'An localização is an record.',
+    'An par de números is an record.',
+    'An imagem is an record.',
+    'An caixa is an record.',
+    'An índice is an número.',
+    'An twip is an número.',
+    'To mova an índice sobre an número: Exit.',
+    'To mova an imagem using uns twips: Exit.',
+    'To mova an imagem using an par de números: Exit.',
+    'To mova an localização into an par de números: Exit.',
+    'To mova an caixa using an par de números: Exit.',
+    'To mova an localização using uns números denominados x and uns números denominados y: Exit.',
+    'To mova an localização using an par de números: Exit.',
+    'To teste with an localização denominada localização and an par de números called par de números:',
+    '  Mova a localização using the par de números.',
+    '  Exit.'
   ].join('\n');
   let optimizedMetrics;
   const optimized = parseTypeDeclarations(
@@ -1437,14 +1437,14 @@ test('filters routine candidates by argument types without changing separator fa
     { preferMostSpecificRoutineCandidates: false }
   );
   const caller = optimized.routines.find(routine =>
-    routine.name.normalizedName === 'teste com'
+    routine.name.normalizedName === 'teste with'
   );
   const call = caller?.calls[0];
   const callProfile = optimizedMetrics.routineResolutionProfile.slowestCalls.find(
     profile =>
       source.slice(profile.rangeStart, profile.rangeEnd)
         .trim()
-        .replace(/\.$/u, '') === 'Mova a localização usando o par de números'
+        .replace(/\.$/u, '') === 'Mova a localização using the par de números'
   );
 
   assert.deepEqual(optimized.routines, complete.routines);
@@ -1457,16 +1457,16 @@ test('filters routine candidates by argument types without changing separator fa
 
 test('filters routine candidates by the first argument when later arguments are expressions', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Uma string é uma estrutura.',
-    'Uma figura é uma estrutura.',
-    'Uma cor é uma estrutura.',
-    'Rotina para que se pinte uma string usando um número e uma cor: Retorne.',
-    'Rotina para que se pinte uma figura usando um número e uma cor: Retorne.',
-    'Rotina para que se pinte uma figura: Retorne.',
-    'Rotina para que se teste com uma string denominada texto e um número denominado número e uma cor denominada cor:',
-    '  Pinte o texto usando o número mais 1 e a cor.',
-    '  Retorne.'
+    'An número is an record.',
+    'An string is an record.',
+    'An figura is an record.',
+    'An cor is an record.',
+    'To pinte an string using an número and an cor: Exit.',
+    'To pinte an figura using an número and an cor: Exit.',
+    'To pinte an figura: Exit.',
+    'To teste with an string denominada texto and an número called número and an cor denominada cor:',
+    '  Pinte the texto using the número plus 1 and a cor.',
+    '  Exit.'
   ].join('\n');
   let optimizedMetrics;
   let completeMetrics;
@@ -1482,14 +1482,14 @@ test('filters routine candidates by the first argument when later arguments are 
     { preferMostSpecificRoutineCandidates: false }
   );
   const caller = optimized.routines.find(routine =>
-    routine.name.normalizedName === 'teste com'
+    routine.name.normalizedName === 'teste with'
   );
   const profileFor = metrics =>
     metrics.routineResolutionProfile.slowestCalls.find(profile =>
       source.slice(profile.rangeStart, profile.rangeEnd)
         .trim()
         .replace(/\.$/u, '') ===
-        'Pinte o texto usando o número mais 1 e a cor'
+        'Pinte the texto using the número plus 1 and a cor'
     );
 
   assert.deepEqual(optimized.routines, complete.routines);
@@ -1501,21 +1501,21 @@ test('filters routine candidates by the first argument when later arguments are 
 
 test('filters routine candidates using types resolved from structure fields', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Um twip é um número.',
-    'Um par de números é uma estrutura.',
-    'Uma localização é um par de números.',
-    'Uma origem é uma localização.',
-    'Uma imagem é uma estrutura.',
-    'Uma caixa de texto é uma estrutura com uma origem denominada origem.',
-    'Um valor da diferença é um par de números.',
-    'Rotina para que se mova uma localização usando um par de números: Retorne.',
-    'Rotina para que se mova uma imagem usando uns twips: Retorne.',
-    'Rotina para que se mova uma imagem usando um par de números: Retorne.',
-    'Rotina para que se mova uma imagem usando uns números denominados x e uns números denominados y: Retorne.',
-    'Rotina para que se teste uma caixa de texto e um valor da diferença:',
-    '  Mova a origem desta caixa de texto usando o valor da diferença.',
-    '  Retorne.'
+    'An número is an record.',
+    'An twip is an número.',
+    'An par de números is an record.',
+    'An localização is an par de números.',
+    'An origem is an localização.',
+    'An imagem is an record.',
+    'An caixa de texto is an record with an origem denominada origem.',
+    'An valor da diferença is an par de números.',
+    'To mova an localização using an par de números: Exit.',
+    'To mova an imagem using uns twips: Exit.',
+    'To mova an imagem using an par de números: Exit.',
+    'To mova an imagem using uns números denominados x and uns números denominados y: Exit.',
+    'To teste an caixa de texto and an valor da diferença:',
+    '  Mova a origem desta caixa de texto using the valor da diferença.',
+    '  Exit.'
   ].join('\n');
   let metrics;
   const parsed = parseTypeDeclarations(
@@ -1532,12 +1532,12 @@ test('filters routine candidates using types resolved from structure fields', ()
       source.slice(profile.rangeStart, profile.rangeEnd)
         .trim()
         .replace(/\.$/u, '') ===
-        'Mova a origem desta caixa de texto usando o valor da diferença'
+        'Mova a origem desta caixa de texto using the valor da diferença'
   );
 
   assert.deepEqual(
     call?.arguments.map(argument => argument.name),
-    ['a origem desta caixa de texto', 'o valor da diferença']
+    ['a origem desta caixa de texto', 'the valor da diferença']
   );
   assert.deepEqual(
     call?.target?.parameters.map(parameter => parameter.type.normalizedName),
@@ -1552,21 +1552,21 @@ test('filters routine candidates using types resolved from structure fields', ()
 
 test('filters routine candidates using computed and declared field types', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Uma string é uma estrutura.',
-    'Uma imagem é uma estrutura.',
-    'Um pixel é um número.',
-    'Uma largura é um número.',
-    'Uma caixa é uma estrutura.',
-    'Uma caixa real é uma estrutura com um número denominado largura.',
-    'Rotina para que se atribua um número para uma largura: Retorne.',
-    'Rotina para que se atribua uma string para uma largura: Retorne.',
-    'Rotina para que se atribua uma imagem para uma largura: Retorne.',
-    'Função para que se atribua a largura duma caixa para um número: Retorne.',
-    'Rotina para que se teste uma caixa e uma caixa real:',
-    '  Atribua a largura desta caixa para uma largura.',
-    '  Atribua a largura desta caixa real para uma largura.',
-    '  Retorne.'
+    'An número is an record.',
+    'An string is an record.',
+    'An imagem is an record.',
+    'An pixel is an número.',
+    'An largura is an número.',
+    'An caixa is an record.',
+    'An caixa real is an record with an número called largura.',
+    'To atribua an número into an largura: Exit.',
+    'To atribua an string into an largura: Exit.',
+    'To atribua an imagem into an largura: Exit.',
+    'To put a largura duma caixa into an número: Exit.',
+    'To teste an caixa and an caixa real:',
+    '  Put a largura desta caixa into an largura.',
+    '  Put a largura desta caixa real into an largura.',
+    '  Exit.'
   ].join('\n');
   let optimizedMetrics;
   let completeMetrics;
@@ -1604,27 +1604,27 @@ test('filters routine candidates using computed and declared field types', () =>
   assert.equal(
     profileFor(
       optimizedMetrics,
-      'Atribua a largura desta caixa para uma largura'
+      'Put a largura desta caixa into an largura'
     )?.candidatesExamined,
     1
   );
   assert.equal(
     profileFor(
       optimizedMetrics,
-      'Atribua a largura desta caixa real para uma largura'
+      'Put a largura desta caixa real into an largura'
     )?.candidatesExamined,
     1
   );
   assert.ok(
     (profileFor(
       completeMetrics,
-      'Atribua a largura desta caixa para uma largura'
+      'Put a largura desta caixa into an largura'
     )?.candidatesExamined ?? 0) > 1
   );
   assert.ok(
     (profileFor(
       completeMetrics,
-      'Atribua a largura desta caixa real para uma largura'
+      'Put a largura desta caixa real into an largura'
     )?.candidatesExamined ?? 0) > 1
   );
 });
@@ -1675,19 +1675,19 @@ test.skip('preserves routine resolution for the real plain regression fixture', 
 
 test('uses plain numeric literals to filter multi-parameter overloads', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Um twip é um número.',
-    'Uma string é uma estrutura.',
-    'Um subtexto é uma string.',
-    'Um par de números é uma estrutura.',
-    'Uma imagem é uma estrutura.',
-    'Rotina para que se mova uma imagem usando um par de números: Retorne.',
-    'Rotina para que se mova um subtexto usando um par de números: Retorne.',
-    'Rotina para que se mova um subtexto usando um número: Retorne.',
-    'Rotina para que se mova um subtexto usando uns twips: Retorne.',
-    'Rotina para que se teste com um subtexto denominado subtexto:',
-    '  Mova o subtexto usando 1.',
-    '  Retorne.'
+    'An número is an record.',
+    'An twip is an número.',
+    'An string is an record.',
+    'An subtexto is an string.',
+    'An par de números is an record.',
+    'An imagem is an record.',
+    'To mova an imagem using an par de números: Exit.',
+    'To mova an subtexto using an par de números: Exit.',
+    'To mova an subtexto using an número: Exit.',
+    'To mova an subtexto using uns twips: Exit.',
+    'To teste with an subtexto called subtexto:',
+    '  Mova the subtexto using 1.',
+    '  Exit.'
   ].join('\n');
   let optimizedMetrics;
   let completeMetrics;
@@ -1703,14 +1703,14 @@ test('uses plain numeric literals to filter multi-parameter overloads', () => {
     { preferMostSpecificRoutineCandidates: false }
   );
   const caller = optimized.routines.find(routine =>
-    routine.name.normalizedName === 'teste com'
+    routine.name.normalizedName === 'teste with'
   );
   const call = caller?.calls[0];
   const findCallProfile = metrics =>
     metrics.routineResolutionProfile.slowestCalls.find(profile =>
       source.slice(profile.rangeStart, profile.rangeEnd)
         .trim()
-        .replace(/\.$/u, '') === 'Mova o subtexto usando 1'
+        .replace(/\.$/u, '') === 'Mova the subtexto using 1'
     );
   const optimizedProfile = findCallProfile(optimizedMetrics);
   const completeProfile = findCallProfile(completeMetrics);
@@ -1728,11 +1728,11 @@ test('uses plain numeric literals to filter multi-parameter overloads', () => {
 
 test('does not resolve a plain integer literal to a structure parameter', () => {
   const source = [
-    'Um par de números é uma estrutura.',
-    'Rotina para que se receba um par de números: Retorne.',
-    'Rotina para que se teste:',
+    'An par de números is an record.',
+    'To receba an par de números: Exit.',
+    'To teste:',
     '  Receba 1.',
-    '  Retorne.'
+    '  Exit.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -1747,14 +1747,14 @@ test('does not resolve a plain integer literal to a structure parameter', () => 
 
 test('prefers a separator-aligned overload over a scalar-tail fallback', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Uma caixa é uma estrutura.',
-    'Um twip é um número.',
-    'Rotina para que se mova uns twips: Retorne.',
-    'Rotina para que se mova uma caixa para baixo uns twips: Retorne.',
-    'Rotina para que se teste com uma caixa denominada caixa:',
-    '  Mova a caixa para baixo 24 twips.',
-    '  Retorne.'
+    'An número is an record.',
+    'An caixa is an record.',
+    'An twip is an número.',
+    'To mova uns twips: Exit.',
+    'To mova an caixa into baixo uns twips: Exit.',
+    'To teste with an caixa denominada caixa:',
+    '  Mova a caixa into baixo 24 twips.',
+    '  Exit.'
   ].join('\n');
   let metrics;
   const parsed = parseTypeDeclarations(
@@ -1763,14 +1763,14 @@ test('prefers a separator-aligned overload over a scalar-tail fallback', () => {
     value => { metrics = value; }
   );
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste com'
+    routine.name.normalizedName === 'teste with'
   );
   const call = caller?.calls[0];
   const callProfile = metrics.routineResolutionProfile.slowestCalls.find(
     profile =>
       source.slice(profile.rangeStart, profile.rangeEnd)
         .trim()
-        .replace(/\.$/u, '') === 'Mova a caixa para baixo 24 twips'
+        .replace(/\.$/u, '') === 'Mova a caixa into baixo 24 twips'
   );
 
   assert.deepEqual(parsed.diagnostics, []);
@@ -1790,28 +1790,28 @@ test('resolves range conditions with numeric arguments from cross-file boolean o
     {
       name: 'Tipos.plain',
       text: [
-        'Um número é uma estrutura.',
-        'Uma string é uma estrutura.',
-        'Um query byte é uma string.'
+        'An número is an record.',
+        'An string is an record.',
+        'An query byte is an string.'
       ].join('\n')
     },
     {
       name: 'Funções.plain',
       text: [
         ...Array(200).fill(''),
-        'Função para que se determine se um byte está entre um segundo byte e um terceiro byte:',
+        'To decide if an byte está entre an segundo byte and an terceiro byte:',
         '  Diga sim.',
-        'Função para que se determine se um byte está entre um número e um segundo número:',
+        'To decide if an byte está entre an número and an segundo número:',
         '  Diga sim.'
       ].join('\n')
     },
     {
       name: 'Rotinas.plain',
       text: [
-        'Rotina para que se converta um byte para um query byte:',
-        '  Se o byte estiver entre 48 e 57, retorne.',
-        '  Se o byte estiver entre 65 e 90, retorne.',
-        '  Se o byte estiver entre 97 e 122, retorne.'
+        'To converta an byte into an query byte:',
+        '  Se the byte estiver entre 48 and 57, retorne.',
+        '  Se the byte estiver entre 65 and 90, retorne.',
+        '  Se the byte estiver entre 97 and 122, retorne.'
       ].join('\n')
     }
   ]);
@@ -1840,14 +1840,14 @@ test('resolves range conditions with numeric arguments from cross-file boolean o
 
 test('excludes a boolean function qualifier from its condition arguments', () => {
   const source = [
-    'Uma string é uma estrutura.',
-    'Um subtexto é uma string.',
-    'O subtexto é um subtexto.',
-    'O texto pesquisado é uma string.',
-    'Função para que se determine se uma string é uma segunda string (comparação de caracteres acentuados):',
+    'An string is an record.',
+    'An subtexto is an string.',
+    'The subtexto is an subtexto.',
+    'The texto pesquisado is an string.',
+    'To decide if an string is an segunda string (comparação de caracteres acentuados):',
     '  Diga sim.',
-    'Rotina para que se teste:',
-    '  Se o subtexto for o texto pesquisado (comparação de caracteres acentuados), retorne.'
+    'To teste:',
+    '  Se the subtexto for the texto pesquisado (comparação de caracteres acentuados), retorne.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -1859,19 +1859,19 @@ test('excludes a boolean function qualifier from its condition arguments', () =>
   assert.equal(conditional.target?.qualifier, '(comparação de caracteres acentuados)');
   assert.deepEqual(
     conditional.conditionArguments.map(argument => argument.name),
-    ['o subtexto', 'o texto pesquisado']
+    ['the subtexto', 'the texto pesquisado']
   );
 });
 
 test('resolves boolean conditions with a trailing routine-name suffix', () => {
   const parsed = parseTypeDeclarations([
-    'Um tipo é uma estrutura.',
-    'Uma string é uma estrutura.',
-    'Função para que se determine se um tipo pode ser reduzido para uma string usando o nome do tipo primitivo:',
+    'An tipo is an record.',
+    'An string is an record.',
+    'To decide if an tipo pode ser reduzido into an string using the nome do tipo primitivo:',
     '  Diga sim.',
-    'Rotina para que se teste um tipo:',
-    '  Se o tipo não puder ser reduzido para "lista" usando o nome do tipo primitivo, retorne.',
-    '  Retorne.'
+    'To teste an tipo:',
+    '  Se the tipo não puder ser reduzido into "lista" using the nome do tipo primitivo, retorne.',
+    '  Exit.'
   ].join('\n'));
   const predicate = parsed.routines.find(routine =>
     routine.isBooleanFunction
@@ -1885,23 +1885,23 @@ test('resolves boolean conditions with a trailing routine-name suffix', () => {
   assert.equal(predicate?.parameters[1].type.normalizedName, 'string');
   assert.equal(
     predicate?.trailingNameSuffix,
-    'usando o nome do tipo primitivo'
+    'using the nome do tipo primitivo'
   );
   assert.equal(conditional?.target, predicate);
   assert.deepEqual(
     conditional?.conditionArguments.map(argument => argument.name),
-    ['o tipo', '"lista"']
+    ['the tipo', '"lista"']
   );
 });
 
 test('resolves boolean conditions with plural partitive arguments', () => {
   const parsed = parseTypeDeclarations([
-    'Um elemento é uma estrutura.',
-    'Função para que se determine se alguns dentre uns elementos são válidos:',
+    'An elemento is an record.',
+    'To decide if alguns dentre uns elementos are válidos:',
     '  Diga sim.',
-    'Rotina para que se teste uns elementos:',
+    'To teste uns elementos:',
     '  Se alguns dentre os elementos forem válidos, retorne.',
-    '  Retorne.'
+    '  Exit.'
   ].join('\n'));
   const predicate = parsed.routines.find(routine =>
     routine.isBooleanFunction
@@ -1921,10 +1921,10 @@ test('resolves boolean conditions with plural partitive arguments', () => {
 
 test('does not split conditional conditions at commas inside string literals', () => {
   const parsed = parseTypeDeclarations([
-    'Uma string é uma estrutura.',
-    'Função para que se determine se uma string é uma string denominada outra:',
+    'An string is an record.',
+    'To decide if an string is an string denominada outra:',
     '  Diga sim.',
-    'Função para que se determine se uma string está vazia:',
+    'To decide if an string está vazia:',
     '  Se a string for ",", diga sim.',
     '  Diga não.'
   ].join('\n'));
@@ -1943,13 +1943,13 @@ test('does not split conditional conditions at commas inside string literals', (
 
 test('declares locals introduced by indefinite articles in boolean conditions', () => {
   const source = [
-    'Um sinalizador é uma estrutura.',
-    'Função para que se determine se um sinalizador está ativo:',
+    'An sinalizador is an record.',
+    'To decide if an sinalizador está ativo:',
     '  Diga sim.',
-    'Rotina para que se ative um sinalizador:',
-    '  Retorne.',
-    'Rotina para que se teste:',
-    '  Se um sinalizador estiver ativo, ative o sinalizador.'
+    'To ative an sinalizador:',
+    '  Exit.',
+    'To teste:',
+    '  Se an sinalizador estiver ativo, ative the sinalizador.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -1977,13 +1977,13 @@ test('declares locals introduced by indefinite articles in boolean conditions', 
 
 test('resolves boolean condition contractions as parameter separators', () => {
   const source = [
-    'Um posicionamento é uma estrutura.',
-    'Um cursor de texto é um posicionamento.',
-    'Uma caixa de texto é uma estrutura com um cursor de texto.',
-    'Função para que se determine se o cursor de texto de uma caixa de texto está sobre a última linha reta:',
+    'An posicionamento is an record.',
+    'An cursor de texto is an posicionamento.',
+    'An caixa de texto is an record with an cursor de texto.',
+    'To decide if the cursor de texto de an caixa de texto está sobre a última linha reta:',
     '  Diga sim.',
-    'Rotina para que se teste usando uma caixa de texto:',
-    '  Se o cursor de texto dessa caixa de texto estiver sobre a última linha reta, retorne.'
+    'To teste using an caixa de texto:',
+    '  Se the cursor de texto dessa caixa de texto estiver sobre a última linha reta, retorne.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -2008,25 +2008,25 @@ test('resolves boolean condition contractions as parameter separators', () => {
 
 test('infers a local variable from a contracted type in an assignment destination', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Um byte é uma estrutura.',
-    'Um ponteiro é uma estrutura com 4 bytes.',
-    'Um caractere inicial é um ponteiro para um byte.',
-    'Um caractere final é um ponteiro para um byte.',
-    'Uma string é uma estrutura com um caractere inicial e um caractere final.',
-    'Um subtexto é uma string.',
-    'A string é uma string.',
-    'Função para que se determine se um ponteiro é maior do que um segundo ponteiro:',
+    'An número is an record.',
+    'An byte is an record.',
+    'An pointer is an record with 4 bytes.',
+    'An caractere inicial is an pointer into an byte.',
+    'An caractere final is an pointer into an byte.',
+    'An string is an record with an caractere inicial and an caractere final.',
+    'An subtexto is an string.',
+    'A string is an string.',
+    'To decide if an pointer is maior do que an segundo pointer:',
     '  Diga sim.',
-    'Função para que se determine se uma string é uma segunda string (comparação de caracteres acentuados):',
+    'To decide if an string is an segunda string (comparação de caracteres acentuados):',
     '  Diga sim.',
-    'Rotina para que se mova uma string usando um número:',
-    '  Retorne.',
-    'Rotina para que se teste (wrapped caixa de texto):',
-    '  Atribua o caractere inicial desta string mais 1 ao caractere inicial dum subtexto.',
-    '  Se o caractere final deste subtexto for maior do que o caractere final desta string, retorne.',
-    '  Se o subtexto for a string (comparação de caracteres acentuados), retorne.',
-    '  Mova o subtexto usando 1.'
+    'To mova an string using an número:',
+    '  Exit.',
+    'To teste (wrapped caixa de texto):',
+    '  Put the caractere inicial desta string plus 1 ao caractere inicial dum subtexto.',
+    '  Se the caractere final deste subtexto for maior do que the caractere final desta string, retorne.',
+    '  Se the subtexto for a string (comparação de caracteres acentuados), retorne.',
+    '  Mova the subtexto using 1.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -2042,41 +2042,41 @@ test('infers a local variable from a contracted type in an assignment destinatio
     caller.conditionals.map(conditional =>
       conditional.target?.parameters.map(parameter => parameter.type.normalizedName)
     ),
-    [['ponteiro', 'ponteiro'], ['string', 'string']]
+    [['pointer', 'pointer'], ['string', 'string']]
   );
   assert.equal(caller.calls.at(-1).target?.name.normalizedName, 'mova');
 });
 
 test('resolves all arithmetic operators for pointer and numeric operands', () => {
   const header = [
-    'Um ponteiro é uma estrutura.',
-    'Um pbyte é um ponteiro para um byte.',
-    'Um pnúmero é um ponteiro para um número.',
-    'Um ponteiro derivado de byte é um pbyte.',
-    'Um ponteiro derivado de número é um pnúmero.',
-    'Um número é uma estrutura.',
-    'Um twip é um número.',
-    'Uma quantidade de caracteres é uns twips.',
-    'Uma fração é um número.',
-    'Um octeto é um byte.',
-    'Rotina para que se use um ponteiro: Retorne.',
-    'Rotina para que se use um byte: Retorne.',
-    'Rotina para que se use um número: Retorne.',
-    'Rotina para que se use uma fração: Retorne.',
-    'Rotina para que se teste um ponteiro derivado de byte denominado ponteiro de bytes e um ponteiro derivado de número denominado ponteiro de números e um octeto denominado byte e uma quantidade de caracteres denominada número:'
+    'An pointer is an record.',
+    'An pbyte is an pointer into an byte.',
+    'An pnúmero is an pointer into an número.',
+    'An pointer derivado de byte is an pbyte.',
+    'An pointer derivado de número is an pnúmero.',
+    'An número is an record.',
+    'An twip is an número.',
+    'An quantidade de caracteres is uns twips.',
+    'An fraction is an número.',
+    'An octeto is an byte.',
+    'To use an pointer: Exit.',
+    'To use an byte: Exit.',
+    'To use an número: Exit.',
+    'To use an fraction: Exit.',
+    'To teste an pointer derivado de byte called pointer de bytes and an pointer derivado de número called pointer de números and an octeto called byte and an quantidade de caracteres denominada número:'
   ];
   const pairs = [
-    ['o ponteiro de bytes', 'o ponteiro de números', 'ponteiro'],
-    ['o ponteiro de bytes', 'o número', 'ponteiro'],
-    ['o número', 'o ponteiro de bytes', 'ponteiro'],
-    ['o ponteiro de bytes', 'o byte', 'ponteiro'],
-    ['o byte', 'o ponteiro de bytes', 'ponteiro'],
-    ['o byte', 'o número', 'número'],
-    ['o número', 'o byte', 'número'],
-    ['o byte', 'o byte', 'byte'],
-    ['o número', 'o número', 'número']
+    ['the pointer de bytes', 'the pointer de números', 'pointer'],
+    ['the pointer de bytes', 'the número', 'pointer'],
+    ['the número', 'the pointer de bytes', 'pointer'],
+    ['the pointer de bytes', 'the byte', 'pointer'],
+    ['the byte', 'the pointer de bytes', 'pointer'],
+    ['the byte', 'the número', 'número'],
+    ['the número', 'the byte', 'número'],
+    ['the byte', 'the byte', 'byte'],
+    ['the número', 'the número', 'número']
   ];
-  const operators = ['mais', 'menos', 'vezes', 'dividido por'];
+  const operators = ['plus', 'minus', 'times', 'divided by'];
   const calls = pairs.flatMap(([left, right]) =>
     operators.map(operator =>
       `  Use ${left} ${operator} ${right}.`
@@ -2092,38 +2092,38 @@ test('resolves all arithmetic operators for pointer and numeric operands', () =>
   assert.equal(caller?.calls.length, pairs.length * operators.length);
   assert.ok(caller?.calls.every(call => call.target?.name.normalizedName === 'use'));
   const resultCategories = caller?.calls.map(call =>
-    call.target?.parameters[0].type.name === 'ponteiro'
-      ? 'ponteiro'
+    call.target?.parameters[0].type.name === 'pointer'
+      ? 'pointer'
       : 'numeric'
   );
   assert.deepEqual(
     resultCategories,
     pairs.flatMap(([, , resultType]) =>
-      operators.map(() => resultType === 'ponteiro' ? 'ponteiro' : 'numeric')
+      operators.map(() => resultType === 'pointer' ? 'pointer' : 'numeric')
     )
   );
 });
 
 test('resolves scalar units in compound arithmetic routine arguments', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Um twip é um número.',
-    'Um pixel são 15 twips.',
-    'Um px são 15 twips.',
-    'Uma coordenada é uns twips.',
-    'Um par de números é uma estrutura com',
-    '  Um número denominado número X e',
-    '  Um número denominado número Y.',
-    'Uma localização é um par de números com',
-    '  Uma coordenada denominada coordenada X e',
-    '  Uma coordenada denominada coordenada Y.',
-    'Rotina para que se multiplique um par de números por um número:',
-    '  Retorne.',
-    'Rotina para que se adicione um número para um segundo número:',
-    '  Retorne.',
-    'Rotina para que se teste uma localização denominada centro e uma segunda localização:',
+    'An número is an record.',
+    'An twip is an número.',
+    'An pixel are 15 twips.',
+    'An px are 15 twips.',
+    'An coordenada is uns twips.',
+    'An par de números is an record with',
+    '  An número called número X and',
+    '  An número called número Y.',
+    'An localização is an par de números with',
+    '  An coordenada denominada coordenada X and',
+    '  An coordenada denominada coordenada Y.',
+    'To multiplique an par de números por an número:',
+    '  Exit.',
+    'To adicione an número into an segundo número:',
+    '  Exit.',
+    'To teste an localização denominada centro and an segunda localização:',
     '  Multiplique a segunda localização por 24 px.',
-    '  Adicione a coordenada X deste centro menos 299 pixels para a coordenada X desta segunda localização.'
+    '  Adicione a coordenada X deste centro minus 299 pixels into a coordenada X desta segunda localização.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -2139,14 +2139,14 @@ test('resolves scalar units in compound arithmetic routine arguments', () => {
 
 test('preserves a scalar quantity type when divided by a unitless number', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Um twip é um número.',
-    'Uma quantidade de twips é uns twips.',
-    'Os twips são uns twips.',
-    'Rotina para que se mova uns twips:',
-    '  Retorne.',
-    'Rotina para que se teste:',
-    '  Mova os twips dividido por 8.'
+    'An número is an record.',
+    'An twip is an número.',
+    'An quantidade de twips is uns twips.',
+    'Os twips are uns twips.',
+    'To mova uns twips:',
+    '  Exit.',
+    'To teste:',
+    '  Mova os twips divided by 8.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -2161,19 +2161,19 @@ test('preserves a scalar quantity type when divided by a unitless number', () =>
 
 test('preserves a scalar unit when multiplied by a fractional literal', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Um twip é um número.',
-    'Uma largura é uns twips.',
-    'Uma quantidade de caracteres é uns twips.',
-    'Uma fração é uma estrutura com um número denominado numerador e um número denominado denominador.',
-    'Uma caixa é uma estrutura.',
-    'Rotina para que se escolha aleatoriamente um número entre um segundo número e um terceiro número:',
-    '  Retorne.',
-    'Função para que se atribua a largura duma caixa para uma largura:',
-    '  Retorne.',
-    'Rotina para que se mova uma caixa perto da esquerda de uma segunda caixa:',
-    '  Escolha aleatoriamente uma quantidade de caracteres entre 0 e a largura desta caixa vezes 3/4.',
-    '  Escolha aleatoriamente uma quantidade de caracteres entre 0 e 3/4 vezes a largura desta caixa.'
+    'An número is an record.',
+    'An twip is an número.',
+    'An largura is uns twips.',
+    'An quantidade de caracteres is uns twips.',
+    'An fraction is an record with an número called numerador and an número called denominador.',
+    'An caixa is an record.',
+    'To escolha aleatoriamente an número entre an segundo número and an terceiro número:',
+    '  Exit.',
+    'To put a largura duma caixa into an largura:',
+    '  Exit.',
+    'To mova an caixa perto da esquerda de an segunda caixa:',
+    '  Escolha aleatoriamente an quantidade de caracteres entre 0 and a largura desta caixa times 3/4.',
+    '  Escolha aleatoriamente an quantidade de caracteres entre 0 and 3/4 times a largura desta caixa.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -2192,12 +2192,12 @@ test('preserves a scalar unit when multiplied by a fractional literal', () => {
     [
       'quantidade de caracteres',
       '0',
-      'a largura desta caixa vezes 3/4'
+      'a largura desta caixa times 3/4'
     ],
     [
       'quantidade de caracteres',
       '0',
-      '3/4 vezes a largura desta caixa'
+      '3/4 times a largura desta caixa'
     ]
   ]);
   assert.ok(calls.every(call =>
@@ -2209,14 +2209,14 @@ test('preserves a scalar unit when multiplied by a fractional literal', () => {
 
 test('resolves divided scalar arguments after contracted definite articles', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Um twip é um número.',
-    'Uma quantidade de twips é uns twips.',
-    'Uma caixa é uma estrutura com um número denominado coordenada X.',
-    'Rotina para que se encolha uma caixa por uns twips:',
-    '  Retorne.',
-    'Rotina para que se teste uma caixa e uns twips:',
-    '  Encolha a caixa pelos twips dividido por 2.'
+    'An número is an record.',
+    'An twip is an número.',
+    'An quantidade de twips is uns twips.',
+    'An caixa is an record with an número called coordenada X.',
+    'To encolha an caixa por uns twips:',
+    '  Exit.',
+    'To teste an caixa and uns twips:',
+    '  Encolha a caixa pelos twips divided by 2.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -2228,22 +2228,22 @@ test('resolves divided scalar arguments after contracted definite articles', () 
   assert.equal(call?.target?.name.normalizedName, 'encolha');
   assert.deepEqual(call?.arguments.map(argument => argument.name), [
     'a caixa',
-    'twips dividido por 2'
+    'twips divided by 2'
   ]);
 });
 
 test('splits routine arguments at a typed parameter with no separator word', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Uma linha reta é uma estrutura.',
-    'Uma linha reta horizontal é uma linha reta.',
-    'Uma caixa é uma estrutura com um número.',
-    'Uma fração é uma estrutura.',
-    'Rotina para que se faça uma linha reta através de uma caixa uma fração no caminho para cima desde a base;',
-    'Rotina para que se imagine uma linha reta através de uma caixa uma fração no caminho para cima desde a base:',
-    '  Retorne.',
-    'Rotina para que se teste usando uma linha reta horizontal e uma caixa e uma fração:',
-    '  Imagine a linha reta horizontal através dessa caixa a fração no caminho para cima desde a base.'
+    'An número is an record.',
+    'An linha reta is an record.',
+    'An linha reta horizontal is an linha reta.',
+    'An caixa is an record with an número.',
+    'An fraction is an record.',
+    'To faça an linha reta através de an caixa an fraction no caminho into cima desde a base;',
+    'To imagine an linha reta através de an caixa an fraction no caminho into cima desde a base:',
+    '  Exit.',
+    'To teste using an linha reta horizontal and an caixa and an fraction:',
+    '  Imagine a linha reta horizontal através dessa caixa a fraction no caminho into cima desde a base.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine => routine.calls.length > 0);
@@ -2254,25 +2254,25 @@ test('splits routine arguments at a typed parameter with no separator word', () 
   assert.deepEqual(call?.arguments.map(argument => argument.name), [
     'a linha reta horizontal',
     'caixa',
-    'a fração'
+    'a fraction'
   ]);
 });
 
 test('resolves scalar units passed to numeric structure parameters across files', () => {
   const typeSource = [
-    'Um número é uma estrutura.',
-    'Um twip é um número.',
-    'Um pixel são 15 twips.'
+    'An número is an record.',
+    'An twip is an número.',
+    'An pixel are 15 twips.'
   ].join('\n');
   const routineSource = [
-    'Uma caixa é uma estrutura.',
-    'Rotina para que se encolha uma caixa uns números denominados twips:',
-    '  Retorne.'
+    'An caixa is an record.',
+    'To encolha an caixa uns números denominados twips:',
+    '  Exit.'
   ].join('\n');
   const callerSource = [
-    'Rotina para que se teste com uma caixa denominada caixa:',
+    'To teste with an caixa denominada caixa:',
     '  Encolha a caixa 1 pixel.',
-    '  Retorne.'
+    '  Exit.'
   ].join('\n');
   const baseParseOptions = {
     resolveRoutineCalls: false,
@@ -2308,14 +2308,14 @@ test('resolves scalar units passed to numeric structure parameters across files'
 
 test('resolves preserved original parameter names with the original parameter type', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Um ponto osmosiano é um número.',
-    'Uma orientação é uns pontos osmosianos.',
-    'Um deslocamento vertical é um número.',
-    'Um deslocamento horizontal é um número.',
-    'Rotina para que se normalize uma orientação:',
-    '  Retorne.',
-    'Rotina para que se obtenha um deslocamento vertical e um deslocamento horizontal usando uma orientação denominada orientação:',
+    'An número is an record.',
+    'An ponto osmosiano is an número.',
+    'An orientação is uns pontos osmosianos.',
+    'An deslocamento vertical is an número.',
+    'An deslocamento horizontal is an número.',
+    'To normalize an orientação:',
+    '  Exit.',
+    'To obtenha an deslocamento vertical and an deslocamento horizontal using an orientação denominada orientação:',
     '  Preserve a orientação.',
     '  Normalize a orientação.',
     '  Normalize a orientação original.'
@@ -2356,17 +2356,17 @@ test('resolves preserved original parameter names with the original parameter ty
 
 test('preserves a shared scalar scale through multiplication and division', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Um twip é um número.',
-    'Uma coordenada é uns twips.',
-    'Um deslocamento horizontal é um número.',
-    'A coordenada é uma coordenada.',
-    'O deslocamento horizontal é um deslocamento horizontal.',
-    'Os twips são uns twips.',
-    'Rotina para que se adicione um número para um segundo número:',
-    '  Retorne.',
-    'Rotina para que se teste:',
-    '  Adicione o deslocamento horizontal vezes os twips dividido por 10000 para a coordenada.'
+    'An número is an record.',
+    'An twip is an número.',
+    'An coordenada is uns twips.',
+    'An deslocamento horizontal is an número.',
+    'A coordenada is an coordenada.',
+    'The deslocamento horizontal is an deslocamento horizontal.',
+    'Os twips are uns twips.',
+    'To adicione an número into an segundo número:',
+    '  Exit.',
+    'To teste:',
+    '  Adicione the deslocamento horizontal times os twips divided by 10000 into a coordenada.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -2379,7 +2379,7 @@ test('preserves a shared scalar scale through multiplication and division', () =
   assert.deepEqual(
     call.arguments.map(argument => argument.name),
     [
-      'o deslocamento horizontal vezes os twips dividido por 10000',
+      'the deslocamento horizontal times os twips divided by 10000',
       'a coordenada'
     ]
   );
@@ -2387,16 +2387,16 @@ test('preserves a shared scalar scale through multiplication and division', () =
 
 test('matches trailing suffixes from alternate routine headers', () => {
   const source = [
-    'Um ponteiro é uma estrutura.',
-    'Um número é uma estrutura.',
-    'Uma contagem é um número.',
-    'Uma quantidade de bytes é uma contagem.',
-    'Rotina para que se arredonde um número para cima usando a potência imediata de dois;',
-    'Rotina para que se arredonde um número para cima usando a próxima potência de dois;',
-    'Rotina para que se arredonde um número para cima usando a potência de dois:',
-    '  Retorne.',
-    'Rotina para que se associe um ponteiro usando uma quantidade de bytes:',
-    '  Arredonde a quantidade de bytes para cima usando a próxima potência de dois.'
+    'An pointer is an record.',
+    'An número is an record.',
+    'An contagem is an número.',
+    'An quantidade de bytes is an contagem.',
+    'To arredonde an número into cima using a potência imediata de dois;',
+    'To arredonde an número into cima using a próxima potência de dois;',
+    'To arredonde an número into cima using a potência de dois:',
+    '  Exit.',
+    'To associe an pointer using an quantidade de bytes:',
+    '  Arredonde a quantidade de bytes into cima using a próxima potência de dois.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine => routine.name.name === 'associe');
@@ -2413,17 +2413,17 @@ test('matches trailing suffixes from alternate routine headers', () => {
 
 test('resolves null checks on a computed field owner through pointer overloads', () => {
   const source = [
-    'Um ponteiro é uma estrutura.',
-    'Uma lista é um ponteiro para uma lista estruturada.',
-    'Uma lista estruturada é uma estrutura.',
-    'Uma caixa de texto é uma lista.',
-    'Um número é uma estrutura.',
-    'Uma malha quadriculada é uma estrutura.',
-    'Função para que se determine se um ponteiro é um número;',
-    'Função para que se determine se um ponteiro é um segundo ponteiro;',
-    'Função para que se determine se um número é um segundo número:',
+    'An pointer is an record.',
+    'An lista is an pointer into an lista estruturada.',
+    'An lista estruturada is an record.',
+    'An caixa de texto is an lista.',
+    'An número is an record.',
+    'An malha quadriculada is an record.',
+    'To decide if an pointer is an número;',
+    'To decide if an pointer is an segundo pointer;',
+    'To decide if an número is an segundo número:',
     '  Diga sim.',
-    'Rotina para que se atribua a malha quadriculada duma caixa de texto para uma malha quadriculada:',
+    'To atribua a malha quadriculada duma caixa de texto into an malha quadriculada:',
     '  Se a caixa de texto for inexistente, retorne.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
@@ -2433,7 +2433,7 @@ test('resolves null checks on a computed field owner through pointer overloads',
   const conditional = computedFieldRoutine?.conditionals[0];
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(conditional?.target?.name.name, 'é ');
+  assert.equal(conditional?.target?.name.name, 'is ');
   assert.deepEqual(
     conditional?.conditionArguments.map(argument => argument.name),
     ['a caixa de texto', 'inexistente']
@@ -2442,20 +2442,20 @@ test('resolves null checks on a computed field owner through pointer overloads',
 
 test('keeps contracted division by computed fields inside routine arguments', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Um par de números é uma estrutura com',
-    '  Um número denominado número X e',
-    '  Um número denominado número Y.',
-    'Uma localização é um par de números.',
-    'Uma origem é uma localização.',
-    'Uma caixa de texto é uma estrutura.',
-    'Uma malha quadriculada é um par de números.',
-    'Função para que se atribua a origem duma caixa de texto para uma localização: Retorne.',
-    'Função para que se atribua a malha quadriculada duma caixa de texto para uma malha quadriculada: Retorne.',
-    'Rotina para que se atribua um par de números para um segundo par de números: Retorne.',
-    'Rotina para que se atualize uma caixa de texto:',
-    '  Atribua a origem desta caixa de texto dividido pela malha quadriculada desta caixa de texto para um par de números.',
-    '  Atribua a origem desta caixa de texto dividido por a malha quadriculada desta caixa de texto para um par de números.'
+    'An número is an record.',
+    'An par de números is an record with',
+    '  An número called número X and',
+    '  An número called número Y.',
+    'An localização is an par de números.',
+    'An origem is an localização.',
+    'An caixa de texto is an record.',
+    'An malha quadriculada is an par de números.',
+    'To put a origem duma caixa de texto into an localização: Exit.',
+    'To put a malha quadriculada duma caixa de texto into an malha quadriculada: Exit.',
+    'To atribua an par de números into an segundo par de números: Exit.',
+    'To atualize an caixa de texto:',
+    '  Put a origem desta caixa de texto dividided by the malha quadriculada desta caixa de texto into an par de números.',
+    '  Put a origem desta caixa de texto dividided by the malha quadriculada desta caixa de texto into an par de números.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine => routine.name.name === 'atualize');
@@ -2467,11 +2467,11 @@ test('keeps contracted division by computed fields inside routine arguments', ()
     calls.map(call => call.arguments.map(argument => argument.name)),
     [
       [
-        'a origem desta caixa de texto dividido pela malha quadriculada desta caixa de texto',
+        'a origem desta caixa de texto dividided by the malha quadriculada desta caixa de texto',
         'par de números'
       ],
       [
-        'a origem desta caixa de texto dividido por a malha quadriculada desta caixa de texto',
+        'a origem desta caixa de texto dividided by the malha quadriculada desta caixa de texto',
         'par de números'
       ]
     ]
@@ -2483,15 +2483,15 @@ test('keeps contracted division by computed fields inside routine arguments', ()
 
 test('caches repeated overload argument analysis without changing resolution', () => {
   const source = [
-    'Um número é um byte.',
-    'O valor é um byte.',
-    'Rotina para que se some um byte:',
-    '  Retorne.',
-    'Rotina para que se some um número:',
-    '  Retorne.',
-    'Rotina para que se teste:',
-    '  Some o valor mais 2.',
-    '  Retorne.'
+    'An número is an byte.',
+    'The valor is an byte.',
+    'To some an byte:',
+    '  Exit.',
+    'To some an número:',
+    '  Exit.',
+    'To teste:',
+    '  Some the valor plus 2.',
+    '  Exit.'
   ].join('\n');
   let metrics;
   let baselineMetrics;
@@ -2556,14 +2556,14 @@ test('caches repeated overload argument analysis without changing resolution', (
 
 test('tries the longest routine name first without changing overload resolution', () => {
   const source = [
-    'Um número é um byte.',
-    'Rotina para que se pinte um byte:',
-    '  Retorne.',
-    'Rotina para que se pinte e preencha um byte com um número:',
-    '  Retorne.',
-    'Rotina para que se teste:',
-    '  Pinte e preencha 1 com 2.',
-    '  Retorne.'
+    'An número is an byte.',
+    'To pinte an byte:',
+    '  Exit.',
+    'To pinte and preencha an byte with an número:',
+    '  Exit.',
+    'To teste:',
+    '  Pinte and preencha 1 with 2.',
+    '  Exit.'
   ].join('\n');
   let optimizedMetrics;
   let completeMetrics;
@@ -2586,21 +2586,21 @@ test('tries the longest routine name first without changing overload resolution'
 
   assert.deepEqual(optimized.routines, complete.routines);
   assert.deepEqual(optimized.diagnostics, complete.diagnostics);
-  assert.equal(call.target.name.name, 'pinte e preencha');
+  assert.equal(call.target.name.name, 'pinte and preencha');
   assert.equal(optimizedCallProfile.candidatesExamined, 1);
   assert.equal(completeCallProfile.candidatesExamined, 2);
 });
 
 test('falls back to shorter routine names when the most specific match fails', () => {
   const source = [
-    'Um número é um byte.',
-    'Rotina para que se pinte um número:',
-    '  Retorne.',
-    'Rotina para que se pinte e preencha um byte com um número:',
-    '  Retorne.',
-    'Rotina para que se teste:',
-    '  Pinte e preencha 1.',
-    '  Retorne.'
+    'An número is an byte.',
+    'To pinte an número:',
+    '  Exit.',
+    'To pinte and preencha an byte with an número:',
+    '  Exit.',
+    'To teste:',
+    '  Pinte and preencha 1.',
+    '  Exit.'
   ].join('\n');
   let optimizedMetrics;
   let completeMetrics;
@@ -2630,16 +2630,16 @@ test('falls back to shorter routine names when the most specific match fails', (
 
 test('resolves a complete no-argument routine name before similar overloads', () => {
   const source = [
-    'Um número é um byte.',
-    'Rotina para que se pinte um byte:',
-    '  Retorne.',
-    'Rotina para que se pinte um número:',
-    '  Retorne.',
-    'Rotina para que se pinte o Y maiúsculo:',
-    '  Retorne.',
-    'Rotina para que se teste:',
-    '  Pinte o Y maiúsculo.',
-    '  Retorne.'
+    'An número is an byte.',
+    'To pinte an byte:',
+    '  Exit.',
+    'To pinte an número:',
+    '  Exit.',
+    'To pinte the Y maiúsculo:',
+    '  Exit.',
+    'To teste:',
+    '  Pinte the Y maiúsculo.',
+    '  Exit.'
   ].join('\n');
   let optimizedMetrics;
   let completeMetrics;
@@ -2657,7 +2657,7 @@ test('resolves a complete no-argument routine name before similar overloads', ()
 
   assert.deepEqual(optimized.routines, complete.routines);
   assert.deepEqual(optimized.diagnostics, complete.diagnostics);
-  assert.equal(optimized.routines[3].calls[0].target.name.name, 'pinte o Y maiúsculo');
+  assert.equal(optimized.routines[3].calls[0].target.name.name, 'pinte the Y maiúsculo');
   assert.equal(
     optimizedMetrics.routineResolutionProfile.slowestCalls[0].candidatesExamined,
     1
@@ -2670,11 +2670,11 @@ test('resolves a complete no-argument routine name before similar overloads', ()
 
 test('prefers a complete literal header over a compatible parameter overload', () => {
   const source = [
-    'A letra y é um byte.',
-    'para que se faça algo:',
+    'A letra y is an byte.',
+    'into que se faça algo:',
     '  Pinte a letra y.',
-    'para que se pinte um byte: retorne.',
-    'para que se pinte a letra y: retorne.'
+    'into que se pinte an byte: retorne.',
+    'into que se pinte a letra y: retorne.'
   ].join('\n');
   const optimized = parseTypeDeclarations(source);
   const complete = parseTypeDeclarations(
@@ -2693,18 +2693,18 @@ test('prefers a complete literal header over a compatible parameter overload', (
 
 test('prefers matching trailing routine-name suffixes for scalar calls', () => {
   const source = [
-    'Um número é um byte.',
-    'Uma unidade numérica é um número.',
-    'Um quadrado são 1440 unidades numéricas.',
-    'Rotina para que se pinte um byte: Retorne.',
-    'Rotina para que se pinte uns quadrados: Retorne.',
-    'Rotina para que se pinte uns quadrados diagonal: Retorne.',
-    'Rotina para que se pinte uns quadrados na diagonal: Retorne.',
-    'Rotina para que se teste:',
+    'An número is an byte.',
+    'An unidade numérica is an número.',
+    'An quadrado are 1440 unidades numéricas.',
+    'To pinte an byte: Exit.',
+    'To pinte uns quadrados: Exit.',
+    'To pinte uns quadrados diagonal: Exit.',
+    'To pinte uns quadrados na diagonal: Exit.',
+    'To teste:',
     '  Pinte 1 quadrado na diagonal.',
     '  Pinte 2 quadrados na diagonal.',
     '  Pinte 1/2 quadrado na diagonal.',
-    '  Retorne.'
+    '  Exit.'
   ].join('\n');
   let optimizedMetrics;
   let completeMetrics;
@@ -2747,19 +2747,19 @@ test('prefers matching trailing routine-name suffixes for scalar calls', () => {
 
 test('filters scalar literal overloads by type before candidate evaluation', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Uma unidade numérica é um número.',
-    'Um quadrado são 1440 unidades numéricas.',
-    'Uma caixa é uma estrutura.',
-    'Rotina para que se pinte um byte: Retorne.',
-    'Rotina para que se pinte uma caixa: Retorne.',
-    'Rotina para que se pinte um número: Retorne.',
-    'Rotina para que se pinte um quadrado: Retorne.',
-    'Rotina para que se pinte uns quadrados: Retorne.',
-    'Rotina para que se pinte uns quadrados na diagonal: Retorne.',
-    'Rotina para que se teste:',
+    'An número is an record.',
+    'An unidade numérica is an número.',
+    'An quadrado are 1440 unidades numéricas.',
+    'An caixa is an record.',
+    'To pinte an byte: Exit.',
+    'To pinte an caixa: Exit.',
+    'To pinte an número: Exit.',
+    'To pinte an quadrado: Exit.',
+    'To pinte uns quadrados: Exit.',
+    'To pinte uns quadrados na diagonal: Exit.',
+    'To teste:',
     '  Pinte 1 quadrado.',
-    '  Retorne.'
+    '  Exit.'
   ].join('\n');
   let optimizedMetrics;
   let completeMetrics;
@@ -2791,15 +2791,15 @@ test('filters scalar literal overloads by type before candidate evaluation', () 
 
 test('falls back when a matching trailing routine-name suffix has incompatible arguments', () => {
   const source = [
-    'Um número é um byte.',
-    'Uma unidade numérica é um número.',
-    'Um quadrado são 1440 unidades numéricas.',
-    'Uma string é uma estrutura.',
-    'Rotina para que se pinte uns quadrados: Retorne.',
-    'Rotina para que se pinte uma string na diagonal: Retorne.',
-    'Rotina para que se teste:',
+    'An número is an byte.',
+    'An unidade numérica is an número.',
+    'An quadrado are 1440 unidades numéricas.',
+    'An string is an record.',
+    'To pinte uns quadrados: Exit.',
+    'To pinte an string na diagonal: Exit.',
+    'To teste:',
     '  Pinte 1 quadrado na diagonal.',
-    '  Retorne.'
+    '  Exit.'
   ].join('\n');
   let metrics;
   const parsed = parseTypeDeclarations(
@@ -2817,16 +2817,16 @@ test('falls back when a matching trailing routine-name suffix has incompatible a
 
 test('uses literal types to skip incompatible single-parameter overloads', () => {
   const source = [
-    'Uma string é uma estrutura.',
-    'Um texto hexadecimal é uma estrutura.',
-    'Rotina para que se pinte um byte: Retorne.',
-    'Rotina para que se pinte uma string: Retorne.',
-    'Rotina para que se pinte um texto hexadecimal: Retorne.',
-    'Rotina para que se teste:',
+    'An string is an record.',
+    'An texto hexadecimal is an record.',
+    'To pinte an byte: Exit.',
+    'To pinte an string: Exit.',
+    'To pinte an texto hexadecimal: Exit.',
+    'To teste:',
     '  Pinte "João".',
     '  Pinte $c0de.',
     '  Pinte 123.',
-    '  Retorne.'
+    '  Exit.'
   ].join('\n');
   let optimizedMetrics;
   let completeMetrics;
@@ -2860,17 +2860,17 @@ test('uses literal types to skip incompatible single-parameter overloads', () =>
 
 test('does not match sibling scalar types when resolving routine overloads', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Uma luminosidade é um número.',
-    'Um brilho é uma luminosidade.',
-    'Um percentual é um número.',
-    'Uma cor é uma estrutura com uma luminosidade.',
-    'Rotina para que se escolha aleatoriamente um número entre um segundo número e um terceiro número:',
-    '  Retorne.',
-    'Rotina para que se escolha aleatoriamente uma luminosidade entre um percentual e um segundo percentual:',
-    '  Retorne.',
-    'Rotina para que se escolha aleatoriamente uma cor entre uma segunda cor e uma terceira cor:',
-    '  Escolha aleatoriamente a luminosidade desta cor entre a luminosidade desta segunda cor e a luminosidade desta terceira cor.'
+    'An número is an record.',
+    'An luminosidade is an número.',
+    'An brilho is an luminosidade.',
+    'An percentual is an número.',
+    'An cor is an record with an luminosidade.',
+    'To escolha aleatoriamente an número entre an segundo número and an terceiro número:',
+    '  Exit.',
+    'To escolha aleatoriamente an luminosidade entre an percentual and an segundo percentual:',
+    '  Exit.',
+    'To escolha aleatoriamente an cor entre an segunda cor and an terceira cor:',
+    '  Escolha aleatoriamente a luminosidade desta cor entre a luminosidade desta segunda cor and a luminosidade desta terceira cor.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -2889,12 +2889,12 @@ test('does not match sibling scalar types when resolving routine overloads', () 
 
 test('accepts a base-type number literal for a derived scalar but rejects base variables', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Uma contagem é um número.',
-    'Uma quantidade é um número.',
-    'para que se duplique uma contagem:',
-    '  Retorne.',
-    'para que se teste:',
+    'An número is an record.',
+    'An contagem is an número.',
+    'An quantidade is an número.',
+    'into que se duplique an contagem:',
+    '  Exit.',
+    'into que se teste:',
     '  Duplique 123.',
     '  Duplique a quantidade.'
   ].join('\n');
@@ -2915,14 +2915,14 @@ test('accepts a base-type number literal for a derived scalar but rejects base v
 
 test('filters incompatible literal arguments after splitting multi-parameter calls', () => {
   const source = [
-    'Uma string é uma estrutura.',
-    'Um texto hexadecimal é uma estrutura.',
-    'Rotina para que se combine uma string com um byte: Retorne.',
-    'Rotina para que se combine um byte com um texto hexadecimal: Retorne.',
-    'Rotina para que se combine uma string com um texto hexadecimal: Retorne.',
-    'Rotina para que se teste:',
-    '  Combine "João" com $c0de.',
-    '  Retorne.'
+    'An string is an record.',
+    'An texto hexadecimal is an record.',
+    'To combine an string with an byte: Exit.',
+    'To combine an byte with an texto hexadecimal: Exit.',
+    'To combine an string with an texto hexadecimal: Exit.',
+    'To teste:',
+    '  Combine "João" with $c0de.',
+    '  Exit.'
   ].join('\n');
   let optimizedMetrics;
   let completeMetrics;
@@ -2957,19 +2957,19 @@ test('filters incompatible literal arguments after splitting multi-parameter cal
 
 test('does not treat hexadecimal digits as routine argument separators', () => {
   const parsed = parseTypeDeclarations([
-    'Um texto hexadecimal é uma estrutura.',
-    'Um endereço é uma estrutura.',
-    'Um fragmento é uma estrutura.',
-    'O endereço é um endereço.',
-    'Rotina para que se acrescente um texto hexadecimal e um endereço para um fragmento:',
-    '  Retorne.',
-    'Rotina para que se teste com um fragmento:',
-    '  Acrescente $E8 e o endereço para o fragmento.',
-    '  Acrescente $e8 e o endereço para o fragmento.',
-    '  Retorne.'
+    'An texto hexadecimal is an record.',
+    'An endereço is an record.',
+    'An fragmento is an record.',
+    'The endereço is an endereço.',
+    'To acrescente an texto hexadecimal and an endereço into an fragmento:',
+    '  Exit.',
+    'To teste with an fragmento:',
+    '  Acrescente $E8 and the endereço into the fragmento.',
+    '  Acrescente $e8 and the endereço into the fragmento.',
+    '  Exit.'
   ].join('\n'));
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste com'
+    routine.name.normalizedName === 'teste with'
   );
 
   assert.deepEqual(parsed.diagnostics, []);
@@ -2980,20 +2980,20 @@ test('does not treat hexadecimal digits as routine argument separators', () => {
   assert.deepEqual(
     caller?.calls.map(call => call.arguments.map(argument => argument.name)),
     [
-      ['$E8', 'o endereço', 'o fragmento'],
-      ['$e8', 'o endereço', 'o fragmento']
+      ['$E8', 'the endereço', 'the fragmento'],
+      ['$e8', 'the endereço', 'the fragmento']
     ]
   );
 });
 
 test('tries a derived-type overload first and stops after an exact match', () => {
   const source = [
-    'Um caractere é um byte.',
-    'O x é um caractere.',
-    'para que se execute o programa:',
-    '  faça algo com o x.',
-    'para que se faça algo com um byte: retorne.',
-    'para que se faça algo com um caractere: retorne.'
+    'An caractere is an byte.',
+    'The x is an caractere.',
+    'into que se execute the programa:',
+    '  faça algo with the x.',
+    'into que se faça algo with an byte: retorne.',
+    'into que se faça algo with an caractere: retorne.'
   ].join('\n');
   let optimizedMetrics;
   let completeMetrics;
@@ -3023,8 +3023,8 @@ test('tries a derived-type overload first and stops after an exact match', () =>
   assert.equal(completeCall.candidatesExamined, 2);
 
   const fallbackSource = source.replace(
-    'O x é um caractere.',
-    'O x é um byte.'
+    'The x is an caractere.',
+    'The x is an byte.'
   );
   let fallbackMetrics;
   const fallback = parseTypeDeclarations(
@@ -3044,14 +3044,14 @@ test('tries a derived-type overload first and stops after an exact match', () =>
 
 test('rejects overloads with a different parameter order before resolving them', () => {
   const source = [
-    'O x é um byte.',
-    'O y é uma estrutura.',
-    'para que se faça algo:',
-    '  faça algo com o x e o y.',
-    '  faça algo com o y e o x.',
-    '  faça algo com o x e y e o y.',
-    'para que se faça algo com um byte e uma estrutura: retorne.',
-    'para que se faça algo com uma estrutura e um byte: retorne.'
+    'The x is an byte.',
+    'The y is an record.',
+    'into que se faça algo:',
+    '  faça algo with the x and the y.',
+    '  faça algo with the y and the x.',
+    '  faça algo with the x and y and the y.',
+    'into que se faça algo with an byte and an record: retorne.',
+    'into que se faça algo with an record and an byte: retorne.'
   ].join('\n');
   let optimizedMetrics;
   const optimized = parseTypeDeclarations(
@@ -3076,44 +3076,44 @@ test('rejects overloads with a different parameter order before resolving them',
     optimized.routines[0].calls.map(call =>
       call.target?.parameters.map(parameter => parameter.type.normalizedName)
     ),
-    [['byte', 'estrutura'], ['estrutura', 'byte'], undefined]
+    [['byte', 'record'], ['record', 'byte'], undefined]
   );
-  assert.equal(profileFor('faça algo com o x e o y').candidatesExamined, 1);
-  assert.equal(profileFor('faça algo com o y e o x').candidatesExamined, 1);
-  assert.equal(profileFor('faça algo com o x e y e o y').resolved, false);
+  assert.equal(profileFor('faça algo with the x and the y').candidatesExamined, 1);
+  assert.equal(profileFor('faça algo with the y and the x').candidatesExamined, 1);
+  assert.equal(profileFor('faça algo with the x and y and the y').resolved, false);
 });
 
 test('replays cached argument effects for expressions, fields, variables, and casts', () => {
   const source = [
-    'Uma cifra binária é um byte.',
-    'Uma cifra hexadecimal é um byte.',
-    'Uma posição é uma estrutura.',
-    'Uma localização é uma estrutura com Uma posição denominada posição X.',
-    'Um retângulo é uma estrutura com Uma posição denominada posição X1, Uma posição denominada posição X2.',
-    'Uma string é uma estrutura.',
-    'O usuário é uma string.',
-    'Rotina para que se receba um byte:',
-    '  Retorne.',
-    'Rotina para que se receba uma cifra binária:',
-    '  Retorne.',
-    'Rotina para que se receba uma cifra hexadecimal:',
-    '  Retorne.',
-    'Rotina para que se receba uma posição:',
-    '  Retorne.',
-    'Rotina para que se receba uma string:',
-    '  Retorne.',
-    'Função para que se atribua o centro dum retângulo para uma localização:',
-    '  Atribua a posição X1 deste retângulo mais a posição X2 deste retângulo à posição X desta localização.',
-    'Rotina para que se consuma uma localização:',
-    '  Retorne.',
-    'Rotina para que se teste com um retângulo e uma string:',
-    '  Receba a string tal como uma cifra binária.',
-    '  Receba a string tal qual uma cifra hexadecimal.',
+    'An cifra binária is an byte.',
+    'An cifra hexadecimal is an byte.',
+    'An posição is an record.',
+    'An localização is an record with An posição denominada posição X.',
+    'An retângulo is an record with An posição denominada posição X1, An posição denominada posição X2.',
+    'An string is an record.',
+    'The usuário is an string.',
+    'To receba an byte:',
+    '  Exit.',
+    'To receba an cifra binária:',
+    '  Exit.',
+    'To receba an cifra hexadecimal:',
+    '  Exit.',
+    'To receba an posição:',
+    '  Exit.',
+    'To receba an string:',
+    '  Exit.',
+    'To put the centro dum retângulo into an localização:',
+    '  Put a posição X1 deste retângulo plus a posição X2 deste retângulo à posição X desta localização.',
+    'To consuma an localização:',
+    '  Exit.',
+    'To teste with an retângulo and an string:',
+    '  Receba a string tal como an cifra binária.',
+    '  Receba a string tal qual an cifra hexadecimal.',
     '  Receba a string.',
-    '  Receba o usuário.',
+    '  Receba the usuário.',
     '  Receba a posição X1 deste retângulo.',
-    '  Consuma o centro deste retângulo.',
-    '  Retorne.'
+    '  Consuma the centro deste retângulo.',
+    '  Exit.'
   ].join('\n');
   let cachedMetrics;
   const cached = parseTypeDeclarations(
@@ -3155,27 +3155,27 @@ test('replays cached argument effects for expressions, fields, variables, and ca
 
 test('resolves inherited destination fields in arithmetic routine calls', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Uma altura é uns twips.',
-    'Um twip é um número.',
-    'Uma caixa é uma estrutura com',
-    '  Um número denominado coordenada Y1 e',
-    '  Um número denominado coordenada Y2.',
-    'Um TEXTMETRIC é uma estrutura com',
-    '  Um número denominado tmHeight.',
-    'Um par de números é uma estrutura com',
-    '  Um número denominado número X e',
-    '  Um número denominado número Y.',
-    'Um deslocamento de coordenadas é um par de números.',
-    'Rotina para que se atribua a altura duma caixa para uma altura:',
-    '  Retorne.',
-    'Rotina para que se adicione um número para um segundo número:',
-    '  Retorne.',
-    'Rotina para que se teste um deslocamento de coordenadas denominado deslocamento e uma caixa denominada caixa e um TEXTMETRIC denominado texto métrico:',
-    '  Adicione a altura desta caixa para o número Y deste deslocamento.',
-    '  Adicione a tmHeight deste texto métrico para o número Y deste deslocamento.',
-    '  Adicione a altura desta caixa menos a tmHeight deste texto métrico dividido por 2 para um número.',
-    '  Adicione a altura desta caixa menos a tmHeight deste texto métrico dividido por 2 para o número Y deste deslocamento.'
+    'An número is an record.',
+    'An altura is uns twips.',
+    'An twip is an número.',
+    'An caixa is an record with',
+    '  An número called coordenada Y1 and',
+    '  An número called coordenada Y2.',
+    'An TEXTMETRIC is an record with',
+    '  An número called tmHeight.',
+    'An par de números is an record with',
+    '  An número called número X and',
+    '  An número called número Y.',
+    'An deslocamento de coordenadas is an par de números.',
+    'To atribua a altura duma caixa into an altura:',
+    '  Exit.',
+    'To adicione an número into an segundo número:',
+    '  Exit.',
+    'To teste an deslocamento de coordenadas called deslocamento and an caixa denominada caixa and an TEXTMETRIC called texto métrico:',
+    '  Adicione a altura desta caixa into the número Y deste deslocamento.',
+    '  Adicione a tmHeight deste texto métrico into the número Y deste deslocamento.',
+    '  Adicione a altura desta caixa minus a tmHeight deste texto métrico divided by 2 into an número.',
+    '  Adicione a altura desta caixa minus a tmHeight deste texto métrico divided by 2 into the número Y deste deslocamento.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -3191,14 +3191,14 @@ test('resolves inherited destination fields in arithmetic routine calls', () => 
 
 test('preserves implicit definite article contexts across overload candidates', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Um par de números é uma estrutura com',
-    '  Um número denominado número X e',
-    '  Um número denominado número Y.',
-    'Rotina para que se multiplique um par de números por um segundo par de números:',
-    '  Multiplique o número X deste par de números pelo número X deste segundo par de números.',
-    '  Multiplique o número Y deste par de números pelo número Y deste segundo par de números.',
-    'Rotina para que se multiplique um número por um segundo número:',
+    'An número is an record.',
+    'An par de números is an record with',
+    '  An número called número X and',
+    '  An número called número Y.',
+    'To multiplique an par de números por an segundo par de números:',
+    '  Multiplique the número X deste par de números pelo número X deste segundo par de números.',
+    '  Multiplique the número Y deste par de números pelo número Y deste segundo par de números.',
+    'To multiplique an número por an segundo número:',
     '  Decodifique $8B8508000000.',
     '  Decodifique $8B00.',
     '  Decodifique $8B9D0C000000.',
@@ -3232,14 +3232,14 @@ test('preserves implicit definite article contexts across overload candidates', 
 
 test('replays cached undefined inference and ambiguous-field diagnostics once', () => {
   const undefinedSource = [
-    'Um número é um byte.',
-    'Rotina para que se receba um byte:',
-    '  Retorne.',
-    'Rotina para que se receba um número:',
-    '  Retorne.',
-    'Rotina para que se teste:',
-    '  Receba o valor ausente.',
-    '  Retorne.'
+    'An número is an byte.',
+    'To receba an byte:',
+    '  Exit.',
+    'To receba an número:',
+    '  Exit.',
+    'To teste:',
+    '  Receba the valor ausente.',
+    '  Exit.'
   ].join('\n');
   let undefinedMetrics;
   const cachedUndefined = parseTypeDeclarations(
@@ -3261,17 +3261,17 @@ test('replays cached undefined inference and ambiguous-field diagnostics once', 
   assert.equal(cachedUndefined.routines[2].calls[0].target, undefined);
 
   const ambiguousSource = [
-    'Uma posição é uma estrutura com um byte denominado valor.',
-    'Uma localização é uma estrutura com um byte denominado valor.',
-    'Uma caixa é uma estrutura com Uma posição denominada posição A e Uma localização denominada posição B.',
-    'A caixa global é uma caixa.',
-    'Rotina para que se receba um byte:',
-    '  Retorne.',
-    'Rotina para que se receba um número:',
-    '  Retorne.',
-    'Rotina para que se teste:',
-    '  Receba o valor desta caixa global.',
-    '  Retorne.'
+    'An posição is an record with an byte called valor.',
+    'An localização is an record with an byte called valor.',
+    'An caixa is an record with An posição denominada posição A and An localização denominada posição B.',
+    'A caixa global is an caixa.',
+    'To receba an byte:',
+    '  Exit.',
+    'To receba an número:',
+    '  Exit.',
+    'To teste:',
+    '  Receba the valor desta caixa global.',
+    '  Exit.'
   ].join('\n');
   const cachedAmbiguous = parseTypeDeclarations(ambiguousSource);
   const uncachedAmbiguous = parseTypeDeclarations(
@@ -3290,16 +3290,16 @@ test('replays cached undefined inference and ambiguous-field diagnostics once', 
 
 test('reports ambiguity between direct and nested structure fields', () => {
   const source = [
-    'Uma string é uma estrutura.',
-    'Uma pessoa é uma estrutura com',
-    '  Uma string denominada nome e',
-    '  Um pai.',
-    'Um pai é uma estrutura com',
-    '  Uma string denominada nome.',
-    'O cliente é uma pessoa.',
-    'para que se faça algo:',
-    '  Atribua "joão" para o nome deste cliente.',
-    'para que se atribua uma string para uma segunda string: retorne.'
+    'An string is an record.',
+    'An pessoa is an record with',
+    '  An string denominada nome and',
+    '  An pai.',
+    'An pai is an record with',
+    '  An string denominada nome.',
+    'The cliente is an pessoa.',
+    'into que se faça algo:',
+    '  Put "joão" into the nome deste cliente.',
+    'into que se atribua an string into an segunda string: retorne.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
 
@@ -3315,34 +3315,34 @@ test('chooses the first matching field when ambiguous fields have different type
     {
       name: 'types.plain',
       text: [
-        'Um número é uma estrutura.',
-        'Um byte é um número.',
-        'Uma string é uma estrutura.',
-        'Um pai é uma estrutura com',
-        '  Uma string denominada valor.',
-        'Uma pessoa é uma estrutura com',
-        '  Um byte denominado valor e',
-        '  Um pai.'
+        'An número is an record.',
+        'An byte is an número.',
+        'An string is an record.',
+        'An pai is an record with',
+        '  An string denominada valor.',
+        'An pessoa is an record with',
+        '  An byte called valor and',
+        '  An pai.'
       ].join('\n')
     },
     {
       name: 'variables.plain',
-      text: 'O cliente é uma pessoa.'
+      text: 'The cliente is an pessoa.'
     },
     {
       name: 'routines.plain',
       text: [
-        'Rotina para que se receba um byte:',
-        '  Retorne.',
-        'Rotina para que se receba uma string:',
-        '  Retorne.'
+        'To receba an byte:',
+        '  Exit.',
+        'To receba an string:',
+        '  Exit.'
       ].join('\n')
     },
     {
       name: 'caller.plain',
       text: [
-        'Rotina para que se teste:',
-        '  Receba o valor deste cliente.'
+        'To teste:',
+        '  Receba the valor deste cliente.'
       ].join('\n')
     }
   ];
@@ -3379,9 +3379,9 @@ test('chooses the first matching field when ambiguous fields have different type
 
 test('reuses unchanged declaration syntax and rebases all source ranges', () => {
   const source = [
-    'Um caractere é um byte.',
-    'Uma pessoa é uma estrutura com um byte denominado idade.',
-    'O usuário é uma pessoa.'
+    'An caractere is an byte.',
+    'An pessoa is an record with an byte called idade.',
+    'The usuário is an pessoa.'
   ].join('\n');
   const previous = parseTypeDeclarations(source);
   const shiftedSource = `\n${source}`;
@@ -3407,8 +3407,8 @@ test('reuses unchanged declaration syntax and rebases all source ranges', () => 
   );
 
   const changedSource = shiftedSource.replace(
-    'denominado idade',
-    'denominado anos'
+    'called idade',
+    'called anos'
   );
   const changedMetrics = {};
   const changed = parseTypeDeclarations(
@@ -3432,25 +3432,25 @@ test('reuses unchanged declaration syntax and rebases all source ranges', () => 
 
 test.skip('projects parser declaration and routine records into typed syntax nodes', () => {
   const source = [
-    'Um byte é um byte.',
-    'Uma pessoa é uma estrutura com um byte denominado idade.',
-    'Um carro é uma estrutura.',
-    'O texto é uma pessoa.',
-    'O valor é um byte.',
-    'O carro atual é um carro.',
-    'para que se conte usando um byte denominado letra:',
+    'An byte is an byte.',
+    'An pessoa is an record with an byte called idade.',
+    'An carro is an record.',
+    'The texto is an pessoa.',
+    'The valor is an byte.',
+    'The carro atual is an carro.',
+    'into que se conte using an byte called letra:',
     '  Preserve a letra.',
-    '  Atribua 1 mais 2 para uma quantidade.',
-    '  Escreva "resultado" para o texto.',
-    '  Retorne.',
-    'para que se conduza um carro denominado veículo:',
-    '  Retorne.',
-    'Rotina para que se faça algo:',
-    '  Conduza o carro atual.',
-    '  Itere.',
-    '    Empilhe o valor.',
-    '  Reitere.',
-    '  Processe "kernel32.dll" "CloseClipboard".'
+    '  Put 1 plus 2 into an quantidade.',
+    '  Write "resultado" into the texto.',
+    '  Exit.',
+    'into que se conduza an carro called veículo:',
+    '  Exit.',
+    'To faça algo:',
+    '  Conduza the carro atual.',
+    '  Loop.',
+    '    Empilhe the valor.',
+    '  Repeat.',
+    '  Call "kernel32.dll" "CloseClipboard".'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -3533,13 +3533,13 @@ test.skip('projects parser declaration and routine records into typed syntax nod
 
 test('projects base types, pointer targets, and explicit scalar factors distinctly', () => {
   const source = [
-    'Um byte é um byte.',
-    'Um caractere é um byte.',
-    'Um ponteiro é uma estrutura.',
-    'Um pchar é um ponteiro para um caractere.',
-    'Um twip é um byte.',
-    'Um pixel são 15 twips.',
-    'Uma pessoa é uma estrutura com um byte denominado idade.'
+    'An byte is an byte.',
+    'An caractere is an byte.',
+    'An pointer is an record.',
+    'An pchar is an pointer into an caractere.',
+    'An twip is an byte.',
+    'An pixel are 15 twips.',
+    'An pessoa is an record with an byte called idade.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -3559,12 +3559,12 @@ test('projects base types, pointer targets, and explicit scalar factors distinct
 
 test('projects inferred global literal initializers for every supported literal kind', () => {
   const source = [
-    'O inteiro é 1.',
-    'A fração é 1/2.',
-    'O misto é 1+1/2.',
-    'O hexadecimal é $ff.',
-    'O texto é "olá".',
-    'O vazio é nulo.'
+    'The inteiro is 1.',
+    'A fraction is 1/2.',
+    'The misto is 1+1/2.',
+    'The hexadecimal is $ff.',
+    'The texto is "olá".',
+    'The vazio is nulo.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -3584,8 +3584,8 @@ test('projects inferred global literal initializers for every supported literal 
 
 test('projects explicit-type global literal initializers', () => {
   const source = [
-    'Uma string é uma estrutura.',
-    'O nome da pessoa é uma string igual a "João".'
+    'An string is an record.',
+    'The nome da pessoa is an string igual a "João".'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -3603,11 +3603,11 @@ test('projects explicit-type global literal initializers', () => {
 
 test('projects list declarations as a distinct AST kind', () => {
   const source = [
-    'Um ponteiro é uma estrutura.',
-    'Uma lista estruturada é uma estrutura com uma byte denominado valor.',
-    'Uma lista é um ponteiro para uma lista estruturada.',
-    'Uma lista anterior é uma lista.',
-    'Uma pessoa é uma estrutura.'
+    'An pointer is an record.',
+    'An lista estruturada is an record with an byte called valor.',
+    'An lista is an pointer into an lista estruturada.',
+    'An lista anterior is an lista.',
+    'An pessoa is an record.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -3630,18 +3630,18 @@ test('projects list declarations as a distinct AST kind', () => {
 
 test('projects special list fields as typed field accesses and type references', () => {
   const source = [
-    'Um ponteiro é uma estrutura.',
-    'Uma lista estruturada é uma estrutura.',
-    'Uma lista é um ponteiro para uma lista estruturada.',
-    'Uma linha de texto é uma estrutura.',
-    'O resultado é uma linha de texto.',
-    'A lista atual é uma lista.',
-    'para que se teste:',
-    '  Atribua a primeira linha de texto desta lista atual para o resultado.',
-    '  Atribua a última linha de texto desta lista atual para o resultado.',
-    '  Atribua a próxima linha de texto desta lista atual para o resultado.',
-    '  Atribua a linha de texto anterior desta lista atual para o resultado.',
-    '  Retorne.'
+    'An pointer is an record.',
+    'An lista estruturada is an record.',
+    'An lista is an pointer into an lista estruturada.',
+    'An linha de texto is an record.',
+    'The resultado is an linha de texto.',
+    'A lista atual is an lista.',
+    'into que se teste:',
+    '  Put a primeira linha de texto desta lista atual into the resultado.',
+    '  Put a última linha de texto desta lista atual into the resultado.',
+    '  Put a próxima linha de texto desta lista atual into the resultado.',
+    '  Put a linha de texto anterior desta lista atual into the resultado.',
+    '  Exit.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -3704,11 +3704,11 @@ test('projects special list fields as typed field accesses and type references',
 
 test.skip('projects explicit and implicit local declarations from assignments', () => {
   const source = [
-    'Um byte é um byte.',
-    'Uma contagem é um byte.',
-    'para que se faça:',
-    '  Atribua 1 para uma contagem denominada quantidade.',
-    '  Atribua 2 para uma contagem.'
+    'An byte is an byte.',
+    'An contagem is an byte.',
+    'into que se faça:',
+    '  Put 1 into an contagem denominada quantidade.',
+    '  Put 2 into an contagem.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -3730,12 +3730,12 @@ test.skip('projects explicit and implicit local declarations from assignments', 
 
 test('detects an implicit local after a routine verb and any indefinite article in statements', () => {
   const source = [
-    'Uma string é uma estrutura.',
-    'Rotina para que se limpe uma string:',
-    '  Retorne.',
-    'Rotina para que se teste:',
-    '  Limpe uma nova string.',
-    '  Verifique uma segunda string.'
+    'An string is an record.',
+    'To limpe an string:',
+    '  Exit.',
+    'To teste:',
+    '  Limpe an nova string.',
+    '  Verifique an segunda string.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -3767,32 +3767,32 @@ test('stops a named local before a chained routine call', () => {
     {
       name: 'types.plain',
       text: [
-        'Um byte é um byte.',
-        'Um ponteiro é uma estrutura com 4 bytes.',
-        'Um caractere inicial é um ponteiro para um byte.',
-        'Um caractere final é um ponteiro para um byte.',
-        'Uma string é uma estrutura com um caractere inicial e um caractere final.',
-        'Uma string de caracteres amplos é uma string.',
-        'Um número é uma estrutura.'
+        'An byte is an byte.',
+        'An pointer is an record with 4 bytes.',
+        'An caractere inicial is an pointer into an byte.',
+        'An caractere final is an pointer into an byte.',
+        'An string is an record with an caractere inicial and an caractere final.',
+        'An string de caracteres amplos is an string.',
+        'An número is an record.'
       ].join('\n')
     },
     {
       name: 'routines.plain',
       text: [
-        'Rotina para que se converta uma string para uma string de caracteres amplos e anexe o caractere NULL nela:',
-        '  Retorne.',
-        'Rotina para que se anexe o caractere NULL após uma string de caracteres amplos:',
-        '  Retorne.'
+        'To converta an string into an string de caracteres amplos and anexe the caractere NULL nela:',
+        '  Exit.',
+        'To anexe the caractere NULL após an string de caracteres amplos:',
+        '  Exit.'
       ].join('\n')
     },
     {
       name: 'caller.plain',
       text: [
-        'Rotina para que se exercite usando uma string:',
-        '  Converta a string para uma string de caracteres amplos denominada nome amplificado do host e anexe o caractere NULL nela.',
-        '  Processe "winhttp.dll" "WinHttpConnect" com',
-        '    O caractere inicial deste nome amplificado do host [pswzServerName]',
-        '  Retornando um número.'
+        'To exercite using an string:',
+        '  Converta a string into an string de caracteres amplos denominada nome amplificado do host and anexe the caractere NULL nela.',
+        '  Call "winhttp.dll" "WinHttpConnect" with',
+        '    The caractere inicial deste nome amplificado do host [pswzServerName]',
+        '  Returning an número.'
       ].join('\n')
     }
   ]);
@@ -3817,24 +3817,24 @@ test('ignores routine qualifiers when inferring locals but preserves call matchi
     {
       name: 'types.plain',
       text: [
-        'Um número é uma estrutura.',
-        'Um número de coluna é um número.',
-        'Uma linha de texto é uma estrutura.'
+        'An número is an record.',
+        'An número de coluna is an número.',
+        'An linha de texto is an record.'
       ].join('\n')
     },
     {
       name: 'routines.plain',
       text: [
-        'Rotina para que se calcule (para obter um número de coluna usando uma linha de texto):',
-        '  Retorne.'
+        'To calcule (into obter an número de coluna using an linha de texto):',
+        '  Exit.'
       ].join('\n')
     },
     {
       name: 'caller.plain',
       text: [
-        'Rotina para que se teste usando um número de coluna:',
-        '  Calcule (para obter um número de coluna usando uma linha de texto).',
-        '  Retorne.'
+        'To teste using an número de coluna:',
+        '  Calcule (into obter an número de coluna using an linha de texto).',
+        '  Exit.'
       ].join('\n')
     }
   ]);
@@ -3849,12 +3849,12 @@ test('ignores routine qualifiers when inferring locals but preserves call matchi
   assert.equal(call.target.name.normalizedName, 'calcule');
   assert.equal(
     call.target.qualifier,
-    '(para obter um número de coluna usando uma linha de texto)'
+    '(into obter an número de coluna using an linha de texto)'
   );
 });
 
 test('preserves useful analysis for incomplete declarations', () => {
-  const source = 'Uma pessoa é um tipo ausente.';
+  const source = 'An pessoa is an tipo ausente.';
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
 
@@ -3869,8 +3869,8 @@ test('preserves useful analysis for incomplete declarations', () => {
 
 test('indexes type references, declarations, and document dependencies', () => {
   const { documents, index } = createWorkspace([
-    { name: 'types.plain', text: 'Uma pessoa é uma estrutura.' },
-    { name: 'variables.plain', text: 'Um cliente é uma pessoa.' }
+    { name: 'types.plain', text: 'An pessoa is an record.' },
+    { name: 'variables.plain', text: 'An cliente is an pessoa.' }
   ]);
   const [types, variables] = documents;
 
@@ -3889,23 +3889,23 @@ test('indexes cross-document type, variable, routine, and field dependencies', (
     {
       name: 'declarations.plain',
       text: [
-        'Uma string é uma estrutura.',
-        'Uma garagem é uma estrutura com',
-        '  Uma string denominada cor.',
-        'Um carro é uma estrutura.',
-        'O carro atual é um carro.',
-        'O cliente é uma garagem.',
-        'Rotina para que se conduza um carro:',
-        '  Retorne.'
+        'An string is an record.',
+        'An garagem is an record with',
+        '  An string denominada cor.',
+        'An carro is an record.',
+        'The carro atual is an carro.',
+        'The cliente is an garagem.',
+        'To conduza an carro:',
+        '  Exit.'
       ].join('\n')
     },
     {
       name: 'consumer.plain',
       text: [
-        'Um esportivo é um carro.',
-        'Rotina para que se teste:',
-        '  Conduza o carro atual.',
-        '  Atribua "azul" para a cor deste cliente.'
+        'An esportivo is an carro.',
+        'To teste:',
+        '  Conduza the carro atual.',
+        '  Put "azul" into a cor deste cliente.'
       ].join('\n')
     }
   ]);
@@ -3977,33 +3977,33 @@ test('infers a local structure variable from a contracted type in an assignment'
     {
       name: 'types.plain',
       text: [
-        'Um byte é um byte.',
-        'Um ponteiro é uma estrutura com 4 bytes.',
-        'Um endereço de byte é um ponteiro para um byte.',
-        'Um caractere é um byte.',
-        'Um endereço do caractere é um endereço de byte.',
-        'Um número é uma estrutura.',
-        'Uma string é uma estrutura.',
-        'Uma URL_COMPONENTS é uma estrutura com',
-        '  Um endereço do caractere denominado lpszScheme e',
-        '  Um número denominado dwSchemeLength.',
-        'Um nome do protocolo é uma string.',
-        'Uma URL simplificada é uma estrutura com um nome do protocolo.'
+        'An byte is an byte.',
+        'An pointer is an record with 4 bytes.',
+        'An endereço de byte is an pointer into an byte.',
+        'An caractere is an byte.',
+        'An endereço do caractere is an endereço de byte.',
+        'An número is an record.',
+        'An string is an record.',
+        'An URL_COMPONENTS is an record with',
+        '  An endereço do caractere called lpszScheme and',
+        '  An número called dwSchemeLength.',
+        'An nome do protocolo is an string.',
+        'An URL simplificada is an record with an nome do protocolo.'
       ].join('\n')
     },
     {
       name: 'conversion.plain',
       text: [
-        'Rotina para que se converta um ponteiro e um número denominado quantidade de caracteres para uma string:',
-        '  Retorne.'
+        'To converta an pointer and an número called quantidade de caracteres into an string:',
+        '  Exit.'
       ].join('\n')
     },
     {
       name: 'caller.plain',
       text: [
-        'Rotina para que se teste uma URL simplificada:',
-        '  Atribua a magnitude duns URL_COMPONENTS ao dwStructSize destes URL_COMPONENTS.',
-        '  Converta o lpszScheme destes URL_COMPONENTS e o dwSchemeLength destes URL_COMPONENTS para o nome do protocolo desta URL simplificada.'
+        'To teste an URL simplificada:',
+        '  Put a magnitude duns URL_COMPONENTS ao dwStructSize destes URL_COMPONENTS.',
+        '  Converta the lpszScheme destes URL_COMPONENTS and the dwSchemeLength destes URL_COMPONENTS into the nome do protocolo desta URL simplificada.'
       ].join('\n')
     }
   ]);
@@ -4021,9 +4021,9 @@ test('infers a local structure variable from a contracted type in an assignment'
   assert.deepEqual(
     call.arguments.map(argument => argument.name),
     [
-      'o lpszScheme destes URL_COMPONENTS',
-      'o dwSchemeLength destes URL_COMPONENTS',
-      'o nome do protocolo desta URL simplificada'
+      'the lpszScheme destes URL_COMPONENTS',
+      'the dwSchemeLength destes URL_COMPONENTS',
+      'the nome do protocolo desta URL simplificada'
     ]
   );
   assert.deepEqual(
@@ -4034,23 +4034,23 @@ test('infers a local structure variable from a contracted type in an assignment'
 
 test('resolves workspace computed fields against the current type catalog', () => {
   const types = parseTypeDeclarations([
-    'Um número é uma estrutura.',
-    'Um twip é um número.',
-    'Uma quantidade de caracteres é uns twips.',
-    'Uma string é uma estrutura com',
-    '  Um caractere inicial e',
-    '  Um caractere final.',
-    'Um caractere inicial é um ponteiro para um byte.',
-    'Um caractere final é um ponteiro para um byte.',
-    'Um ponteiro é uma estrutura com 4 bytes.'
+    'An número is an record.',
+    'An twip is an número.',
+    'An quantidade de caracteres is uns twips.',
+    'An string is an record with',
+    '  An caractere inicial and',
+    '  An caractere final.',
+    'An caractere inicial is an pointer into an byte.',
+    'An caractere final is an pointer into an byte.',
+    'An pointer is an record with 4 bytes.'
   ].join('\n'));
   const computedField = parseTypeDeclarations([
-    'Função para que se determine se um número é um segundo número:',
+    'To decide if an número is an segundo número:',
     '  Diga sim.',
-    'Rotina para que se ponha um número em um segundo número:',
-    '  Retorne.',
-    'Rotina para que se atribua a quantidade de caracteres duma string para uma quantidade de caracteres:',
-    '  Retorne.'
+    'To ponha an número em an segundo número:',
+    '  Exit.',
+    'To atribua a quantidade de caracteres duma string into an quantidade de caracteres:',
+    '  Exit.'
   ].join('\n'));
   const declaration = computedField.routines.find(routine =>
     routine.computedField?.name.normalizedName === 'quantidade de caracteres'
@@ -4059,7 +4059,7 @@ test('resolves workspace computed fields against the current type catalog', () =
   assert.equal(declaration.computedField.valueType, undefined);
 
   const callerSource = [
-    'para que se limpe uma string:',
+    'into que se limpe an string:',
     '  Se a quantidade de caracteres desta string for 0, retorne.',
     '  Ponha 0 na quantidade de caracteres desta string.'
   ].join('\n');
@@ -4096,22 +4096,22 @@ test('resolves a computed field whose owner is named by its type', () => {
     {
       name: 'types.plain',
       text: [
-        'Uma string é uma estrutura.',
-        'Um grupo data-hora é uma estrutura.'
+        'An string is an record.',
+        'An grupo data-hora is an record.'
       ].join('\n')
     },
     {
       name: 'computed-field.plain',
       text: [
-        'Rotina para que se atribua a string dum grupo data-hora para uma string:',
-        '  Retorne.'
+        'To atribua a string dum grupo data-hora into an string:',
+        '  Exit.'
       ].join('\n')
     },
     {
       name: 'caller.plain',
       text: [
-        'Rotina para que se teste:',
-        '  Atribua a string deste grupo data-hora à string.'
+        'To teste:',
+        '  Put a string deste grupo data-hora à string.'
       ].join('\n')
     }
   ]);
@@ -4133,29 +4133,29 @@ test('resolves a computed field through a compatible nested field type', () => {
     {
       name: 'types.plain',
       text: [
-        'Um número é uma estrutura.',
-        'Uma localização é um número.',
-        'Uma caixa é uma estrutura.',
-        'Uma elipse é uma estrutura com uma caixa.'
+        'An número is an record.',
+        'An localização is an número.',
+        'An caixa is an record.',
+        'An elipse is an record with an caixa.'
       ].join('\n')
     },
     {
       name: 'computed-field.plain',
       text: [
-        'Rotina para que se atribua o centro duma caixa para uma localização:',
-        '  Retorne.'
+        'To atribua the centro duma caixa into an localização:',
+        '  Exit.'
       ].join('\n')
     },
     {
       name: 'variables.plain',
-      text: 'A figura é uma estrutura com uma caixa.'
+      text: 'A figura is an record with an caixa.'
     },
     {
       name: 'caller.plain',
       text: [
-        'Rotina para que se teste uma elipse e uma localização denominada centro localização:',
-        '  Atribua o centro desta elipse para a localização.',
-        '  Atribua o centro desta figura para a localização.'
+        'To teste an elipse and an localização denominada centro localização:',
+        '  Put the centro desta elipse into a localização.',
+        '  Put the centro desta figura into a localização.'
       ].join('\n')
     }
   ]);
@@ -4171,7 +4171,7 @@ test('resolves a computed field through a compatible nested field type', () => {
     2
   );
   assert.ok(caller.computedFieldAccesses.every(access =>
-    access.target.name.normalizedName === 'atribua o centro duma caixa' &&
+    access.target.name.normalizedName === 'atribua the centro duma caixa' &&
     access.target.computedField?.structureType.normalizedName === 'caixa'
   ));
 });
@@ -4181,31 +4181,31 @@ test('resolves computed fields owned by a global structure variable', () => {
     {
       name: 'types.plain',
       text: [
-        'Um número é uma estrutura.',
-        'Uma localização é um número.'
+        'An número is an record.',
+        'An localização is an número.'
       ].join('\n')
     },
     {
       name: 'variables.plain',
       text: [
-        'O mouse é uma estrutura com',
-        '  Um número denominado botão.',
-        'O valor é uma localização.'
+        'The mouse is an record with',
+        '  An número called botão.',
+        'The valor is an localização.'
       ].join('\n')
     },
     {
       name: 'computed-field.plain',
       text: [
-        'Rotina para que se atribua a localização deste mouse para uma localização:',
-        '  Retorne.'
+        'To atribua a localização deste mouse into an localização:',
+        '  Exit.'
       ].join('\n')
     },
     {
       name: 'caller.plain',
       text: [
-        'Função para que se determine se uma localização estiver na caixa:',
+        'To decide if an localização estiver na caixa:',
         '  Diga sim.',
-        'Rotina para que se teste:',
+        'To teste:',
         '  Se a localização deste mouse estiver na caixa, retorne.'
       ].join('\n')
     }
@@ -4247,71 +4247,71 @@ test('resolves nested fields owned by a global structure variable', () => {
     {
       name: 'types.plain',
       text: [
-        'Um número é uma estrutura.',
-        'Um twip é um número.',
-        'Uma coordenada é uns twips.',
-        'Um par de números é uma estrutura com',
-        '  Um número denominado número X e',
-        '  Um número denominado número Y.',
-        'Uma localização é um par de números com',
-        '  Uma coordenada denominada coordenada X e',
-        '  Uma coordenada denominada coordenada Y.',
-        'Uma caixa é uma estrutura com',
-        '  Uma coordenada denominada coordenada X1 e',
-        '  Uma coordenada denominada coordenada Y1 e',
-        '  Uma coordenada denominada coordenada X2 e',
-        '  Uma coordenada denominada coordenada Y2 e',
-        '  Uma localização denominada canto inferior direito.',
-        'Uma altura é um número.',
-        'Uma largura é um número.',
-        'Uma coordenada X1 é uma coordenada.',
-        'Uma coordenada Y1 é uma coordenada.',
-        'Uma coordenada X2 é uma coordenada.',
-        'Uma coordenada Y2 é uma coordenada.'
+        'An número is an record.',
+        'An twip is an número.',
+        'An coordenada is uns twips.',
+        'An par de números is an record with',
+        '  An número called número X and',
+        '  An número called número Y.',
+        'An localização is an par de números with',
+        '  An coordenada denominada coordenada X and',
+        '  An coordenada denominada coordenada Y.',
+        'An caixa is an record with',
+        '  An coordenada denominada coordenada X1 and',
+        '  An coordenada denominada coordenada Y1 and',
+        '  An coordenada denominada coordenada X2 and',
+        '  An coordenada denominada coordenada Y2 and',
+        '  An localização denominada canto inferior direito.',
+        'An altura is an número.',
+        'An largura is an número.',
+        'An coordenada X1 is an coordenada.',
+        'An coordenada Y1 is an coordenada.',
+        'An coordenada X2 is an coordenada.',
+        'An coordenada Y2 is an coordenada.'
       ].join('\n')
     },
     {
       name: 'variables.plain',
       text: [
-        'O tpi é uns twips igual a 1440.',
-        'O ppi é uns twips.',
-        'A quantidade de twips/pixel é uns twips.',
-        'A tela é uma estrutura com',
-        '  Uma caixa,',
-        '  Uma altura denominada altura do pixel e',
-        '  Uma largura denominada largura do pixel.'
+        'The tpi is uns twips igual a 1440.',
+        'The ppi is uns twips.',
+        'A quantidade de twips/pixel is uns twips.',
+        'A tela is an record with',
+        '  An caixa,',
+        '  An altura denominada altura do pixel and',
+        '  An largura denominada largura do pixel.'
       ].join('\n')
     },
     {
       name: 'routines.plain',
       text: [
-        'Rotina para que se use um número:',
-        '  Retorne.',
-        'Rotina para que se use uma caixa:',
-        '  Retorne.',
-        'Rotina para que se atribua um número:',
-        '  Retorne.',
-        'Rotina para que se subtraia um número desde um par de números:',
-        '  Retorne.'
+        'To use an número:',
+        '  Exit.',
+        'To use an caixa:',
+        '  Exit.',
+        'To atribua an número:',
+        '  Exit.',
+        'To subtraia an número desde an par de números:',
+        '  Exit.'
       ].join('\n')
     },
     {
       name: 'caller.plain',
       text: [
-        'Rotina para que se teste:',
-        '  Processe "user32.dll" "GetSystemMetrics" com',
+        'To teste:',
+        '  Call "user32.dll" "GetSystemMetrics" with',
         '    0 [nIndex = SM_CXSCREEN]',
-        '    Retornando a largura do pixel desta tela.',
-        '  Processe "user32.dll" "GetSystemMetrics" com',
+        '    Returning a largura do pixel desta tela.',
+        '  Call "user32.dll" "GetSystemMetrics" with',
         '    1 [nIndex = SM_CYSCREEN]',
-        '    Retornando a altura do pixel desta tela.',
-        '  Atribua o tpi dividido pelo ppi à quantidade de twips/pixel.',
-        '  Atribua a largura do pixel desta tela vezes a quantidade de twips/pixel para uma largura.',
-        '  Atribua a altura do pixel desta tela vezes a quantidade de twips/pixel para uma altura.',
+        '    Returning a altura do pixel desta tela.',
+        '  Put the tpi dividided by the ppi à quantidade de twips/pixel.',
+        '  Put a largura do pixel desta tela times a quantidade de twips/pixel into an largura.',
+        '  Put a altura do pixel desta tela times a quantidade de twips/pixel into an altura.',
         '  Use a caixa desta tela.',
         '  Use a largura do pixel desta tela.',
         '  Use a altura do pixel desta tela.',
-        '  Subtraia a quantidade de twips/pixel desde o canto inferior direito desta tela.'
+        '  Subtraia a quantidade de twips/pixel desde the canto inferior direito desta tela.'
       ].join('\n')
     }
   ];
@@ -4367,37 +4367,37 @@ test('resolves routine calls when ambiguous nested fields share a type', () => {
     {
       name: 'types.plain',
       text: [
-        'Um número é uma estrutura.',
-        'Uma coordenada é um número.',
-        'Uma margem é um número.',
-        'Uma localização é uma estrutura com',
-        '  Uma coordenada denominada coordenada X e',
-        '  Uma coordenada denominada coordenada Y.',
-        'Uma caixa é uma estrutura com',
-        '  Uma localização denominada canto superior esquerdo e',
-        '  Uma localização denominada canto inferior direito.',
-        'Uma caixa de texto é uma estrutura com',
-        '  Uma caixa e',
-        '  Uma margem.'
+        'An número is an record.',
+        'An coordenada is an número.',
+        'An margem is an número.',
+        'An localização is an record with',
+        '  An coordenada denominada coordenada X and',
+        '  An coordenada denominada coordenada Y.',
+        'An caixa is an record with',
+        '  An localização denominada canto superior esquerdo and',
+        '  An localização denominada canto inferior direito.',
+        'An caixa de texto is an record with',
+        '  An caixa and',
+        '  An margem.'
       ].join('\n')
     },
     {
       name: 'variables.plain',
-      text: 'O menor número é um número.'
+      text: 'The menor número is an número.'
     },
     {
       name: 'routines.plain',
       text: [
-        'Rotina para que se delimite um número para um segundo número e um terceiro número:',
-        '  Retorne.'
+        'To delimite an número into an segundo número and an terceiro número:',
+        '  Exit.'
       ].join('\n')
     },
     {
       name: 'caller.plain',
       text: [
-        'Rotina para que se delimite a origem de uma caixa de texto e um número:',
-        '  Delimite a coordenada X desta caixa de texto para o menor número e a margem desta caixa de texto.',
-        '  Delimite a coordenada Y desta caixa de texto para - o número e 0.'
+        'To delimite a origem de an caixa de texto and an número:',
+        '  Delimite a coordenada X desta caixa de texto into the menor número and a margem desta caixa de texto.',
+        '  Delimite a coordenada Y desta caixa de texto into - the número and 0.'
       ].join('\n')
     }
   ];
@@ -4439,34 +4439,34 @@ test('ignores parameter separators inside string literals', () => {
     {
       name: 'types.plain',
       text: [
-        'Uma string é uma estrutura.',
-        'Um destinatário é uma string.',
-        'Um email é uma estrutura com um destinatário.'
+        'An string is an record.',
+        'An destinatário is an string.',
+        'An email is an record with an destinatário.'
       ].join('\n')
     },
     {
       name: 'variables.plain',
-      text: 'O texto CRLF é uma string.'
+      text: 'The texto CRLF is an string.'
     },
     {
       name: 'routines.plain',
       text: [
-        'Rotina para que se acrescente uma string para uma segunda string:',
-        '  Retorne.'
+        'To acrescente an string into an segunda string:',
+        '  Exit.'
       ].join('\n')
     },
     {
       name: 'caller.plain',
       text: [
-        'Rotina para que se envie usando um email e uma string denominada temp string:',
-        '  Acrescente "Para: " junto com o destinatário deste email junto com o texto CRLF para a temp string.',
-        '  Acrescente "Responder-Para: " junto com o destinatário deste email junto com o texto CRLF para a temp string.'
+        'To envie using an email and an string denominada temp string:',
+        '  Acrescente "Para: " junto with the destinatário deste email junto with the texto CRLF into a temp string.',
+        '  Acrescente "Responder-Para: " junto with the destinatário deste email junto with the texto CRLF into a temp string.'
       ].join('\n')
     }
   ];
   const { documents } = createWorkspace(sources);
   const caller = documents[3].parsed.routines.find(routine =>
-    routine.name.normalizedName === 'envie usando'
+    routine.name.normalizedName === 'envie using'
   );
   const calls = caller?.calls.filter(call =>
     sources[3].text.slice(call.name.range.start, call.name.range.end)
@@ -4483,26 +4483,26 @@ test('ignores parameter separators inside string literals', () => {
 
 test('resolves explicit atribua routine calls before assignment syntax', () => {
   const source = [
-    'Um par de números é uma estrutura.',
-    'Uma caixa é uma estrutura com',
-    '  Uma coordenada denominada coordenada X1,',
-    '  Uma coordenada denominada coordenada Y1,',
-    '  Uma coordenada denominada coordenada X2 e',
-    '  Uma coordenada denominada coordenada Y2.',
-    'Uma localização é um par de números com',
-    '  Uma coordenada denominada coordenada X e',
-    '  Uma coordenada denominada coordenada Y.',
-    'Uma coordenada é uns twips.',
-    'Um twip é um número.',
-    'Um número é uma estrutura.',
-    'para que se faça algo com uma coordenada e uma segunda coordenada para uma localização:',
+    'An par de números is an record.',
+    'An caixa is an record with',
+    '  An coordenada denominada coordenada X1,',
+    '  An coordenada denominada coordenada Y1,',
+    '  An coordenada denominada coordenada X2 and',
+    '  An coordenada denominada coordenada Y2.',
+    'An localização is an par de números with',
+    '  An coordenada denominada coordenada X and',
+    '  An coordenada denominada coordenada Y.',
+    'An coordenada is uns twips.',
+    'An twip is an número.',
+    'An número is an record.',
+    'into que se faça algo with an coordenada and an segunda coordenada into an localização:',
     '  retorne.',
-    'para que se foo o centro duma caixa e uma localização:',
-    '  faça algo com a coordenada x1 desta caixa e a coordenada x2 desta caixa para a localização.',
-    'Rotina para que se atribua uma coordenada e uma segunda coordenada para uma localização:',
+    'into que se foo the centro duma caixa and an localização:',
+    '  faça algo with a coordenada x1 desta caixa and a coordenada x2 desta caixa into a localização.',
+    'To atribua an coordenada and an segunda coordenada into an localização:',
     '  retorne.',
-    'Rotina para que se atribua a linha de baixo duma caixa para uma localização:',
-    '  Atribua a coordenada X1 desta caixa e a coordenada Y2 desta caixa para a localização.'
+    'To atribua a linha de baixo duma caixa into an localização:',
+    '  Put a coordenada X1 desta caixa and a coordenada Y2 desta caixa into a localização.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -4511,35 +4511,35 @@ test('resolves explicit atribua routine calls before assignment syntax', () => {
   const computedField = parsed.routines.find(routine => routine.computedField);
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(caller?.name.normalizedName, 'foo o centro de');
+  assert.equal(caller?.name.normalizedName, 'foo the centro de');
   assert.deepEqual(
     caller?.parameters.map(parameter => parameter.type.normalizedName),
     ['caixa', 'localização']
   );
-  assert.equal(caller?.calls[0].target?.name.name, 'faça algo com');
+  assert.equal(caller?.calls[0].target?.name.name, 'faça algo with');
   assert.equal(computedField?.calls[0].target?.name.name, 'atribua');
 });
 
 test('resolves computed fields on a list when its plural is also a type name', () => {
   const types = parseTypeDeclarations([
-    'Uma lista é uma estrutura.',
-    'Uma string é uma estrutura.',
-    'Umas listas são uma estrutura.',
-    'Um elemento da stack é uma lista com uma string.',
-    'Um número é uma estrutura.',
-    'Uma contagem é um número.'
+    'An lista is an record.',
+    'An string is an record.',
+    'Umas listas are an record.',
+    'An elemento da stack is an lista with an string.',
+    'An número is an record.',
+    'An contagem is an número.'
   ].join('\n'));
   const variables = parseTypeDeclarations(
-    'A stack é uns elementos das stacks.'
+    'A stack is uns elementos das stacks.'
   );
   const source = [
-    'Função para que se determine se um número é um segundo número:',
+    'To decide if an número is an segundo número:',
     '  Diga sim.',
-    'Função para que se determine se a stack possui just one coisa sobre it:',
+    'To decide if a stack possui just one coisa sobre it:',
     '  Se a contagem desta stack for 1, diga sim.',
     '  Diga não.',
-    'Rotina para que se atribua a contagem dumas listas para uma contagem:',
-    '  Retorne.'
+    'To atribua a contagem dumas listas into an contagem:',
+    '  Exit.'
   ].join('\n');
   const catalog = {
     declarations: types.declarations,
@@ -4582,9 +4582,9 @@ test('resolves computed fields on a list when its plural is also a type name', (
 
 test('keeps routine-local dependency edges within their document', () => {
   const source = [
-    'Um byte é um byte.',
-    'para que se calcule usando um byte denominado valor:',
-    '  Atribua o valor mais 2 para o valor.'
+    'An byte is an byte.',
+    'into que se calcule using an byte called valor:',
+    '  Put the valor plus 2 into the valor.'
   ].join('\n');
   const { documents } = createWorkspace([
     { name: 'first.plain', text: source },
@@ -4607,16 +4607,16 @@ test('tracks ambiguous type aliases and unresolved routine calls conservatively'
     {
       name: 'aliases.plain',
       text: [
-        'Uma coordenada é uma estrutura.',
-        'Uma caixa é uma estrutura com uma nome coordenada.'
+        'An coordenada is an record.',
+        'An caixa is an record with an nome coordenada.'
       ].join('\n')
     },
     {
       name: 'calls.plain',
       text: [
-        'Rotina para que se teste:',
+        'To teste:',
         '  Execute.',
-        '  Retorne.'
+        '  Exit.'
       ].join('\n')
     }
   ]);
@@ -4644,9 +4644,9 @@ test('tracks ambiguous type aliases and unresolved routine calls conservatively'
 
 test('computes conservative impact for added and removed declarations', () => {
   const { documents, index } = createWorkspace([
-    { name: 'types.plain', text: 'Uma pessoa é uma estrutura.' },
-    { name: 'client.plain', text: 'Um cliente é uma pessoa.' },
-    { name: 'unresolved.plain', text: 'Uma sessão é uma conta ausente.' }
+    { name: 'types.plain', text: 'An pessoa is an record.' },
+    { name: 'client.plain', text: 'An cliente is an pessoa.' },
+    { name: 'unresolved.plain', text: 'An sessão is an conta ausente.' }
   ]);
   const [types, client, unresolved] = documents;
 
@@ -4679,11 +4679,11 @@ test('computes conservative impact for added and removed declarations', () => {
 
 test('propagates rename impact through resolved and unresolved dependencies', () => {
   const { documents, index } = createWorkspace([
-    { name: 'types.plain', text: 'Uma pessoa é uma estrutura.' },
-    { name: 'derived.plain', text: 'Um cliente é uma pessoa.' },
-    { name: 'consumer.plain', text: 'Um pedido é um cliente.' },
-    { name: 'unresolved.plain', text: 'Uma sessão é uma conta ausente.' },
-    { name: 'unrelated.plain', text: 'Uma palavra é um byte.' }
+    { name: 'types.plain', text: 'An pessoa is an record.' },
+    { name: 'derived.plain', text: 'An cliente is an pessoa.' },
+    { name: 'consumer.plain', text: 'An pedido is an cliente.' },
+    { name: 'unresolved.plain', text: 'An sessão is an conta ausente.' },
+    { name: 'unrelated.plain', text: 'An palavra is an byte.' }
   ]);
   const [types, derived, consumer, unresolved, unrelated] = documents;
   const affected = index.getAffectedDocumentsForDeclarationChanges(
@@ -4707,16 +4707,16 @@ test('tracks unresolved routine, variable, and field names for additions', () =>
     {
       name: 'types.plain',
       text: [
-        'Uma posição é uma estrutura.',
-        'Um retângulo é uma estrutura.'
+        'An posição is an record.',
+        'An retângulo is an record.'
       ].join('\n')
     },
     {
       name: 'consumer.plain',
       text: [
-        'para que se faça algo com um retângulo:',
-        '  Empilhe o valor ausente.',
-        '  Atribua o diâmetro deste retângulo para uma posição.',
+        'into que se faça algo with an retângulo:',
+        '  Empilhe the valor ausente.',
+        '  Put the diâmetro deste retângulo into an posição.',
         '  Chame a rotina ausente.'
       ].join('\n')
     }
@@ -4750,10 +4750,10 @@ test('tracks unresolved routine, variable, and field names for additions', () =>
 
 test('diagnoses missing routines with multiword and hyphenated names', () => {
   const parsed = parseTypeDeclarations([
-    'para que se execute o programa:',
+    'into que se execute the programa:',
     '  foo.',
     '  foo bar.',
-    '  f-o-o.',
+    '  f-the-the.',
     '  really long function name call with spaces.'
   ].join('\n'));
 
@@ -4762,7 +4762,7 @@ test('diagnoses missing routines with multiword and hyphenated names', () => {
     [
       'No compatible routine found for "foo".',
       'No compatible routine found for "foo bar".',
-      'No compatible routine found for "f-o-o".',
+      'No compatible routine found for "f-the-the".',
       'No compatible routine found for "really long function name call with spaces".'
     ]
   );
@@ -4770,8 +4770,8 @@ test('diagnoses missing routines with multiword and hyphenated names', () => {
 
 test('keeps cyclic base-type dependencies finite and queryable', () => {
   const { documents, index } = createWorkspace([
-    { name: 'first.plain', text: 'Um primeiro é um segundo.' },
-    { name: 'second.plain', text: 'Um segundo é um primeiro.' }
+    { name: 'first.plain', text: 'An primeiro is an segundo.' },
+    { name: 'second.plain', text: 'An segundo is an primeiro.' }
   ]);
   const [first, second] = documents;
 
@@ -4783,8 +4783,8 @@ test('keeps cyclic base-type dependencies finite and queryable', () => {
 
 test('reports duplicate declarations across documents in one directory', () => {
   const { documents } = createWorkspace([
-    { name: 'first.plain', text: 'Uma pessoa é uma estrutura.' },
-    { name: 'second.plain', text: 'Uma pessoa é uma estrutura.' }
+    { name: 'first.plain', text: 'An pessoa is an record.' },
+    { name: 'second.plain', text: 'An pessoa is an record.' }
   ]);
   const duplicates = getWorkspaceDuplicateDeclarations(documents);
 
@@ -4797,21 +4797,21 @@ test('reports duplicate declarations across documents in one directory', () => {
 
 test('projects allocation, deallocation, and external process operations', () => {
   const source = [
-    'Um ponteiro é uma estrutura.',
-    'Uma lista é um ponteiro para uma lista estruturada.',
-    'Uma lista estruturada é uma estrutura.',
-    'Um versículo é uma lista.',
-    'Uma imagem é uma lista.',
-    'A imagem é uma imagem.',
-    'Um catálogo é uma lista.',
-    'A referência é um catálogo.',
-    'para que se libere:',
+    'An pointer is an record.',
+    'An lista is an pointer into an lista estruturada.',
+    'An lista estruturada is an record.',
+    'An versículo is an lista.',
+    'An imagem is an lista.',
+    'A imagem is an imagem.',
+    'An catálogo is an lista.',
+    'A referência is an catálogo.',
+    'into que se libere:',
     '  Destrua a referência.',
-    'para que se faça algumas alocações:',
-    '  Aloque memória para um versículo.',
-    '  Aloque memória para a imagem.',
-    'para que se feche a área de transferência:',
-    '  Processe "user32.dll" "CloseClipboard".'
+    'into que se faça algumas alocações:',
+    '  Aloque memória into an versículo.',
+    '  Aloque memória into a imagem.',
+    'into que se feche a área de transferência:',
+    '  Call "user32.dll" "CloseClipboard".'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -4850,43 +4850,43 @@ test('resolves nested pointer fields and deallocates pointer-backed local struct
     {
       name: 'types.plain',
       text: [
-        'Um número é uma estrutura.',
-        'Um ponteiro é uma estrutura com 4 bytes.',
-        'Um hRgn é um ponteiro.',
-        'Uma localização é uma estrutura.',
-        'Um ponteiro da localização é um ponteiro para uma localização.',
-        'Uma quantidade de vértices é um número.',
-        'Uma série de vértices conjunto é uma estrutura com',
-        '  Uma quantidade de vértices e',
-        '  Um ponteiro da localização.',
-        'Uma série de vértices é um ponteiro para uma série de vértices conjunto.',
-        'Uma lista estruturada é uma estrutura.',
-        'Uma lista é um ponteiro para uma lista estruturada.',
-        'Um vértice é uma lista.',
-        'Um polígono é uma lista com uns vértices.'
+        'An número is an record.',
+        'An pointer is an record with 4 bytes.',
+        'An hRgn is an pointer.',
+        'An localização is an record.',
+        'An pointer da localização is an pointer into an localização.',
+        'An quantidade de vértices is an número.',
+        'An série de vértices conjunto is an record with',
+        '  An quantidade de vértices and',
+        '  An pointer da localização.',
+        'An série de vértices is an pointer into an série de vértices conjunto.',
+        'An lista estruturada is an record.',
+        'An lista is an pointer into an lista estruturada.',
+        'An vértice is an lista.',
+        'An polígono is an lista with uns vértices.'
       ].join('\n')
     },
     {
       name: 'routines.plain',
       text: [
-        'Rotina para que se crie uma série de vértices usando uns vértices:',
-        '  Retorne.'
+        'To crie an série de vértices using uns vértices:',
+        '  Exit.'
       ].join('\n')
     },
     {
       name: 'caller.plain',
       text: [
-        'Rotina para que se crie uma hRgn usando um polígono:',
-        '  Crie uma série de vértices usando os vértices deste polígono.',
-        '  Crie uma série de vértices com os vértices deste polígono.',
-        '  Processe "gdi32.dll" "LPtoDP" com',
-        '    O ponteiro da localização desta série de vértices [lppt] e',
+        'To crie an hRgn using an polígono:',
+        '  Crie an série de vértices using os vértices deste polígono.',
+        '  Crie an série de vértices with os vértices deste polígono.',
+        '  Call "gdi32.dll" "LPtoDP" with',
+        '    The pointer da localização desta série de vértices [lppt] and',
         '    A quantidade de vértices desta série de vértices [c].',
-        '  Processe "gdi32.dll" "CreatePolygonRgn" com',
-        '    O ponteiro da localização desta série de vértices [*pptl] e',
-        '    A quantidade de vértices desta série de vértices [cPoint] e',
+        '  Call "gdi32.dll" "CreatePolygonRgn" with',
+        '    The pointer da localização desta série de vértices [*pptl] and',
+        '    A quantidade de vértices desta série de vértices [cPoint] and',
         '    2 [iMode = WINDING]',
-        '  Retornando o hRgn.',
+        '  Returning the hRgn.',
         '  Destrua a série de vértices.'
       ].join('\n')
     }
@@ -4907,8 +4907,8 @@ test('resolves nested pointer fields and deallocates pointer-backed local struct
       process.fieldAccesses.map(access => access.target.name.name)
     ),
     [
-      ['ponteiro da localização', 'quantidade de vértices'],
-      ['ponteiro da localização', 'quantidade de vértices']
+      ['pointer da localização', 'quantidade de vértices'],
+      ['pointer da localização', 'quantidade de vértices']
     ]
   );
   assert.equal(deallocation.type.normalizedName, 'série de vértices');
@@ -4916,15 +4916,15 @@ test('resolves nested pointer fields and deallocates pointer-backed local struct
 
 test('resolves expressions in external process arguments', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Uma string é uma estrutura.',
-    'Uma fonte é uma estrutura com um número denominado altura.',
-    'A fonte é uma fonte.',
-    'A mensagem é "olá".',
-    'Rotina para que se teste:',
-    '  Processe "lib.dll" "func" com',
-    '   - A altura desta fonte mais 2 menos 1 vezes 3 dividido por 4 e',
-    '     A mensagem junto com "!" seguido de "?" e',
+    'An número is an record.',
+    'An string is an record.',
+    'An fonte is an record with an número called altura.',
+    'A fonte is an fonte.',
+    'A mensagem is "olá".',
+    'To teste:',
+    '  Call "lib.dll" "func" with',
+    '   - A altura desta fonte plus 2 minus 1 times 3 divided by 4 and',
+    '     A mensagem junto with "!" seguido de "?" and',
     '     - A altura desta fonte.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
@@ -4934,14 +4934,14 @@ test('resolves expressions in external process arguments', () => {
   assert.deepEqual(
     process.arguments.map(argument => argument.name),
     [
-      '- A altura desta fonte mais 2 menos 1 vezes 3 dividido por 4',
-      'A mensagem junto com "!" seguido de "?"',
+      '- A altura desta fonte plus 2 minus 1 times 3 divided by 4',
+      'A mensagem junto with "!" seguido de "?"',
       '- A altura desta fonte'
     ]
   );
   assert.deepEqual(
     process.argumentTypes.map(type => type.name),
-    ['fração', 'string', 'número']
+    ['fraction', 'string', 'número']
   );
   assert.ok(process.fieldAccesses.some(access =>
     access.target.name.name === 'altura'
@@ -4950,21 +4950,21 @@ test('resolves expressions in external process arguments', () => {
 
 test('resolves numeric concatenation as one routine argument', () => {
   const declarations = [
-    'Um número é uma estrutura.',
-    'Uma string é uma estrutura.',
-    'Um relatório é uma string.'
+    'An número is an record.',
+    'An string is an record.',
+    'An relatório is an string.'
   ];
   const conversion = [
-    'Rotina para que se atribua um número para uma string;',
-    'Rotina para que se converta um número para uma string:',
-    '  Retorne.'
+    'To atribua an número into an string;',
+    'To converta an número into an string:',
+    '  Exit.'
   ];
   const reportRoutines = [
-    'Rotina para que se produza o relatório de informações usando um relatório:',
-    '  Retorne.',
-    'Rotina para que se produza o relatório de informações usando um número e um segundo número:',
-    '  Produza o relatório de informações usando o número seguido de ", " junto com o segundo número.',
-    '  Retorne.'
+    'To produza the relatório de informações using an relatório:',
+    '  Exit.',
+    'To produza the relatório de informações using an número and an segundo número:',
+    '  Produza the relatório de informações using the número seguido de ", " junto with the segundo número.',
+    '  Exit.'
   ];
   const parsed = parseTypeDeclarations([
     ...declarations,
@@ -4972,20 +4972,20 @@ test('resolves numeric concatenation as one routine argument', () => {
     ...reportRoutines
   ].join('\n'));
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'produza o relatório de informações usando' &&
+    routine.name.normalizedName === 'produza the relatório de informações using' &&
     routine.parameters.length === 2
   );
   const call = caller.calls[0];
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(call.target.name.normalizedName, 'produza o relatório de informações usando');
+  assert.equal(call.target.name.normalizedName, 'produza the relatório de informações using');
   assert.deepEqual(
     call.target.parameters.map(parameter => parameter.type.normalizedName),
     ['relatório']
   );
   assert.deepEqual(
     call.arguments.map(argument => argument.name),
-    ['o número seguido de ", " junto com o segundo número']
+    ['the número seguido de ", " junto with the segundo número']
   );
 
   const withoutConversion = parseTypeDeclarations([
@@ -4999,24 +4999,24 @@ test('resolves numeric concatenation as one routine argument', () => {
 
 test('resolves string concatenation with a converted structure field', () => {
   const declarations = [
-    'Um número é uma estrutura.',
-    'Uma caixa é uma estrutura.',
-    'Uma caixa de fonte é uma caixa.',
-    'Uma definição da fonte é uma estrutura com uma caixa de fonte.',
-    'Uma string é uma estrutura.',
-    'Um objeto pdf é uma estrutura.'
+    'An número is an record.',
+    'An caixa is an record.',
+    'An caixa de fonte is an caixa.',
+    'An definição da fonte is an record with an caixa de fonte.',
+    'An string is an record.',
+    'An objeto pdf is an record.'
   ];
   const appendRoutine = [
-    'Rotina para que se acrescente uma string para um objeto pdf:',
-    '  Retorne.'
+    'To acrescente an string into an objeto pdf:',
+    '  Exit.'
   ];
   const conversion = [
-    'Rotina para que se converta uma caixa para uma string:',
-    '  Retorne.'
+    'To converta an caixa into an string:',
+    '  Exit.'
   ];
   const callerRoutine = [
-    'Rotina para que se teste uma definição da fonte e um objeto pdf:',
-    '  Acrescente "/FontBBox [" junto com a caixa de fonte desta definição da fonte seguido de "]" para o objeto pdf.'
+    'To teste an definição da fonte and an objeto pdf:',
+    '  Acrescente "/FontBBox [" junto with a caixa de fonte desta definição da fonte seguido de "]" into the objeto pdf.'
   ];
   const source = [
     ...declarations,
@@ -5033,8 +5033,8 @@ test('resolves string concatenation with a converted structure field', () => {
   assert.deepEqual(parsed.diagnostics, []);
   assert.equal(call?.target?.name.normalizedName, 'acrescente');
   assert.deepEqual(call?.arguments.map(argument => argument.name), [
-    '"/FontBBox [" junto com a caixa de fonte desta definição da fonte seguido de "]"',
-    'o objeto pdf'
+    '"/FontBBox [" junto with a caixa de fonte desta definição da fonte seguido de "]"',
+    'the objeto pdf'
   ]);
   assert.ok(call?.fieldAccesses?.some(access =>
     access.target.name.name === 'caixa de fonte'
@@ -5052,12 +5052,12 @@ test('resolves string concatenation with a converted structure field', () => {
 
 test('resolves unary negative expressions in every routine argument position', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'O valor é 1.',
-    'Rotina para que se use um número denominado primeiro e um número denominado segundo e um número denominado terceiro:',
-    '  Retorne.',
-    'Rotina para que se teste:',
-    '  Use - O valor e O valor e - O valor.'
+    'An número is an record.',
+    'The valor is 1.',
+    'To use an número called primeiro and an número called segundo and an número called terceiro:',
+    '  Exit.',
+    'To teste:',
+    '  Use - The valor and The valor and - The valor.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -5069,25 +5069,25 @@ test('resolves unary negative expressions in every routine argument position', (
   assert.equal(call.target.name.normalizedName, 'use');
   assert.deepEqual(
     call.arguments.map(argument => argument.name),
-    ['- O valor', 'O valor', '- O valor']
+    ['- The valor', 'The valor', '- The valor']
   );
 });
 
 test('unary signs do not prevent filtering routine candidates by argument type', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Um twip é um número.',
-    'Uma quantidade de twips é uns twips.',
-    'Os twips são uns twips.',
-    'Um byte é um número.',
-    'Uns bytes são uns bytes.',
-    'Rotina para que se mova um número usando uns números: Retorne.',
-    'Rotina para que se mova um número usando uns twips: Retorne.',
-    'Rotina para que se mova um número usando uns bytes: Retorne.',
-    'Rotina para que se teste:',
-    '  Mova 1 usando os twips.',
-    '  Mova 1 usando - os twips.',
-    '  Retorne.'
+    'An número is an record.',
+    'An twip is an número.',
+    'An quantidade de twips is uns twips.',
+    'Os twips are uns twips.',
+    'An byte is an número.',
+    'Uns bytes are uns bytes.',
+    'To mova an número using uns números: Exit.',
+    'To mova an número using uns twips: Exit.',
+    'To mova an número using uns bytes: Exit.',
+    'To teste:',
+    '  Mova 1 using os twips.',
+    '  Mova 1 using - os twips.',
+    '  Exit.'
   ].join('\n');
   let metrics;
   const parsed = parseTypeDeclarations(
@@ -5113,31 +5113,31 @@ test('unary signs do not prevent filtering routine candidates by argument type',
     ['twips', 'twips']
   );
   assert.equal(
-    candidatesFor('Mova 1 usando - os twips'),
-    candidatesFor('Mova 1 usando os twips')
+    candidatesFor('Mova 1 using - os twips'),
+    candidatesFor('Mova 1 using os twips')
   );
 });
 
 test('resolves slash-containing names and slash-separated fractions', () => {
   const source = [
-    'Um número é uma estrutura.',
-    'Um twip é um número.',
-    'Uma fração é um número.',
-    'A quantidade de twips/pixel é uns twips.',
-    'O numerador é um número.',
-    'O denominador é um número.',
-    'Uma caixa é uma estrutura.',
-    'A caixa é uma caixa.',
-    'A segunda fração é uma fração.',
-    'Rotina para que se ajuste uma caixa usando um número e um segundo número e um terceiro número e um quarto número:',
-    '  Retorne.',
-    'Rotina para que se use uma fração:',
-    '  Retorne.',
-    'Rotina para que se teste:',
-    '  Ajuste a caixa usando 0 e a quantidade de twips/pixel e 0 e - a quantidade de twips/pixel.',
-    '  Atribua 3/4 para a segunda fração.',
-    '  Atribua o numerador / o denominador para a segunda fração.',
-    '  Use 6 dividido por 2.'
+    'An número is an record.',
+    'An twip is an número.',
+    'An fraction is an número.',
+    'A quantidade de twips/pixel is uns twips.',
+    'The numerador is an número.',
+    'The denominador is an número.',
+    'An caixa is an record.',
+    'A caixa is an caixa.',
+    'A segunda fraction is an fraction.',
+    'To ajuste an caixa using an número and an segundo número and an terceiro número and an quarto número:',
+    '  Exit.',
+    'To use an fraction:',
+    '  Exit.',
+    'To teste:',
+    '  Ajuste a caixa using 0 and a quantidade de twips/pixel and 0 and - a quantidade de twips/pixel.',
+    '  Put 3/4 into a segunda fraction.',
+    '  Put the numerador / the denominador into a segunda fraction.',
+    '  Use 6 divided by 2.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
@@ -5150,7 +5150,7 @@ test('resolves slash-containing names and slash-separated fractions', () => {
   assert.equal(fractionCall.target.name.normalizedName, 'use');
   assert.equal(
     fractionCall.target.parameters[0].type.normalizedName,
-    'fração'
+    'fraction'
   );
   assert.equal(caller.assignments[0].expression.kind, 'operand');
   assert.equal(caller.assignments[0].expression.text, '3/4');
@@ -5176,13 +5176,13 @@ test('resolves slash-containing names and slash-separated fractions', () => {
 
 test('resolves internal function pointers through nested pointer fields', () => {
   const source = [
-    'Um ponteiro é uma estrutura com 4 bytes.',
-    'Rotina para que se finalize um sintetizador de voz:',
-    '  Processe o Release desta VTable deste sintetizador de voz com o sintetizador de voz.',
-    'Um sintetizador de voz é um ponteiro para um objeto sintetizador de voz.',
-    'Um objeto sintetizador de voz é uma estrutura com um identificador VTable denominado VTable.',
-    'Um identificador VTable é um ponteiro para um sintetizador de voz VTable.',
-    'Um sintetizador de voz VTable é uma estrutura com um ponteiro denominado Release.'
+    'An pointer is an record with 4 bytes.',
+    'To finalize an sintetizador de voz:',
+    '  Call the Release desta VTable deste sintetizador de voz with the sintetizador de voz.',
+    'An sintetizador de voz is an pointer into an objeto sintetizador de voz.',
+    'An objeto sintetizador de voz is an record with an identificador VTable called VTable.',
+    'An identificador VTable is an pointer into an sintetizador de voz VTable.',
+    'An sintetizador de voz VTable is an record with an pointer called Release.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const process = parsed.routines.flatMap(routine => routine.processes)[0];
@@ -5197,14 +5197,14 @@ test('resolves internal function pointers through nested pointer fields', () => 
 
 test('resolves function pointers through indented types and nested pointer fields', () => {
   const source = [
-    'Um ponteiro é uma estrutura.',
-    'Um IStream é um ponteiro para um IStream object.',
-    'Um IStream object é uma estrutura com um IStream VTable denominado VTable.',
-    'Um IStream VTable é um ponteiro para um IStream VTable conjunto.',
-    '  Um IStream VTable conjunto é uma estrutura com',
-    '    Um ponteiro denominado Release.',
-    'Rotina para que se libere um IStream:',
-    '  Processe o Release deste VTable deste IStream com o IStream.'
+    'An pointer is an record.',
+    'An IStream is an pointer into an IStream object.',
+    'An IStream object is an record with an IStream VTable called VTable.',
+    'An IStream VTable is an pointer into an IStream VTable conjunto.',
+    '  An IStream VTable conjunto is an record with',
+    '    An pointer called Release.',
+    'To libere an IStream:',
+    '  Call the Release deste VTable deste IStream with the IStream.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const process = parsed.routines.flatMap(routine => routine.processes)[0];
@@ -5219,16 +5219,16 @@ test('resolves function pointers through indented types and nested pointer field
 
 test('projects decoded-literal and push instructions as typed statements', () => {
   const source = [
-    'Um byte não assinado é um byte.',
-    'Uma sequência é uma estrutura.',
-    'Uma palavra é uma estrutura.',
-    'Uma contagem é uma palavra.',
-    'Um número é um byte não assinado.',
-    'O valor é um número.',
-    'A sequência é uma sequência.',
-    'para que se processe:',
+    'An byte não assinado is an byte.',
+    'An sequência is an record.',
+    'An palavra is an record.',
+    'An contagem is an palavra.',
+    'An número is an byte não assinado.',
+    'The valor is an número.',
+    'A sequência is an sequência.',
+    'into que se processe:',
     '  Decodifique $ff.',
-    '  Empilhe o valor.'
+    '  Empilhe the valor.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -5259,17 +5259,17 @@ test('projects decoded-literal and push instructions as typed statements', () =>
 
 test('preserves structured conditional targets and expression operators', () => {
   const source = [
-    'Uma string é uma estrutura.',
-    'Um subtexto é uma string.',
-    'O subtexto é um subtexto.',
-    'O segmento é um subtexto.',
-    'Um número é uma estrutura.',
-    'O valor é um número.',
-    'para que se faça algo:',
-    '  Se o segmento for igual ao subtexto,',
+    'An string is an record.',
+    'An subtexto is an string.',
+    'The subtexto is an subtexto.',
+    'The segmento is an subtexto.',
+    'An número is an record.',
+    'The valor is an número.',
+    'into que se faça algo:',
+    '  Se the segmento for igual ao subtexto,',
     '    retorne.',
-    '  Atribua -1 mais +2 para o valor.',
-    'para que se determine se uma string é igual a uma segunda string:',
+    '  Put -1 plus +2 into the valor.',
+    'into que se determine se an string is igual a an segunda string:',
     '  Diga sim.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
@@ -5285,7 +5285,7 @@ test('preserves structured conditional targets and expression operators', () => 
   );
   assert.equal(
     condition.conditionExpression.condition.name,
-    'o segmento for igual ao subtexto'
+    'the segmento for igual ao subtexto'
   );
   assert.ok(condition.conditionExpression.target);
   assert.equal(
@@ -5321,7 +5321,7 @@ test('preserves structured conditional targets and expression operators', () => 
   }
 
   const binary = nodes.find(node =>
-    node.kind === 'binary-expression' && node.expression?.operator === 'mais'
+    node.kind === 'binary-expression' && node.expression?.operator === 'plus'
   );
   const unaryOperators = nodes
     .filter(node => node.kind === 'unary-expression')
@@ -5332,7 +5332,7 @@ test('preserves structured conditional targets and expression operators', () => 
       binary.expression.operatorRange.start,
       binary.expression.operatorRange.end
     ),
-    'mais'
+    'plus'
   );
   assert.ok(unaryOperators.includes('-'));
   assert.ok(unaryOperators.includes('+'));
@@ -5351,21 +5351,21 @@ test('preserves structured conditional targets and expression operators', () => 
 
 test('preserves every parsed expression operator as an exact AST range', () => {
   const operators = [
-    'mais',
-    'menos',
-    'vezes',
-    'dividido por',
-    'junto com',
+    'plus',
+    'minus',
+    'times',
+    'divided by',
+    'junto with',
     'seguido de'
   ];
   const source = [
-    'O número é um byte.',
-    'Rotina para que se calcule:',
+    'The número is an byte.',
+    'To calcule:',
     ...operators.map(operator =>
-      `  Atribua 1 ${operator} 2 para o número.`
+      `  Put 1 ${operator} 2 into the número.`
     ),
-    '  Atribua -1 para o número.',
-    '  Atribua +2 para o número.'
+    '  Put -1 into the número.',
+    '  Put +2 into the número.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -5401,9 +5401,9 @@ test('preserves every parsed expression operator as an exact AST range', () => {
 
 test('segments expression operands into source text and resolved references', () => {
   const source = [
-    'Um byte é um byte.',
-    'para que se calcule usando um byte denominado valor:',
-    '  Atribua o valor mais 2 para o valor.'
+    'An byte is an byte.',
+    'into que se calcule using an byte called valor:',
+    '  Put the valor plus 2 into the valor.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -5439,13 +5439,13 @@ test('segments expression operands into source text and resolved references', ()
 
 test('keeps rejected nested conditionals as diagnosed source ranges', () => {
   const source = [
-    'Rotina para que se foo:',
+    'To foo:',
     '  Se inexistente,',
     '    Se também inexistente,',
     '      Bar;',
-    '    Retorne.',
-    'Rotina para que se bar:',
-    '  Retorne.'
+    '    Exit.',
+    'To bar:',
+    '  Exit.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -5475,16 +5475,16 @@ test('keeps rejected nested conditionals as diagnosed source ranges', () => {
 
 test.skip('projects explicit loop bodies and nested conditional bodies', () => {
   const source = [
-    'Uma string é uma estrutura.',
-    'Rotina para que se faça algo:',
-    '  Atribua "antes" para uma string denominada antes.',
-    '  Itere.',
-    '    Atribua "dentro" para uma string denominada dentro.',
+    'An string is an record.',
+    'To faça algo:',
+    '  Put "antes" into an string denominada antes.',
+    '  Loop.',
+    '    Put "dentro" into an string denominada dentro.',
     '    Se válido, reitere.',
     '    Pare.',
-    '  Reitere.',
-    '  Atribua "depois" para uma string denominada depois.',
-    'Rotina para que se determine se válido:',
+    '  Repeat.',
+    '  Put "depois" into an string denominada depois.',
+    'To determine se válido:',
     '  Diga sim.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
@@ -5524,8 +5524,8 @@ test.skip('projects explicit loop bodies and nested conditional bodies', () => {
       routine.loopBlocks[0].startInstruction.range.start,
       routine.loopBlocks[0].endInstruction.range.end
     ),
-    'Itere.\n    Atribua "dentro" para uma string denominada dentro.\n' +
-      '    Se válido, reitere.\n    Pare.\n  Reitere'
+    'Loop.\n    Put "dentro" into an string denominada dentro.\n' +
+      '    Se válido, reitere.\n    Pare.\n  Repeat'
   );
   assert.equal(loop.parentId, routineBody.id);
   assert.equal(loopBody.parentId, loop.id);
@@ -5534,7 +5534,7 @@ test.skip('projects explicit loop bodies and nested conditional bodies', () => {
   assert.ok(loop.childIds
     .map(childId => analysis.nodes.get(childId))
     .some(statement => statement.kind === 'statement' &&
-    statementText(statement).startsWith('Itere')
+    statementText(statement).startsWith('Loop')
     ));
   assert.ok(conditionalBody.childIds
     .map(childId => analysis.nodes.get(childId))
@@ -5544,10 +5544,10 @@ test.skip('projects explicit loop bodies and nested conditional bodies', () => {
     .map(childId => analysis.nodes.get(childId))
     .filter(node => node.kind === 'statement');
   assert.ok(outerStatements.some(statement =>
-    statementText(statement).startsWith('Atribua "antes"')
+    statementText(statement).startsWith('Put "antes"')
   ));
   assert.ok(outerStatements.some(statement =>
-    statementText(statement).startsWith('Atribua "depois"')
+    statementText(statement).startsWith('Put "depois"')
   ));
 
   for (const node of analysis.nodes.values()) {
@@ -5562,10 +5562,10 @@ test.skip('projects explicit loop bodies and nested conditional bodies', () => {
 
 test('models implicit and incomplete loop bodies without inventing delimiters', () => {
   const implicitSource = [
-    'Rotina para que se faça algo:',
+    'To faça algo:',
     '  Se válido, reitere.',
-    '  Atribua 1 mais 2 para uma quantidade.',
-    '  Reitere.'
+    '  Put 1 plus 2 into an quantidade.',
+    '  Repeat.'
   ].join('\n');
   const implicitParsed = parseTypeDeclarations(implicitSource);
   const implicitAnalysis = getDocumentAnalysis(
@@ -5584,9 +5584,9 @@ test('models implicit and incomplete loop bodies without inventing delimiters', 
   assert.ok(implicitLoop);
 
   const incompleteSource = [
-    'Rotina para que se faça algo:',
-    '  Itere.',
-    '  Atribua 1 mais 2 para uma quantidade.'
+    'To faça algo:',
+    '  Loop.',
+    '  Put 1 plus 2 into an quantidade.'
   ].join('\n');
   const incompleteParsed = parseTypeDeclarations(incompleteSource);
   const incompleteRoutine = incompleteParsed.routines[0];
@@ -5610,14 +5610,14 @@ test('models implicit and incomplete loop bodies without inventing delimiters', 
 
 test.skip('nests explicit loop blocks and assigns statements to their nearest body', () => {
   const source = [
-    'Rotina para que se faça algo:',
-    '  Itere.',
-    '    Atribua 1 mais 2 para uma quantidade.',
-    '    Itere.',
-    '      Atribua 3 mais 4 para uma quantidade.',
-    '    Reitere.',
-    '    Atribua 5 mais 6 para uma quantidade.',
-    '  Reitere.'
+    'To faça algo:',
+    '  Loop.',
+    '    Put 1 plus 2 into an quantidade.',
+    '    Loop.',
+    '      Put 3 plus 4 into an quantidade.',
+    '    Repeat.',
+    '    Put 5 plus 6 into an quantidade.',
+    '  Repeat.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -5652,7 +5652,7 @@ test.skip('nests explicit loop blocks and assigns statements to their nearest bo
     const closingInstruction = loop.childIds
       .map(childId => analysis.nodes.get(childId))
       .find(child => child.kind === 'statement' &&
-        statementText(child).startsWith('Reitere'));
+        statementText(child).startsWith('Repeat'));
     assert.ok(closingInstruction);
     assert.equal(
       statements(loopBodies[index]).includes(closingInstruction),
@@ -5662,17 +5662,17 @@ test.skip('nests explicit loop blocks and assigns statements to their nearest bo
   assert.ok(loops[1].childIds
     .map(childId => analysis.nodes.get(childId))
     .some(statement => statement.kind === 'statement' &&
-      statementText(statement).startsWith('Itere')
+      statementText(statement).startsWith('Loop')
   ));
   assert.ok(statements(loopBodies[0]).some(statement =>
-    statementText(statement).startsWith('Atribua 5')
+    statementText(statement).startsWith('Put 5')
   ));
   assert.ok(statements(loopBodies[1]).some(statement =>
-    statementText(statement).startsWith('Atribua 3')
+    statementText(statement).startsWith('Put 3')
   ));
   assert.equal(
     statements(loopBodies[0]).some(statement =>
-      statementText(statement).startsWith('Atribua 3')
+      statementText(statement).startsWith('Put 3')
     ),
     false
   );
