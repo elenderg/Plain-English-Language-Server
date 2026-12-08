@@ -1545,7 +1545,7 @@ const localVariableNameMarkers = new Set([
   // 'titled'
 ]);
 const routinePredicateWords = new Set([
-  'are','aren\'t','be','begin','begins','can','can\'t','cannot','cannot','could','couldn\'t','do','does','doesn\'t','don\'t','end','ends','has','have','is','is','isn\'t','look','looks','may','mayn\'t','need','needs','should','shouldn\'t','starts','was','wasn\'t','will','won\'t','would','wouldn\'t','given','using'
+  'are','aren\'t','be','begin','begins','can','can\'t','cannot','could','couldn\'t','do','does','doesn\'t','don\'t','end','ends','has','have','is','isn\'t','look','looks','may','mayn\'t','need','needs','should','shouldn\'t','start','starts','was','wasn\'t','will','won\'t','would','wouldn\'t','given','using'
 ]);
 const routineWordReplacements = new Map([
   ['from', 'from'],
@@ -1557,8 +1557,6 @@ const routineWordReplacements = new Map([
   ['to', 'in'],
   ['is', 'is'],
   ['are', 'is'],
-  ['isn\'t', 'is not'],
-  ['are\'nt', 'is not'],
   ['backward', 'backward'],
   ['backwards', 'backward'],
   ['counterclockwise', 'backward'],
@@ -1567,7 +1565,31 @@ const routineWordReplacements = new Map([
   ['anti-clockwise', 'backward'],
   ['at', 'at'],
   ['on', 'at'],
-
+  ['another', 'an other'],
+  ['isn\'t', 'is not'],
+  ['ain\'t', 'is not'],
+  ['are\'nt', 'is not'],
+  ['wasn\'t', 'is not'],
+  ['weren\'t', 'is not'],
+  ['can\'t', 'can not'],
+  ['cannot', 'can not'],
+  ['couldn\'t', 'can not'],
+  ['didn\'t', 'do not'],
+  ['doesn\'t', 'do not'],
+  ['don\'t', 'do not'],
+  ['hasn\'t', 'has not'],
+  ['haven\'t', 'has not'],
+  ['hadn\'t', 'has not'],
+  ['mustn\'t', 'must not'],
+  ['needn\'t', 'need not'],
+  ['shouldn\'t', 'should not'],  
+  ['won\'t', 'will not'],
+  ['wouldn\'t', 'will not'],
+  ['daren\'t', 'dare not'],
+  ['mayn\'t', 'may not'],
+  ['mightn\'t', 'may not'],
+  ['oughtn\'t', 'ought not'],
+  ['shan\'t', 'shall not']
 ]);
 const routineContractions = new Map([
   ['isn\'t', 'is not'],
@@ -1593,7 +1615,8 @@ const routineContractions = new Map([
   ['mayn\'t', 'may not'],
   ['mightn\'t', 'may not'],
   ['oughtn\'t', 'ought not'],
-  ['shan\'t', 'shall not']
+  ['shan\'t', 'shall not'],
+  ['another', 'an other']
 ]);
 
 function isIndefiniteArticleOrDeContraction(word: string): boolean {
