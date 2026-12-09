@@ -11003,6 +11003,7 @@ var routineWordReplacements = /* @__PURE__ */ new Map([
   ["at", "at"],
   ["on", "at"],
   ["another", "an other"],
+  ["nothing", "something"],
   ["isn't", "is not"],
   ["ain't", "is not"],
   ["are'nt", "is not"],
@@ -14638,6 +14639,24 @@ function parseRoutineProcess(source, statement, caller, routines, globalVariable
       argumentTypes.push(expressionType);
       continue;
     }
+    const scalarLiteralType = resolveScalarLiteralType(
+      source,
+      argument,
+      symbols
+    );
+    if (scalarLiteralType) {
+      argumentTypes.push(scalarLiteralType);
+      continue;
+    }
+    const typeOperatorArgument = resolveTypeOperatorArgument(
+      source,
+      argument,
+      symbols
+    );
+    if (typeOperatorArgument && symbols.lookup(typeOperatorArgument.operandType.name)?.isScalar) {
+      argumentTypes.push(typeOperatorArgument.valueType);
+      continue;
+    }
     const article = readWord(source, argument.start, argument.end);
     if (!article || !articles.has(article.value.toLowerCase())) {
       diagnostics.push({
@@ -17921,11 +17940,31 @@ function resolveIndefiniteTypeArgument(source, argument, symbols) {
   return type ? createSyntheticTypeReference(type.name, typeRange) : void 0;
 }
 function resolveTypeOperatorArgument(source, argument, symbols) {
+  const possessiveText = source.slice(argument.start, argument.end);
+  const scalarPossessiveOperator = /(?:['’]s\b|(?<=s)['’])\s+(magnitude|whereabouts|target)\s*$/iu.exec(
+    possessiveText
+  );
+  if (scalarPossessiveOperator) {
+    const ownerRange = trimRange(
+      source,
+      argument.start,
+      argument.start + scalarPossessiveOperator.index
+    );
+    const operandType2 = resolveScalarLiteralType(source, ownerRange, symbols);
+    const valueType2 = operandType2 ? resolveTypeOperator(
+      scalarPossessiveOperator[1].toLowerCase(),
+      operandType2,
+      symbols
+    ) : void 0;
+    if (operandType2 && valueType2) {
+      return { operandType: operandType2, valueType: valueType2 };
+    }
+  }
   const firstWord = readWord(source, argument.start, argument.end);
   if (firstWord && indefiniteArticles.has(firstWord.value.toLowerCase())) {
-    const possessiveText = source.slice(firstWord.end, argument.end);
+    const possessiveText2 = source.slice(firstWord.end, argument.end);
     const possessiveOperator = /(?:['’]s\b|(?<=s)['’])\s+(magnitude|whereabouts|target)\s*$/iu.exec(
-      possessiveText
+      possessiveText2
     );
     if (possessiveOperator) {
       const ownerRange = trimRange(

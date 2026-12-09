@@ -6301,6 +6301,27 @@ function parseRoutineProcess(
       argumentTypes.push(expressionType);
       continue;
     }
+    const scalarLiteralType = resolveScalarLiteralType(
+      source,
+      argument,
+      symbols
+    );
+    if (scalarLiteralType) {
+      argumentTypes.push(scalarLiteralType);
+      continue;
+    }
+    const typeOperatorArgument = resolveTypeOperatorArgument(
+      source,
+      argument,
+      symbols
+    );
+    if (
+      typeOperatorArgument &&
+      symbols.lookup(typeOperatorArgument.operandType.name)?.isScalar
+    ) {
+      argumentTypes.push(typeOperatorArgument.valueType);
+      continue;
+    }
     const article = readWord(source, argument.start, argument.end);
     if (!article || !articles.has(article.value.toLowerCase())) {
       diagnostics.push({
@@ -10607,6 +10628,30 @@ function resolveTypeOperatorArgument(
   argument: SourceRange,
   symbols: TypeSymbolTable
 ): { operandType: TypeReference; valueType: TypeReference } | undefined {
+  const possessiveText = source.slice(argument.start, argument.end);
+  const scalarPossessiveOperator =
+    /(?:['’]s\b|(?<=s)['’])\s+(magnitude|whereabouts|target)\s*$/iu.exec(
+      possessiveText
+    );
+  if (scalarPossessiveOperator) {
+    const ownerRange = trimRange(
+      source,
+      argument.start,
+      argument.start + scalarPossessiveOperator.index
+    );
+    const operandType = resolveScalarLiteralType(source, ownerRange, symbols);
+    const valueType = operandType
+      ? resolveTypeOperator(
+        scalarPossessiveOperator[1].toLowerCase(),
+        operandType,
+        symbols
+      )
+      : undefined;
+    if (operandType && valueType) {
+      return { operandType, valueType };
+    }
+  }
+
   const firstWord = readWord(source, argument.start, argument.end);
   if (
     firstWord &&

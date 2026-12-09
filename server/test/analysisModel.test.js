@@ -4646,6 +4646,26 @@ test('resolves plural possessive fields in calls and conversions', () => {
   );
 });
 
+test('accepts scalar values and scalar type operators as Call arguments', () => {
+  const parsed = parseTypeDeclarations([
+    'A number is a record.',
+    'A second is 1000 numbers.',
+    'A pointer is a record.',
+    'To test:',
+    '  Call "example.dll" "Test" with 30 seconds and 30 seconds\' whereabouts.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test'
+  );
+  const process = caller?.processes[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.deepEqual(
+    process?.argumentTypes.map(type => type.normalizedName),
+    ['seconds', 'pointer']
+  );
+});
+
 test('resolves workspace computed fields against the current type catalog', () => {
   const types = parseTypeDeclarations([
     'An number is an record.',
