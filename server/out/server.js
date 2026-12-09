@@ -16389,7 +16389,7 @@ function splitScalarRoutineArgumentsCore(source, argumentsList, parameters, call
   }
   return result;
 }
-var scalarRoutineNumberPrefix = /([+-]?\d+(?:\+[+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)/uy;
+var scalarRoutineNumberPrefix = /([+-]?\d+(?:[+-][+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)/uy;
 var scalarRoutineTypePatterns = /* @__PURE__ */ new WeakMap();
 var nestedStructureFieldsCache = /* @__PURE__ */ new WeakMap();
 function findScalarRoutineLiteral(source, start, end, expectedType, symbols) {
@@ -17990,7 +17990,7 @@ function isNumericRoutineParameterType(typeName, symbols) {
 }
 function resolveScalarLiteralType(source, argument, symbols) {
   const text = source.slice(argument.start, argument.end);
-  const literalMatch = /^([+-]?\d+(?:\+[+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)([\s\S]+)$/u.exec(text);
+  const literalMatch = /^([+-]?\d+(?:[+-][+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)([\s\S]+)$/u.exec(text);
   if (!literalMatch) {
     return void 0;
   }
@@ -20273,7 +20273,7 @@ function parseGlobalVariableInitializer(source, range) {
 }
 function parseGlobalVariableScalarLiteral(source, range) {
   const text = source.slice(range.start, range.end);
-  const match = /^([+-]?\d+(?:\+[+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)([\s\S]+)$/u.exec(text);
+  const match = /^([+-]?\d+(?:[+-][+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)([\s\S]+)$/u.exec(text);
   if (!match) {
     return void 0;
   }
@@ -20355,7 +20355,7 @@ function parseGlobalVariableLiteral(source, range) {
     const value = Number(text);
     return Number.isSafeInteger(value) && value >= -2147483648 && value <= 2147483647 ? { kind: "integer", text, range } : void 0;
   }
-  const mixed = /^([+-]?\d+)\+([+-]?\d+)\/([+-]?\d+)$/u.exec(text);
+  const mixed = /^([+-]?\d+)[+-]([+-]?\d+)\/([+-]?\d+)$/u.exec(text);
   if (mixed) {
     return mixed.slice(1).every(isSigned32BitInteger) ? { kind: "mixed", text, range } : void 0;
   }
