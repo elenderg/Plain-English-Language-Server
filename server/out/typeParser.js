@@ -788,7 +788,7 @@ const reservedStatementKeywordDisplayNames = new Map([
     ['point', 'point'],
 ]);
 const routineNameDelimiters = new Set([
-    'about', 'above', 'across', 'after', 'against', 'all', 'alone', 'along', 'among', 'any', 'anywhere', 'around', 'as', 'at', 'away', 'back', 'backward', 'backwards', 'before', 'beginning', 'behind', 'below', 'beneath', 'beside', 'between', 'beyond', 'bigger', 'by', 'close', 'deep', 'diagonally', 'down', 'downward', 'ending', 'everywhere', 'except', 'finishing', 'facing', 'for', 'forward', 'from', 'given', 'giving', 'high', 'in', 'inside', 'into', 'larger', 'leaning', 'leftward', 'leftways', 'like', 'limiting', 'long', 'near', 'of', 'off', 'on', 'only', 'onto', 'out', 'outside', 'over', 'past', 'pointing', 'returning', 'rightward', 'rightways', 'shorter', 'sideway', 'sideways', 'similar', 'smaller', 'somewhere', 'slantwise', 'slantway', 'slantways', 'starting', 'tall', 'taller', 'thru', 'through', 'throughout', 'to', 'toward', 'towards', 'under', 'underneath', 'until', 'unto', 'up', 'upward', 'upon', 'using', 'via', 'while', 'with', 'within', 'without', 'and', 'both', 'but', 'either', 'neither', 'nor', 'or', 'a', 'an', 'another', 'some', 'the', 'plus', 'minus', 'times', 'divided', 'then', 'are', 'aren\'t', 'be', 'begin', 'begins', 'can', 'can\'t', 'cannot', 'could', 'couldn\'t', 'do', 'does', 'doesn\'t', 'don\'t', 'ends', 'has', 'have', 'is', 'isn\'t', 'look', 'looks', 'may', 'mayn\'t', 'need', 'needs', 'should', 'shouldn\'t', 'start', 'starts', 'was', 'wasn\'t', 'will', 'won\'t', 'would', 'wouldn\'t ',
+    'about', 'above', 'across', 'after', 'against', 'all', 'alone', 'along', 'among', 'any', 'anywhere', 'around', 'as', 'at', 'away', 'back', 'backward', 'backwards', 'before', 'beginning', 'behind', 'below', 'beneath', 'beside', 'between', 'beyond', 'bigger', 'by', 'close', 'deep', 'diagonally', 'down', 'downward', 'ending', 'everywhere', 'except', 'finishing', 'facing', 'for', 'forward', 'from', 'given', 'giving', 'high', 'in', 'inside', 'into', 'larger', 'leaning', 'leftward', 'leftways', 'like', 'limiting', 'long', 'near', 'of', 'off', 'on', 'only', 'onto', 'out', 'outside', 'over', 'past', 'pointing', 'returning', 'rightward', 'rightways', 'shorter', 'sideway', 'sideways', 'similar', 'smaller', 'somewhere', 'slantwise', 'slantway', 'slantways', 'starting', 'tall', 'taller', 'thru', 'through', 'throughout', 'to', 'toward', 'towards', 'under', 'underneath', 'until', 'unto', 'up', 'upward', 'upon', 'using', 'via', 'while', 'with', 'within', 'without', 'and', 'both', 'but', 'either', 'neither', 'nor', 'or', 'a', 'an', 'another', 'some', 'the', 'plus', 'minus', 'times', 'divided', 'then', 'are', 'aren\'t', 'be', 'begin', 'begins', 'can', 'can\'t', 'cannot', 'could', 'couldn\'t', 'do', 'does', 'doesn\'t', 'don\'t', 'ends', 'has', 'have', 'is', 'isn\'t', 'look', 'looks', 'may', 'mayn\'t', 'need', 'needs', 'should', 'shouldn\'t', 'start', 'starts', 'was', 'wasn\'t', 'will', 'won\'t', 'would', 'wouldn\'t ', 'wide', 'end', 'left', 'right', 'equal',
     ...definiteArticles, ...conjunctions,
     ...routineContractions.keys(), ...routineWordReplacements.keys()
 ]);
@@ -3163,17 +3163,11 @@ function parseRoutineExpressionCore(source, range, diagnostics) {
             });
             words.lastIndex = nextWord.end;
         }
-        else if (word === 'then' || word === 'then') {
-            const nextWord = readWord(source, wordEnd, range.end);
-            const expectedNextWord = word === 'then' ? 'then' : 'then';
-            if (!nextWord || nextWord.value.toLowerCase() !== expectedNextWord) {
-                continue;
-            }
+        else if (word === 'then') {
             operators.push({
-                operator: word === 'then' ? 'then' : 'then',
-                range: { start: match.index, end: nextWord.end }
+                operator: 'then',
+                range: { start: match.index, end: wordEnd }
             });
-            words.lastIndex = nextWord.end;
         }
         else {
             operators.push({

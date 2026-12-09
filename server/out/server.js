@@ -11257,6 +11257,11 @@ var routineNameDelimiters = /* @__PURE__ */ new Set([
   "won't",
   "would",
   "wouldn't ",
+  "wide",
+  "end",
+  "left",
+  "right",
+  "equal",
   ...definiteArticles,
   ...conjunctions,
   ...routineContractions.keys(),
@@ -13943,17 +13948,11 @@ function parseRoutineExpressionCore(source, range, diagnostics) {
         implicitDefiniteArticle
       });
       words.lastIndex = nextWord.end;
-    } else if (word === "then" || word === "then") {
-      const nextWord = readWord(source, wordEnd, range.end);
-      const expectedNextWord = word === "then" ? "then" : "then";
-      if (!nextWord || nextWord.value.toLowerCase() !== expectedNextWord) {
-        continue;
-      }
+    } else if (word === "then") {
       operators.push({
-        operator: word === "then" ? "then" : "then",
-        range: { start: match.index, end: nextWord.end }
+        operator: "then",
+        range: { start: match.index, end: wordEnd }
       });
-      words.lastIndex = nextWord.end;
     } else {
       operators.push({
         operator: word,
