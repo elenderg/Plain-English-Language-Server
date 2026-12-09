@@ -20056,7 +20056,7 @@ function parseGlobalVariableDeclaration(source, segmentStart, periodIndex, diagn
     return void 0;
   }
   const operator = findOperator(source, article.end, periodIndex);
-  if (!operator) {
+  if (!operator || operator.value === "has") {
     return void 0;
   }
   const nameRange = trimRange(source, article.end, operator.start);
@@ -20774,12 +20774,24 @@ function parseDeclaration(source, segmentStart, periodIndex, diagnostics) {
     return void 0;
   }
   const derivedNameRange = trimRange(source, derivedArticle.end, operator.start);
-  const scalarFactor = readScalarFactor(source, operator.end, periodIndex);
+  const scalarFactor = operator.value === "has" ? void 0 : readScalarFactor(source, operator.end, periodIndex);
   let baseNameRange;
   let baseArticleRange;
+  let baseType;
   let pointedType;
   let fields;
-  if (scalarFactor) {
+  if (operator.value === "has") {
+    const parsedFields = parseFields(source, operator.end, periodIndex);
+    if (!parsedFields) {
+      return void 0;
+    }
+    baseType = createSyntheticTypeReference("record", {
+      start: operator.start,
+      end: operator.end
+    });
+    fields = parsedFields.fields;
+    diagnostics.push(...parsedFields.diagnostics);
+  } else if (scalarFactor) {
     baseNameRange = trimRange(source, scalarFactor.end, periodIndex);
   } else {
     const baseArticle = readWord(source, operator.end, periodIndex);
@@ -20817,11 +20829,19 @@ function parseDeclaration(source, segmentStart, periodIndex, diagnostics) {
       diagnostics.push(...parsedFields.diagnostics);
     }
   }
-  if (derivedNameRange.start === derivedNameRange.end || baseNameRange.start === baseNameRange.end) {
+  if (derivedNameRange.start === derivedNameRange.end) {
     return void 0;
   }
   const name = createTypeReference(source, derivedNameRange);
-  const baseType = createTypeReference(source, baseNameRange);
+  if (!baseType && baseNameRange) {
+    if (baseNameRange.start === baseNameRange.end) {
+      return void 0;
+    }
+    baseType = createTypeReference(source, baseNameRange);
+  }
+  if (!baseType) {
+    return void 0;
+  }
   const normalizedScalarFactor = scalarFactor?.value ?? (isNumberTypeName(baseType.name) ? "1" : void 0);
   if (!name.normalizedName || !baseType.normalizedName || pointedType && !pointedType.normalizedName) {
     return void 0;
@@ -21097,7 +21117,7 @@ function findOperator(source, start, end) {
       continue;
     }
     const normalizedWord = match[0].toLowerCase();
-    if (normalizedWord === "is" || normalizedWord === "are") {
+    if (normalizedWord === "is" || normalizedWord === "are" || normalizedWord === "has") {
       return { value: normalizedWord, start: match.index, end: wordEnd };
     }
   }
@@ -25895,6 +25915,10 @@ var languageKeywordHovers = new Map([
     word,
     "The keyword *called* is used to name record fields, local variables and routine parameters.\n\n**Examples**\n\n```plain\nA type is a record with\n  A field called name.\n\nTo use a parameter called x:\n  Put x into a local variable called y.\n```"
   ]),
+  [
+    "has",
+    "In a record declaration, *has* is shorthand for *is a record with*. List the record fields after *has*.\n\n**Example**\n\n```plain\nA person has\n  A byte called age and\n  A string called name.\n```"
+  ],
   [
     "original",
     "The *original* keyword accesses the copy of a variable or parameter that was previously protected by the *privatize* instruction. After privatizing a variable, references to its original name can be modified without altering the copy accessed by *original*.\n\n**Example**\n\n```plain\nPrivatize the variable.\nModify the original variable.\n```"

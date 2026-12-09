@@ -121,6 +121,44 @@ test('resolves variant record field references and reports unknown targets', () 
   );
 });
 
+test('parses has as shorthand for a record with fields', () => {
+  const traditional = parseTypeDeclarations([
+    'A person is a record with',
+    '  A byte called age and',
+    '  A byte called rank.'
+  ].join('\n'));
+  const shorthandSource = [
+    'A person has',
+    '  A byte called age and',
+    '  A byte called rank.'
+  ].join('\n');
+  const shorthand = parseTypeDeclarations(shorthandSource);
+  const declaration = shorthand.declarations[0];
+  const analysis = getDocumentAnalysis(shorthand, shorthandSource.length);
+
+  assert.deepEqual(shorthand.diagnostics, []);
+  assert.equal(declaration.operator, 'has');
+  assert.equal(declaration.baseType.name, 'record');
+  assert.deepEqual(
+    declaration.fields?.map(field => field.kind === 'named'
+      ? [field.type.name, field.name.name]
+      : [field.elementType.name, field.name?.name]),
+    traditional.declarations[0].fields?.map(field => field.kind === 'named'
+      ? [field.type.name, field.name.name]
+      : [field.elementType.name, field.name?.name])
+  );
+  assert.ok(analysis.findReferenceAt(
+    shorthandSource.indexOf('age'),
+    'field'
+  )?.declaration);
+
+  const syntax = parseTypeDeclarationSyntax(shorthandSource);
+  const region = syntax.regions.find(candidate => candidate.kind === 'type');
+  assert.ok(region);
+  const parsedRegion = parseTypeDeclarationRegion(shorthandSource, region);
+  assert.deepEqual(parsedRegion.declaration, syntax.declarations[0]);
+});
+
 test('does not count parentheses inside strings when finding routine headers', () => {
   const parsed = parseTypeDeclarations([
     'To start:',

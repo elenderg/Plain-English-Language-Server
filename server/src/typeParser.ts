@@ -58,7 +58,7 @@ export interface TypeDeclaration {
   fields?: TypeField[];
   scalarFactor?: string;
   scalarFactorRange?: SourceRange;
-  operator: 'is' | 'are';
+  operator: 'is' | 'are' | 'has';
   range: SourceRange;
 }
 
@@ -13671,7 +13671,7 @@ function parseGlobalVariableDeclaration(
     return undefined;
   }
   const operator = findOperator(source, article.end, periodIndex);
-  if (!operator) {
+  if (!operator || operator.value === 'has') {
     return undefined;
   }
   const nameRange = trimRange(source, article.end, operator.start);
@@ -14690,12 +14690,26 @@ function parseDeclaration(
   }
 
   const derivedNameRange = trimRange(source, derivedArticle.end, operator.start);
-  const scalarFactor = readScalarFactor(source, operator.end, periodIndex);
-  let baseNameRange: SourceRange;
+  const scalarFactor = operator.value === 'has'
+    ? undefined
+    : readScalarFactor(source, operator.end, periodIndex);
+  let baseNameRange: SourceRange | undefined;
   let baseArticleRange: SourceRange | undefined;
+  let baseType: TypeReference | undefined;
   let pointedType: TypeReference | undefined;
   let fields: TypeField[] | undefined;
-  if (scalarFactor) {
+  if (operator.value === 'has') {
+    const parsedFields = parseFields(source, operator.end, periodIndex);
+    if (!parsedFields) {
+      return undefined;
+    }
+    baseType = createSyntheticTypeReference('record', {
+      start: operator.start,
+      end: operator.end
+    });
+    fields = parsedFields.fields;
+    diagnostics.push(...parsedFields.diagnostics);
+  } else if (scalarFactor) {
     baseNameRange = trimRange(source, scalarFactor.end, periodIndex);
   } else {
     const baseArticle = readWord(source, operator.end, periodIndex);
@@ -14735,12 +14749,20 @@ function parseDeclaration(
     }
   }
 
-  if (derivedNameRange.start === derivedNameRange.end || baseNameRange.start === baseNameRange.end) {
+  if (derivedNameRange.start === derivedNameRange.end) {
     return undefined;
   }
 
   const name = createTypeReference(source, derivedNameRange);
-  const baseType = createTypeReference(source, baseNameRange);
+  if (!baseType && baseNameRange) {
+    if (baseNameRange.start === baseNameRange.end) {
+      return undefined;
+    }
+    baseType = createTypeReference(source, baseNameRange);
+  }
+  if (!baseType) {
+    return undefined;
+  }
   const normalizedScalarFactor = scalarFactor?.value
     ?? (isNumberTypeName(baseType.name) ? '1' : undefined);
   if (!name.normalizedName || !baseType.normalizedName || (pointedType && !pointedType.normalizedName)) {
@@ -15107,7 +15129,7 @@ function findOperator(
   source: string,
   start: number,
   end: number
-): { value: 'is' | 'are'; start: number; end: number } | undefined {
+): { value: 'is' | 'are' | 'has'; start: number; end: number } | undefined {
   const words = /\p{L}+/gu;
   words.lastIndex = start;
   let match: RegExpExecArray | null;
@@ -15125,7 +15147,11 @@ function findOperator(
     }
 
     const normalizedWord = match[0].toLowerCase();
-    if (normalizedWord === 'is' || normalizedWord === 'are') {
+    if (
+      normalizedWord === 'is' ||
+      normalizedWord === 'are' ||
+      normalizedWord === 'has'
+    ) {
       return { value: normalizedWord, start: match.index, end: wordEnd };
     }
   }
