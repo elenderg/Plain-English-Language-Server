@@ -25,6 +25,7 @@ exports.getParsedReferences = getParsedReferences;
 const plural_1 = __importDefault(require("./plural"));
 const node_perf_hooks_1 = require("node:perf_hooks");
 const node_util_1 = require("node:util");
+const enableGlobalVariableAbbreviations = false;
 function getParserRegionKey(region, occurrence = 0) {
     return `${region.kind}\u0000${region.fingerprint}\u0000${occurrence}`;
 }
@@ -2425,7 +2426,7 @@ function processRoutineStatementCore(source, statement, caller, routines, global
     const statementDiagnosticStart = diagnostics.length;
     const statementKeyword = readWord(source, statement.start, statement.end);
     for (const localVariable of parseRoutineStatementLocalVariables(source, statement, symbols, routines)) {
-        const existingVariable = findRoutineVariable(caller, localVariable.name.normalizedName);
+        const existingVariable = findRoutineVariableExact(caller, localVariable.name.normalizedName);
         if (existingVariable &&
             existingVariable.type.normalizedName === localVariable.type.normalizedName) {
             continue;
@@ -3297,7 +3298,7 @@ function validatePreserveStatement(source, statement, routine, globalVariables, 
         ? findRoutineVariable(routine, variableName)
         : undefined;
     const globalVariable = hasDefiniteArticle && !localVariable
-        ? globalVariables.lookup(variableName)
+        ? findGlobalVariable(globalVariables, variableName)
         : undefined;
     const variable = localVariable ?? (globalVariable?.typeName
         ? {
@@ -3510,7 +3511,7 @@ function validateMemoryAllocationStatement(source, statement, routine, globalVar
     const targetRange = trimRange(source, article.end, instructionTail.end);
     const targetName = normalizeTypeName(source.slice(targetRange.start, targetRange.end));
     const localVariable = findRoutineVariable(routine, targetName);
-    const globalVariable = globalVariables.lookup(targetName);
+    const globalVariable = findGlobalVariable(globalVariables, targetName);
     const isIndefiniteArticle = indefiniteArticles.has(article.value.toLowerCase());
     const declaredType = isIndefiniteArticle && !localVariable
         ? symbols.lookup(source.slice(targetRange.start, targetRange.end))
@@ -4710,7 +4711,7 @@ function matchesScalarRoutineArgumentNumber(source, argument, parameter, caller,
             : argument;
         const variableName = normalizeTypeName(source.slice(variableNameRange.start, variableNameRange.end));
         if (findRoutineVariable(caller, variableName) ||
-            globalVariables.lookup(variableName)) {
+            findGlobalVariable(globalVariables, variableName)) {
             return true;
         }
     }
@@ -4863,9 +4864,16 @@ function splitRoutineArgumentsUsingParameterSeparatorsCore(source, range, parame
         let firstSeparator;
         let lastSeparator;
         for (const separator of separators) {
+            const article = readWord(source, argumentStart, range.end);
+            const firstArgumentWord = article && getRoutineArgumentArticle(article.value)
+                ? readWord(source, article.end, range.end)
+                : undefined;
             let matchedSeparator;
             while (wordIndex < words.length) {
                 const word = words[wordIndex++];
+                if (word.index === firstArgumentWord?.start) {
+                    continue;
+                }
                 if (normalizeRoutineSeparatorWord(word[0]) ===
                     separator) {
                     matchedSeparator = word;
@@ -5773,7 +5781,7 @@ function getKnownRoutineArgumentType(source, argument, caller, globalVariables, 
     }
     const directVariableName = normalizeTypeName(source.slice(argument.start, argument.end));
     if (findRoutineVariable(caller, directVariableName) ||
-        globalVariables.lookup(directVariableName)) {
+        findGlobalVariable(globalVariables, directVariableName)) {
         const variableType = resolveVariableType(caller, globalVariables, directVariableName);
         if (variableType) {
             return { type: variableType };
@@ -5797,7 +5805,7 @@ function isSimpleDefiniteArticleRoutineVariableArgument(source, argument, caller
     const variableName = normalizeTypeName(source.slice(article.end, argument.end));
     return Boolean(variableName &&
         (findRoutineVariable(caller, variableName) ||
-            globalVariables.lookup(variableName)));
+            findGlobalVariable(globalVariables, variableName)));
 }
 function canStopRoutineCandidateSearchAfterExactTypeMatch(source, statementRange, candidates, candidateIndex, selected, argumentEnd, argumentsList, actualTypes, symbols) {
     if (selected.parameters.length !== argumentsList.length) {
@@ -6207,7 +6215,7 @@ function resolveRoutineArgumentTypeCore(source, argument, caller, globalVariable
         const variableRange = trimRange(source, hasDefiniteArticle ? firstWord.end : argument.start, argument.end);
         const variableName = normalizeTypeName(source.slice(variableRange.start, variableRange.end));
         const localVariable = findRoutineVariable(caller, variableName);
-        const globalVariable = globalVariables.lookup(variableName);
+        const globalVariable = findGlobalVariable(globalVariables, variableName);
         if (localVariable) {
             variableAccesses.push({
                 reference: createTypeReference(source, variableRange),
@@ -6438,7 +6446,7 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
     const rootLocalVariable = findRoutineVariable(caller, rootName);
     const globalVariable = rootLocalVariable
         ? undefined
-        : globalVariables.lookup(rootName);
+        : findGlobalVariable(globalVariables, rootName);
     if (rootLocalVariable) {
         variableAccesses.push({
             reference: createTypeReference(source, rootNameRange),
@@ -6878,9 +6886,9 @@ function findStructureField(typeName, fieldName, symbols) {
         return exactField;
     }
     return visibleFields.find(candidate => candidate.name &&
-        isFieldNameAbbreviation(candidate.name.name, fieldName));
+        isNameAbbreviation(candidate.name.name, fieldName));
 }
-function isFieldNameAbbreviation(declaredName, referenceName) {
+function isNameAbbreviation(declaredName, referenceName) {
     const normalizedReference = normalizeTypeName(referenceName);
     let candidate = normalizeTypeName(declaredName);
     while (candidate) {
@@ -6900,8 +6908,18 @@ function findGlobalVariableField(variable, fieldName, symbols) {
     const exactField = fields.find(field => field.name &&
         normalizeTypeName(field.name.name) === fieldName);
     return exactField ?? fields.find(field => field.name &&
-        (isFieldNameAbbreviation(field.name.name, fieldName) ||
+        (isNameAbbreviation(field.name.name, fieldName) ||
             field.kind === 'named' && isSingularListFieldAlias(field, fieldName, symbols)));
+}
+function findGlobalVariable(globalVariables, name) {
+    const exactMatch = globalVariables.lookup(name);
+    if (exactMatch) {
+        return exactMatch;
+    }
+    if (!enableGlobalVariableAbbreviations) {
+        return undefined;
+    }
+    return globalVariables.entries.find(variable => isNameAbbreviation(variable.name, name));
 }
 function findNestedGlobalVariableFields(variable, fieldName, symbols) {
     const nestedFields = [];
@@ -6970,7 +6988,7 @@ function findNestedStructureFieldsCore(typeName, fieldName, symbols, ancestors =
     const matches = [...exactMatches];
     for (const field of visibleFields) {
         if (exactMatches.length === 0 &&
-            isFieldNameAbbreviation(field.name.name, fieldName)) {
+            isNameAbbreviation(field.name.name, fieldName)) {
             matches.push(field);
         }
         if (symbols.getBaseTypeDistance(field.type.name, 'record') !== undefined ||
@@ -6992,7 +7010,7 @@ function resolveVariableType(routine, globalVariables, name) {
     if (localVariable) {
         return localVariable.type;
     }
-    const globalVariable = globalVariables.lookup(name);
+    const globalVariable = findGlobalVariable(globalVariables, name);
     const typeName = globalVariable?.typeName;
     return typeName
         ? {
@@ -7003,6 +7021,24 @@ function resolveVariableType(routine, globalVariables, name) {
         : undefined;
 }
 function findRoutineVariable(routine, name) {
+    const exactVariable = findRoutineVariableExact(routine, name);
+    if (exactVariable) {
+        return exactVariable;
+    }
+    const variables = [
+        ...[...routine.localVariables].reverse(),
+        ...routine.parameters,
+        ...(routine.returnParameter ? [routine.returnParameter] : [])
+    ];
+    const abbreviatedVariable = variables.find(variable => isNameAbbreviation(variable.name.name, name));
+    if (abbreviatedVariable) {
+        return abbreviatedVariable;
+    }
+    return routine.preservedParameters
+        .map(preserved => preserved.parameter)
+        .find(parameter => isNameAbbreviation(`${parameter.name.name} original`, name));
+}
+function findRoutineVariableExact(routine, name) {
     const localVariable = [...routine.localVariables]
         .reverse()
         .find(variable => variable.name.normalizedName === name);
@@ -7448,7 +7484,8 @@ function parseRoutineStatementLocalVariables(source, statement, symbols, routine
     for (let index = 0; index < articles.length; index++) {
         const article = articles[index];
         const argumentEnd = articles[index + 1]?.start ?? declarationRange.end;
-        const argumentMarker = findAnyWord(source, article.end, argumentEnd, routineNameDelimiters);
+        const firstIdentifierWord = readWord(source, article.end, argumentEnd);
+        const argumentMarker = findAnyWord(source, firstIdentifierWord?.end ?? article.end, argumentEnd, routineNameDelimiters);
         const candidate = parseLocalVariableDeclaration(source, trimRange(source, article.start, argumentMarker?.start ?? argumentEnd), symbols, true);
         if (candidate) {
             variables.push(candidate);
@@ -7572,7 +7609,12 @@ function validateReservedNames(source, declarations, globalVariables, diagnostic
         const words = /[\p{L}\p{N}_]+/gu;
         const text = source.slice(identifier.range.start, identifier.range.end);
         let match;
+        let firstWord = true;
         while ((match = words.exec(text))) {
+            if (firstWord) {
+                firstWord = false;
+                continue;
+            }
             const reservedWord = match[0].toLowerCase();
             if (!reservedIdentifierWords.has(reservedWord)) {
                 continue;
@@ -8087,6 +8129,12 @@ function parseRoutineParameter(source, start, end) {
     };
 }
 function findRoutineParameterSeparator(source, start, end) {
+    const firstArticle = readWord(source, start, end);
+    const firstIdentifierWord = firstArticle &&
+        (indefiniteArticles.has(firstArticle.value.toLowerCase()) ||
+            getContractedRoutineParameterArticle(firstArticle.value.toLowerCase()))
+        ? readWord(source, firstArticle.end, end)
+        : undefined;
     const commaIndex = source.indexOf(',', start);
     let separator = commaIndex !== -1 && commaIndex < end
         ? { start: commaIndex, nextStart: skipWhitespace(source, commaIndex + 1, end) }
@@ -8101,6 +8149,9 @@ function findRoutineParameterSeparator(source, start, end) {
         const contractedArticle = getContractedRoutineParameterArticle(word);
         if (match.index === start &&
             (isIndefiniteArticle || contractedArticle)) {
+            continue;
+        }
+        if (match.index === firstIdentifierWord?.start) {
             continue;
         }
         const nextWordStart = skipWhitespace(source, wordEnd, end);
@@ -8152,10 +8203,19 @@ function findRoutineParameterSeparator(source, start, end) {
     return separator;
 }
 function findTrailingRoutineNameSuffix(source, start, end) {
+    const firstArticle = readWord(source, start, end);
+    const firstIdentifierWord = firstArticle &&
+        (indefiniteArticles.has(firstArticle.value.toLowerCase()) ||
+            getContractedRoutineParameterArticle(firstArticle.value.toLowerCase()))
+        ? readWord(source, firstArticle.end, end)
+        : undefined;
     const words = /[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)*/gu;
     words.lastIndex = start;
     let match;
     while ((match = words.exec(source)) && match.index < end) {
+        if (match.index === firstIdentifierWord?.start) {
+            continue;
+        }
         const word = match[0].toLowerCase();
         if (indefiniteArticles.has(word) ||
             getContractedRoutineParameterArticle(word)) {

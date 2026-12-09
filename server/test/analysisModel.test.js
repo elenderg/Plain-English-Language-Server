@@ -205,17 +205,97 @@ test('expands another into an other in routine parameters', () => {
   );
 });
 
-test('treats underscores as part of identifier words when checking reserved names', () => {
+test('allows an initial delimiter word in identifiers and preserves underscores', () => {
   const parsed = parseTypeDeclarations([
     'A In_Addr is a record.',
-    'A In Addr is a record.'
+    'A In Addr is a record.',
+    'A Foo In Addr is a record.'
   ].join('\n'));
 
   assert.deepEqual(
     parsed.diagnostics.map(diagnostic => diagnostic.message),
     ['Reserved word "In" cannot be used in an identifier.']
   );
-  assert.equal(parsed.declarations[0].name.name, 'In_Addr');
+  assert.deepEqual(
+    parsed.declarations.map(declaration => declaration.name.name),
+    ['In_Addr', 'In Addr', 'Foo In Addr']
+  );
+});
+
+test('accepts delimiter words as leading type names and parses them in routine headers', () => {
+  const source = [
+    'A input is a record.',
+    'A twips is a record.',
+    'A figure is a record.',
+    'A direction is a record.',
+    'A string is a record.',
+    'A key is a record.',
+    'A left click is an input.',
+    'A left is some twips.',
+    'A left crescent is a figure.',
+    'A right crescent is a figure.',
+    'A up direction is a direction.',
+    'A down direction is a direction.',
+    'A above average is a direction.',
+    'A after image is a direction.',
+    'A times table is a direction.',
+    'A wide string is a string.',
+    'The end key is a key equal to 35.',
+    'A left box is a record.',
+    'The left box is a left box.',
+    'The twips is some twips.',
+    'To decide if a wide string is valid:',
+    '  Say yes.',
+    'To move a left box left some twips:',
+    '  Exit.',
+    'To test:',
+    '  Move the left box left the twips.',
+    '  If a wide string is valid, exit.',
+    '  Exit.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const move = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'move'
+  );
+  const test = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test'
+  );
+  const wideStringLocal = test?.localVariables.find(variable =>
+    variable.type.normalizedName === 'wide string'
+  );
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.deepEqual(
+    parsed.declarations.map(declaration => declaration.name.name),
+    [
+      'input',
+      'twips',
+      'figure',
+      'direction',
+      'string',
+      'key',
+      'left click',
+      'left',
+      'left crescent',
+      'right crescent',
+      'up direction',
+      'down direction',
+      'above average',
+      'after image',
+      'times table',
+      'wide string',
+      'left box'
+    ]
+  );
+  assert.ok(parsed.globalVariables.some(variable =>
+    variable.name.name === 'end key'
+  ));
+  assert.deepEqual(
+    move?.parameters.map(parameter => parameter.type.name),
+    ['left box', 'twips']
+  );
+  assert.equal(test?.calls[0].target, move);
+  assert.ok(wideStringLocal);
 });
 
 test('does not count parentheses inside strings when finding routine headers', () => {
@@ -2226,6 +2306,46 @@ test('infers the local variable from the contracted type in an assignment destin
     [['pointer', 'pointer'], ['string', 'string']]
   );
   assert.equal(caller.calls.at(-1).target?.name.normalizedName, 'move');
+});
+
+test('resolves local, parameter, and global variable abbreviations', () => {
+  const source = [
+    'A number is a record.',
+    'A total number is a number.',
+    'The global value number is a number.',
+    'To put a number called value into a number called destination:',
+    '  Exit.',
+    'To add a number called addend to a number called total:',
+    '  Exit.',
+    'To double a number called amount:',
+    '  Exit.',
+    'To test a total number:',
+    '  Put 1 into a value number.',
+    '  Add the value to the total.',
+    '  Double the value.',
+    '  Double the global value.',
+    '  Exit.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test'
+  );
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.ok(caller);
+  assert.ok(caller.localVariables.some(variable =>
+    variable.name.normalizedName === 'value number'
+  ));
+  assert.deepEqual(
+    caller.calls.map(call => call.target?.name.normalizedName),
+    ['put', 'add', 'double', 'double']
+  );
+  assert.deepEqual(
+    caller.calls.map(call =>
+      call.variableAccesses?.map(access => access.reference.name) ?? []
+    ),
+    [[], ['value', 'total'], ['value'], ['global value']]
+  );
 });
 
 test('resolves all arithmetic operators for pointer and numeric operands', () => {
