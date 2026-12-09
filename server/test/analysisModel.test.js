@@ -2205,6 +2205,31 @@ test('excludes the boolean function qualifier from its condition arguments', () 
   );
 });
 
+test('resolves nothing as something in parameterized boolean conditions', () => {
+  const parsed = parseTypeDeclarations([
+    'A text is a record.',
+    'To decide if something is selected in a text:',
+    '  Say yes.',
+    'To handle a text:',
+    '  If nothing is selected in the text, exit.',
+    '  Exit.'
+  ].join('\n'));
+  const predicate = parsed.routines.find(routine =>
+    routine.isBooleanFunction
+  );
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'handle'
+  );
+  const conditional = caller?.conditionals[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(conditional?.target, predicate);
+  assert.deepEqual(
+    conditional?.conditionArguments.map(argument => argument.name),
+    ['the text']
+  );
+});
+
 test('resolves boolean conditions with the trailing routine-name suffix', () => {
   const parsed = parseTypeDeclarations([
     'An type is an record.',

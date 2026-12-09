@@ -1568,6 +1568,7 @@ const routineWordReplacements = new Map([
   ['at', 'at'],
   ['on', 'at'],
   ['another', 'an other'],
+  ['nothing', 'something'],
   ['isn\'t', 'is not'],
   ['ain\'t', 'is not'],
   ['are\'nt', 'is not'],
