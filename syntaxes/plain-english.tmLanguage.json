@@ -311,7 +311,7 @@
       "patterns": [
         {
           "name": "keyword.control.operator.plain",
-          "match": "(?i)\\b(plus|minus|times|then)\\b|(\\b(dividided)\\b\\s+\\b(by)\\b)"
+          "match": "(?i)(?<![\\w-])(plus|minus|times|then)(?![\\w-])|(?<![\\w-])(dividided)(?![\\w-])\\s+(?<![\\w-])(by)(?![\\w-])"
         }
       ]
     },
