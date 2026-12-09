@@ -8569,7 +8569,7 @@ function splitScalarRoutineArgumentsCore(
   return result;
 }
 
-const scalarRoutineNumberPrefix = /([+-]?\d+(?:\+[+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)/uy;
+const scalarRoutineNumberPrefix = /([+-]?\d+(?:[+-][+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)/uy;
 const scalarRoutineTypePatterns = new WeakMap<TypeSymbolTable, readonly RegExp[]>();
 const nestedStructureFieldsCache = new WeakMap<
   TypeSymbolTable,
@@ -10718,7 +10718,7 @@ function resolveScalarLiteralType(
   symbols: TypeSymbolTable
 ): TypeReference | undefined {
   const text = source.slice(argument.start, argument.end);
-  const literalMatch = /^([+-]?\d+(?:\+[+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)([\s\S]+)$/u.exec(text);
+  const literalMatch = /^([+-]?\d+(?:[+-][+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)([\s\S]+)$/u.exec(text);
   if (!literalMatch) {
     return undefined;
   }
@@ -13939,7 +13939,7 @@ function parseGlobalVariableScalarLiteral(
   range: SourceRange
 ): GlobalVariableLiteral | undefined {
   const text = source.slice(range.start, range.end);
-  const match = /^([+-]?\d+(?:\+[+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)([\s\S]+)$/u.exec(text);
+  const match = /^([+-]?\d+(?:[+-][+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)([\s\S]+)$/u.exec(text);
   if (!match) {
     return undefined;
   }
@@ -14040,7 +14040,7 @@ function parseGlobalVariableLiteral(
       : undefined;
   }
 
-  const mixed = /^([+-]?\d+)\+([+-]?\d+)\/([+-]?\d+)$/u.exec(text);
+  const mixed = /^([+-]?\d+)[+-]([+-]?\d+)\/([+-]?\d+)$/u.exec(text);
   if (mixed) {
     return mixed.slice(1).every(isSigned32BitInteger)
       ? { kind: 'mixed', text, range }

@@ -2451,7 +2451,7 @@ function processRoutineStatementCore(source, statement, caller, routines, global
             if (targetArticle &&
                 (indefiniteArticles.has(targetArticle.value.toLowerCase()) ||
                     hasDeContractedTypeArticle)) {
-                const possessiveMarker = findStructureAccessMarkers(source, targetRange).find(marker => /^['’]s$/iu.test(source.slice(marker.start, marker.end)));
+                const possessiveMarker = findStructureAccessMarkers(source, targetRange).find(marker => isPossessiveStructureAccessMarker(source.slice(marker.start, marker.end)));
                 const declarationRange = possessiveMarker
                     ? trimRange(source, targetRange.start, possessiveMarker.start)
                     : targetRange;
@@ -5128,7 +5128,7 @@ function splitScalarRoutineArgumentsCore(source, argumentsList, parameters, call
     }
     return result;
 }
-const scalarRoutineNumberPrefix = /([+-]?\d+(?:\+[+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)/uy;
+const scalarRoutineNumberPrefix = /([+-]?\d+(?:[+-][+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)/uy;
 const scalarRoutineTypePatterns = new WeakMap();
 const nestedStructureFieldsCache = new WeakMap();
 function findScalarRoutineLiteral(source, start, end, expectedType, symbols) {
@@ -6278,7 +6278,7 @@ function resolveTypeOperatorArgument(source, argument, symbols) {
     if (firstWord &&
         indefiniteArticles.has(firstWord.value.toLowerCase())) {
         const possessiveText = source.slice(firstWord.end, argument.end);
-        const possessiveOperator = /'s\s+(magnitude|whereabouts|target)\s*$/iu.exec(possessiveText);
+        const possessiveOperator = /(?:['’]s\b|(?<=s)['’])\s+(magnitude|whereabouts|target)\s*$/iu.exec(possessiveText);
         if (possessiveOperator) {
             const ownerRange = trimRange(source, firstWord.end, firstWord.end + possessiveOperator.index);
             const owner = symbols.lookup(source.slice(ownerRange.start, ownerRange.end));
@@ -6350,7 +6350,7 @@ function isNumericRoutineParameterType(typeName, symbols) {
 }
 function resolveScalarLiteralType(source, argument, symbols) {
     const text = source.slice(argument.start, argument.end);
-    const literalMatch = /^([+-]?\d+(?:\+[+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)([\s\S]+)$/u.exec(text);
+    const literalMatch = /^([+-]?\d+(?:[+-][+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)([\s\S]+)$/u.exec(text);
     if (!literalMatch) {
         return undefined;
     }
@@ -6851,7 +6851,7 @@ function findStructureAccessMarkersCore(source, range) {
     const markers = [];
     let quotedRanges;
     let quotedRangeIndex = 0;
-    const possessives = /['’]s\b/giu;
+    const possessives = /['’]s\b|(?<=s)['’](?=\s)/giu;
     possessives.lastIndex = range.start;
     let possessiveMatch;
     while ((possessiveMatch = possessives.exec(source)) &&
@@ -6872,6 +6872,9 @@ function findStructureAccessMarkersCore(source, range) {
         }
     }
     return markers;
+}
+function isPossessiveStructureAccessMarker(marker) {
+    return /^['’]s$/iu.test(marker) || /^['’]$/u.test(marker);
 }
 function findStructureField(typeName, fieldName, symbols) {
     let symbol = symbols.lookup(typeName);
@@ -7660,7 +7663,7 @@ function parseComputedFieldHeader(source, start, end) {
     if (!fieldArticle || !articles.has(fieldArticle.value.toLowerCase())) {
         return undefined;
     }
-    const possessiveMarker = findStructureAccessMarkers(source, { start: fieldArticle.end, end }).find(marker => /^['’]s$/iu.test(source.slice(marker.start, marker.end)));
+    const possessiveMarker = findStructureAccessMarkers(source, { start: fieldArticle.end, end }).find(marker => isPossessiveStructureAccessMarker(source.slice(marker.start, marker.end)));
     if (!possessiveMarker) {
         return undefined;
     }
@@ -8552,7 +8555,7 @@ function parseGlobalVariableInitializer(source, range) {
 }
 function parseGlobalVariableScalarLiteral(source, range) {
     const text = source.slice(range.start, range.end);
-    const match = /^([+-]?\d+(?:\+[+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)([\s\S]+)$/u.exec(text);
+    const match = /^([+-]?\d+(?:[+-][+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)([\s\S]+)$/u.exec(text);
     if (!match) {
         return undefined;
     }
@@ -8634,7 +8637,7 @@ function parseGlobalVariableLiteral(source, range) {
             ? { kind: 'integer', text, range }
             : undefined;
     }
-    const mixed = /^([+-]?\d+)\+([+-]?\d+)\/([+-]?\d+)$/u.exec(text);
+    const mixed = /^([+-]?\d+)[+-]([+-]?\d+)\/([+-]?\d+)$/u.exec(text);
     if (mixed) {
         return mixed.slice(1).every(isSigned32BitInteger)
             ? { kind: 'mixed', text, range }

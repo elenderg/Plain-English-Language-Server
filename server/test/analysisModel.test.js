@@ -2547,6 +2547,36 @@ test('resolves scalar units in compound arithmetic routine arguments', () => {
   );
 });
 
+test('resolves mixed-number scalar arguments written with a hyphen', () => {
+  const parsed = parseTypeDeclarations([
+    'A number is a record.',
+    'A twip is a number.',
+    'An inch is 1440 twips.',
+    'A box is a record.',
+    'A sheet is a box.',
+    'A landscape sheet is a sheet.',
+    'To make a box some twips by some other twips:',
+    '  Exit.',
+    'To begin a landscape sheet:',
+    '  Make the landscape sheet 11 inches by 8-1/2 inches.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'begin'
+  );
+  const call = caller?.calls[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(call?.target?.name.normalizedName, 'make');
+  assert.deepEqual(
+    call?.arguments.map(argument => argument.name),
+    ['the landscape sheet', '11 inches', '8-1/2 inches']
+  );
+  assert.deepEqual(
+    call?.target?.parameters.map(parameter => parameter.type.normalizedName),
+    ['box', 'twips', 'twips']
+  );
+});
+
 test('preserves the scalar quantity type when divided by the unitless number', () => {
   const source = [
     'An number is an record.',
