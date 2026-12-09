@@ -19907,13 +19907,22 @@ function findRoutineParameterSeparator(source, start, end) {
   return separator;
 }
 function findTrailingRoutineNameSuffix(source, start, end) {
-  const firstArticle = readWord(source, start, end);
-  const firstIdentifierWord = firstArticle && (indefiniteArticles.has(firstArticle.value.toLowerCase()) || getContractedRoutineParameterArticle(firstArticle.value.toLowerCase())) ? readWord(source, firstArticle.end, end) : void 0;
+  const firstIdentifierWords = /* @__PURE__ */ new Set();
+  let articleSearchStart = start;
+  let article = findAnyRoutineParameterArticle(source, articleSearchStart, end);
+  while (article) {
+    const firstIdentifierWord = readWord(source, article.end, end);
+    if (firstIdentifierWord) {
+      firstIdentifierWords.add(firstIdentifierWord.start);
+    }
+    articleSearchStart = article.end;
+    article = findAnyRoutineParameterArticle(source, articleSearchStart, end);
+  }
   const words = /[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)*/gu;
   words.lastIndex = start;
   let match;
   while ((match = words.exec(source)) && match.index < end) {
-    if (match.index === firstIdentifierWord?.start) {
+    if (firstIdentifierWords.has(match.index)) {
       continue;
     }
     const word = match[0].toLowerCase();

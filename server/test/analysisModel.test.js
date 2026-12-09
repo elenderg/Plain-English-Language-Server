@@ -298,6 +298,48 @@ test('accepts delimiter words as leading type names and parses them in routine h
   assert.ok(wideStringLocal);
 });
 
+test('does not treat a leading delimiter word in later routine parameter types as a name suffix', () => {
+  const parsed = parseTypeDeclarations([
+    'A string is a record.',
+    'A wide string is a string.',
+    'To convert a string to a wide string:',
+    '  Exit.',
+    'To convert a string to a wide string and null terminate:',
+    '  Exit.',
+    'To null terminate a wide string:',
+    '  Exit.',
+    'To test a string and a wide string:',
+    '  Convert the string to the wide string and null terminate.',
+    '  Null terminate the wide string.',
+    '  Exit.'
+  ].join('\n'));
+  const convert = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'convert' &&
+    routine.trailingNameSuffix === 'and null terminate'
+  );
+  const nullTerminate = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'null terminate'
+  );
+  const test = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test'
+  );
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.deepEqual(
+    convert?.parameters.map(parameter => parameter.type.normalizedName),
+    ['string', 'wide string']
+  );
+  assert.deepEqual(
+    nullTerminate?.parameters.map(parameter => parameter.type.normalizedName),
+    ['wide string']
+  );
+  assert.deepEqual(
+    test?.calls.map(call => call.target?.name.normalizedName),
+    ['convert', 'null terminate']
+  );
+  assert.ok(convert);
+});
+
 test('does not count parentheses inside strings when finding routine headers', () => {
   const parsed = parseTypeDeclarations([
     'To start:',
