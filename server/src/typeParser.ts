@@ -13467,8 +13467,7 @@ function findRoutineParameterSeparator(
     const nextWord = readWord(source, nextWordStart, end);
     const isDeNameEnder = word === 'of' &&
       nextWord !== undefined &&
-      (indefiniteArticles.has(nextWord.value.toLowerCase()) ||
-        definiteArticles.has(nextWord.value.toLowerCase()));
+      indefiniteArticles.has(nextWord.value.toLowerCase());
     const previousWord = source.slice(start, match.index).match(/\p{L}+\s*$/u)?.[0]
       .trim()
       .toLowerCase();

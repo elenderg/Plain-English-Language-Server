@@ -2629,6 +2629,34 @@ test('splits routine arguments at the typed parameter with no separator word', (
   ]);
 });
 
+test('does not treat a definite article after of as a routine parameter', () => {
+  const parsed = parseTypeDeclarations([
+    'A horizontal line is a record.',
+    'A fraction is a record.',
+    'A box is a record.',
+    'To imagine a horizontal line a fraction of the way up from the bottom of a box:',
+    '  Exit.',
+    'To make a horizontal line a fraction of the way up from the bottom of a box:',
+    '  Exit.'
+  ].join('\n'));
+  const imagine = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'imagine'
+  );
+  const make = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'make'
+  );
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.deepEqual(
+    imagine?.parameters.map(parameter => parameter.type.normalizedName),
+    ['horizontal line', 'fraction', 'box']
+  );
+  assert.deepEqual(
+    make?.parameters.map(parameter => parameter.type.normalizedName),
+    ['horizontal line', 'fraction', 'box']
+  );
+});
+
 test('resolves scalar units passed to numeric structure parameters across files', () => {
   const typeSource = [
     'An number is an record.',

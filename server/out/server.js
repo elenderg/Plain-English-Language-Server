@@ -19880,7 +19880,7 @@ function findRoutineParameterSeparator(source, start, end) {
     }
     const nextWordStart = skipWhitespace(source, wordEnd, end);
     const nextWord = readWord(source, nextWordStart, end);
-    const isDeNameEnder = word === "of" && nextWord !== void 0 && (indefiniteArticles.has(nextWord.value.toLowerCase()) || definiteArticles.has(nextWord.value.toLowerCase()));
+    const isDeNameEnder = word === "of" && nextWord !== void 0 && indefiniteArticles.has(nextWord.value.toLowerCase());
     const previousWord = source.slice(start, match.index).match(/\p{L}+\s*$/u)?.[0].trim().toLowerCase();
     const isParameterStart = isIndefiniteArticle && match.index > start && !reservedIdentifierWords.has(previousWord ?? "");
     if (!routineNameDelimiters.has(word) && !conjunctions.has(word) && !isParameterStart && !isDeNameEnder || isWordCharacter(match.index > start ? source[match.index - 1] : "") || isWordCharacter(wordEnd < end ? source[wordEnd] : "") || /\b(as|like)\s*$/iu.test(source.slice(start, match.index))) {
