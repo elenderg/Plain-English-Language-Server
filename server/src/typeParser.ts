@@ -4162,9 +4162,18 @@ function processRoutineStatementCore(
         (indefiniteArticles.has(targetArticle.value.toLowerCase()) ||
           hasDeContractedTypeArticle)
       ) {
+        const possessiveMarker = findStructureAccessMarkers(
+          source,
+          targetRange
+        ).find(marker =>
+          /^['’]s$/iu.test(source.slice(marker.start, marker.end))
+        );
+        const declarationRange = possessiveMarker
+          ? trimRange(source, targetRange.start, possessiveMarker.start)
+          : targetRange;
         const localVariable = parseLocalVariableDeclaration(
           source,
-          targetRange,
+          declarationRange,
           symbols,
           hasDeContractedTypeArticle
         );

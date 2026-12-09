@@ -2350,6 +2350,34 @@ test('infers the local variable from the contracted type in an assignment destin
   assert.equal(caller.calls.at(-1).target?.name.normalizedName, 'move');
 });
 
+test('declares a local structure variable used as a possessive assignment destination', () => {
+  const parsed = parseTypeDeclarations([
+    'A number is a record.',
+    'A spot is a record with a number called y.',
+    'A figure is a record.',
+    'To multiply a spot by a number:',
+    '  Exit.',
+    'To append a spot to a figure:',
+    '  Exit.',
+    'To test a figure:',
+    '  Put 1 into a spot\'s y.',
+    '  Multiply the spot by 1.',
+    '  Append the spot to the figure.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test'
+  );
+
+  assert.ok(caller?.localVariables.some(variable =>
+    variable.name.normalizedName === 'spot' &&
+    variable.type.normalizedName === 'spot'
+  ));
+  assert.deepEqual(
+    caller?.calls.map(call => call.target?.name.normalizedName),
+    ['multiply', 'append']
+  );
+});
+
 test('resolves local, parameter, and global variable abbreviations', () => {
   const source = [
     'A number is a record.',

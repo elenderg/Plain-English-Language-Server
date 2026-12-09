@@ -12939,9 +12939,16 @@ function processRoutineStatementCore(source, statement, caller, routines, global
         return !indefiniteArticles.has(normalizedWord) && isIndefiniteArticleOrDeContraction(normalizedWord);
       });
       if (targetArticle && (indefiniteArticles.has(targetArticle.value.toLowerCase()) || hasDeContractedTypeArticle)) {
+        const possessiveMarker = findStructureAccessMarkers(
+          source,
+          targetRange
+        ).find(
+          (marker) => /^['’]s$/iu.test(source.slice(marker.start, marker.end))
+        );
+        const declarationRange = possessiveMarker ? trimRange(source, targetRange.start, possessiveMarker.start) : targetRange;
         const localVariable = parseLocalVariableDeclaration(
           source,
-          targetRange,
+          declarationRange,
           symbols,
           hasDeContractedTypeArticle
         );
