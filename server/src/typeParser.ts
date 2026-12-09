@@ -4165,7 +4165,9 @@ function processRoutineStatementCore(
           source,
           targetRange
         ).find(marker =>
-          /^['’]s$/iu.test(source.slice(marker.start, marker.end))
+          isPossessiveStructureAccessMarker(
+            source.slice(marker.start, marker.end)
+          )
         );
         const declarationRange = possessiveMarker
           ? trimRange(source, targetRange.start, possessiveMarker.start)
@@ -10610,7 +10612,7 @@ function resolveTypeOperatorArgument(
     indefiniteArticles.has(firstWord.value.toLowerCase())
   ) {
     const possessiveText = source.slice(firstWord.end, argument.end);
-    const possessiveOperator = /'s\s+(magnitude|whereabouts|target)\s*$/iu.exec(
+    const possessiveOperator = /(?:['’]s\b|(?<=s)['’])\s+(magnitude|whereabouts|target)\s*$/iu.exec(
       possessiveText
     );
     if (possessiveOperator) {
@@ -11490,7 +11492,7 @@ function findStructureAccessMarkersCore(
   const markers: SourceRange[] = [];
   let quotedRanges: SourceRange[] | undefined;
   let quotedRangeIndex = 0;
-  const possessives = /['’]s\b/giu;
+  const possessives = /['’]s\b|(?<=s)['’](?=\s)/giu;
   possessives.lastIndex = range.start;
   let possessiveMatch: RegExpExecArray | null;
   while (
@@ -11519,6 +11521,10 @@ function findStructureAccessMarkersCore(
     }
   }
   return markers;
+}
+
+function isPossessiveStructureAccessMarker(marker: string): boolean {
+  return /^['’]s$/iu.test(marker) || /^['’]$/u.test(marker);
 }
 
 function findStructureField(
@@ -12781,7 +12787,11 @@ function parseComputedFieldHeader(
   const possessiveMarker = findStructureAccessMarkers(
     source,
     { start: fieldArticle.end, end }
-  ).find(marker => /^['’]s$/iu.test(source.slice(marker.start, marker.end)));
+  ).find(marker =>
+    isPossessiveStructureAccessMarker(
+      source.slice(marker.start, marker.end)
+    )
+  );
   if (!possessiveMarker) {
     return undefined;
   }

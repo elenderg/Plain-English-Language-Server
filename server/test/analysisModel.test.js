@@ -4506,6 +4506,91 @@ test('infers the local structure variable from the contracted type in an assignm
   );
 });
 
+test('resolves plural possessive fields in calls and conversions', () => {
+  const { documents } = createWorkspace([
+    {
+      name: 'types.plain',
+      text: [
+        'A byte is a record.',
+        'A pointer is a record with 4 bytes.',
+        'A byte pointer is a pointer to a byte.',
+        'A pchar is a byte pointer.',
+        'A number is a record.',
+        'A string is a record.',
+        'A url is a string.',
+        'A url record has',
+        '  A scheme string,',
+        '  A host name string,',
+        '  A path string,',
+        '  A extra string,',
+        '  A port number.',
+        'A urlcomponents is a record with',
+        '  A number called dwstructsize,',
+        '  A pchar called lpszscheme,',
+        '  A number called dwschemelength,',
+        '  A pchar called lpszhostname,',
+        '  A number called dwhostnamelength,',
+        '  A pchar called lpszurlpath,',
+        '  A number called dwurlpathlength,',
+        '  A pchar called lpszextrainfo,',
+        '  A number called dwextrainfolength,',
+        '  A number called nport.'
+      ].join('\n')
+    },
+    {
+      name: 'conversion.plain',
+      text: [
+        'To convert a pointer and a number called length to a string:',
+        '  Exit.'
+      ].join('\n')
+    },
+    {
+      name: 'caller.plain',
+      text: [
+        'To convert a url to a url record:',
+        "  Put a urlcomponents' magnitude into the urlcomponents' dwstructsize.",
+        '  Call "wininet.dll" "InternetCrackUrlA" with 0 and 0 and the urlcomponents\' whereabouts returning a number.',
+        "  Convert the urlcomponents' lpszscheme and the urlcomponents' dwschemelength to the url record's scheme.",
+        "  Convert the urlcomponents' lpszhostname and the urlcomponents' dwhostnamelength to the url record's host name.",
+        "  Convert the urlcomponents' lpszurlpath and the urlcomponents' dwurlpathlength to the url record's path.",
+        "  Convert the urlcomponents' lpszextrainfo and the urlcomponents' dwextrainfolength to the url record's extra.",
+        "  Put the urlcomponents' nport into the url record's port number."
+      ].join('\n')
+    }
+  ]);
+  const caller = documents[2].parsed.routines[0];
+
+  assert.deepEqual(documents[2].parsed.diagnostics, []);
+  assert.equal(caller.processes[0].kind, 'external');
+  assert.deepEqual(
+    caller.processes[0].argumentTypes.map(argument => argument.name),
+    ['number', 'number', 'pointer']
+  );
+  assert.equal(caller.calls.length, 4);
+  assert.ok(caller.calls.every(call =>
+    call.target.name.normalizedName === 'convert'
+  ));
+  assert.deepEqual(
+    caller.calls.flatMap(call =>
+      call.fieldAccesses.map(access => access.target.name.name)
+    ),
+    [
+      'lpszscheme',
+      'dwschemelength',
+      'scheme string',
+      'lpszhostname',
+      'dwhostnamelength',
+      'host name string',
+      'lpszurlpath',
+      'dwurlpathlength',
+      'path string',
+      'lpszextrainfo',
+      'dwextrainfolength',
+      'extra string'
+    ]
+  );
+});
+
 test('resolves workspace computed fields against the current type catalog', () => {
   const types = parseTypeDeclarations([
     'An number is an record.',
