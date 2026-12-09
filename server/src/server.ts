@@ -1651,7 +1651,7 @@ function getReservedInstructionHover(
       '**Invocation of External Function**',
       '',
       '```',
-      'CSall "library.dll" "function.dll".',
+      'Call "library.dll" "function.dll".',
       '```',
       '',
       '**Invocation of Indirect Function**',
@@ -1755,9 +1755,9 @@ function getReservedInstructionHover(
 }
 
 const definiteArticleHover =
-  'The article *the* are used for:\n\n1. Declaring a global variable.\n2. Referencing a parameter, type or global variable declared previously.\n\n**Examples**\n\n```plain\nThe value is a byte.\nIncrement the value.\n```';
+  'The article *the* is used to declare a global variable or refer to a previously declared parameter, type, or global variable.\n\n**Examples**\n\n```plain\nThe value is a byte.\nUse the value.\n```';
 const indefiniteArticleHover =
-  'The articles *a*, *an*, *some* and *another* are used to declare a new type.\n\n**Examples**\n\n```plain\nA value is a byte.\nIncrement a value.\nRoutine to do something with a byte named value:\n```';
+  'The articles *a*, *an*, *some* and *another* are used to declare a new type.\n\n**Examples**\n\n```plain\nA value is a byte.\nUse a value.\nTo do something with a byte called value:\n```';
 const languageKeywordHovers = new Map<string, string>([
   ...['the'].map(word =>
     [word, definiteArticleHover] as const
@@ -1767,7 +1767,7 @@ const languageKeywordHovers = new Map<string, string>([
   ),
   ...['called'].map(word => [
     word,
-    'The keyword *called* is used to name fields of structures, local variables and parameters in routine and function headers.\n\n**Examples**\n\n```plain\nA type is a structure with\n  A field called name.\n\nRoutine to use a parameter called x:\n  Assign the x to a local variable called y.\n```'
+    'The keyword *called* is used to name record fields, local variables and routine parameters.\n\n**Examples**\n\n```plain\nA type is a record with\n  A field called name.\n\nTo use a parameter called x:\n  Put x into a local variable called y.\n```'
   ] as const),
   [
     'original',
@@ -1794,7 +1794,7 @@ const listFieldOperatorWords = new Set([
   'first', 'next', 'previous', 'last'
 ]);
 const listFieldOperatorHover =
-  'The *first*, *next*, *previous*, and *last* operators are used to access fields of lists.\n\n**Examples**\n\n```plain\nThe tab\'s first tab.\nThe items\'s first item.\nThe tabs\'s next tab.\nThe tabs\'s last tab.\nThe tabs\'s previous tab.\n```';
+  'The *first*, *next*, *previous*, and *last* operators select an item in a thing-list. Put the operator before the item type or field being accessed.\n\n**Examples**\n\n```plain\nthe people\'s first person\'s name\nthe people\'s next person\'s name\nthe people\'s previous person\'s name\nthe people\'s last person\'s name\n```';
 
 function getLanguageKeywordHover(
   parsedDocument: ParsedDocument,
@@ -1830,6 +1830,22 @@ function getLanguageKeywordHover(
   }
   if (inString) {
     return undefined;
+  }
+
+  const possessiveStart = source[offset] === "'" &&
+      source[offset + 1]?.toLowerCase() === 's'
+    ? offset
+    : source[offset]?.toLowerCase() === 's' &&
+        source[offset - 1] === "'"
+      ? offset - 1
+      : undefined;
+  const possessiveHover = languageKeywordHovers.get("'s");
+  if (possessiveStart !== undefined && possessiveHover) {
+    return {
+      value: possessiveHover,
+      start: possessiveStart,
+      end: possessiveStart + 2
+    };
   }
 
   const isLetter = (character: string | undefined): boolean =>
@@ -1868,13 +1884,13 @@ function getDerivedTypeHoverDetails(
   symbols: ParsedDocument['symbols']
 ): string[] {
   const details = [
-    type.kind === 'scalar' ? 'Tipo escalar derivado.' : 'Tipo derivado.',
-    type.baseType ? `Tipo base: \`${type.baseType.name}\`.` : undefined,
+    type.kind === 'scalar' ? 'Derived scalar type.' : 'Derived type.',
+    type.baseType ? `Base type: \`${type.baseType.name}\`.` : undefined,
     type.pointedType
-      ? `Tipo apontado: \`${type.pointedType.name}\`.`
+      ? `Pointed type: \`${type.pointedType.name}\`.`
       : undefined,
     type.scalarFactor
-      ? `Fator escalar: \`${type.scalarFactor}\`.`
+      ? `Scalar factor: \`${type.scalarFactor}\`.`
       : undefined
   ].filter((line): line is string => Boolean(line));
   const fields = getTypeHoverFields(type, symbols);
@@ -2158,10 +2174,10 @@ connection.onHover(params => profileRequest('hover', async requestId => {
       const routine = owner?.routineDeclaration;
       if (routine) {
         const routineKind = routine.isBooleanFunction
-          ? 'Routine to decide if'
+          ? 'To decide if'
           : routine.computedField
-            ? 'Routine to put'
-            : 'Routine to';
+            ? 'To put'
+            : 'To';
         const parameters = routine.parameters.map(parameter =>
           `a(an) ${parameter.type.name}${parameter.name.name !== parameter.type.name ? ` called ${parameter.name.name}` : ''}`
         );

@@ -8,7 +8,7 @@ const { parseTypeDeclarations } = require('../out/typeParser.js');
 test('builds ordered document symbols directly from parsed declarations', () => {
   const source = [
     'An character is an byte.',
-    'A person is a structure with a byte called age.',
+    'A person is a record with a byte called age.',
     'The user is a person.',
     'To count using an character called letter:',
     '  Exit.'

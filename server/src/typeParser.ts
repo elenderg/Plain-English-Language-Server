@@ -1816,15 +1816,14 @@ function routineNameKey(name: TypeReference): string {
 }
 
 function pluralizeTypeName(name: string): string {
-  const words = name.trim().split(/\s+/u);
-  const prepositionIndex = words.findIndex(word =>
-    normalizeTypeName(word) === 'of'
-  );
-  return words.map((word, index) =>
-    prepositionIndex !== -1 && index >= prepositionIndex
-      ? word
-      : pluralize(word)
-  ).join(' ');
+  const trimmedName = name.trim();
+  if (!trimmedName) {
+    return name;
+  }
+  const words = trimmedName.split(/\s+/u);
+  const lastWordIndex = words.length - 1;
+  words[lastWordIndex] = pluralize(words[lastWordIndex]);
+  return words.join(' ');
 }
 
 export function parseTypeDeclarationSyntax(
@@ -4713,6 +4712,52 @@ function resolveBooleanCondition(
   );
 }
 
+function findNilComparison(
+  source: string,
+  condition: SourceRange
+): { operator: SourceRange; value: SourceRange } | undefined {
+  const quotedRanges = findQuotedRanges(source, condition);
+  const words = /\b(?:isn't|is)\b/giu;
+  words.lastIndex = condition.start;
+  let match: RegExpExecArray | null;
+  let quotedRangeIndex = 0;
+  while ((match = words.exec(source)) && match.index < condition.end) {
+    while (
+      quotedRangeIndex < quotedRanges.length &&
+      quotedRanges[quotedRangeIndex].end <= match.index
+    ) {
+      quotedRangeIndex++;
+    }
+    const quotedRange = quotedRanges[quotedRangeIndex];
+    if (
+      quotedRange &&
+      match.index >= quotedRange.start &&
+      match.index < quotedRange.end
+    ) {
+      continue;
+    }
+    const value = trimRange(
+      source,
+      match.index + match[0].length,
+      condition.end
+    );
+    const valueName = normalizeTypeName(source.slice(value.start, value.end));
+    if (
+      nullLiteralWords.has(valueName) ||
+      /^not\s+nil$/iu.test(valueName)
+    ) {
+      const left = trimRange(source, condition.start, match.index);
+      if (left.start < left.end) {
+        return {
+          operator: { start: match.index, end: match.index + match[0].length },
+          value: left
+        };
+      }
+    }
+  }
+  return undefined;
+}
+
 function findBooleanConditionArgumentStart(
   source: string,
   argument: SourceRange,
@@ -4816,21 +4861,69 @@ function resolveBooleanConditionCore(
   symbols: TypeSymbolTable,
   diagnostics: ParserDiagnostic[]
 ): { call: RoutineCall; distance: number } | { diagnostic: ParserDiagnostic } | undefined {
-  const conditionSource = replaceWordInRange(
-    maskWordInRange(source, condition, 'not'),
-    condition,
-    'nothing',
-    'something'
-  );
+  const nilComparison = source.slice(condition.start, condition.end)
+      .includes("'s")
+    ? findNilComparison(source, condition)
+    : undefined;
+  if (nilComparison) {
+    const fieldAccesses: RoutineFieldAccess[] = [];
+    const computedFieldAccesses: RoutineComputedFieldAccess[] = [];
+    const variableAccesses: RoutineVariableAccess[] = [];
+    resolveRoutineExpressionType(
+      source,
+      nilComparison.value,
+      caller,
+      globalVariables,
+      symbols,
+      fieldAccesses,
+      routines,
+      computedFieldAccesses,
+      variableAccesses,
+      diagnostics
+    );
+    resolveRoutineArgumentType(
+      source,
+      nilComparison.value,
+      caller,
+      globalVariables,
+      symbols,
+      fieldAccesses,
+      routines,
+      computedFieldAccesses,
+      variableAccesses,
+      false,
+      diagnostics
+    );
+    return {
+      call: {
+        name: createTypeReference(source, nilComparison.operator),
+        arguments: [createTypeReference(source, nilComparison.value)],
+        fieldAccesses,
+        computedFieldAccesses,
+        variableAccesses
+      },
+      distance: 0
+    };
+  }
+
+  const conditionSource = maskWordInRange(source, condition, 'not');
   const conditionName = normalizeRoutineName(
     conditionSource.slice(condition.start, condition.end)
   );
+  const alternateConditionName = normalizeRoutineName(
+    conditionSource
+      .slice(condition.start, condition.end)
+      .replace(/\bnothing\b/giu, 'something')
+  );
   const routineNameIndex = getRoutineNameIndex(routines);
-  const exact = routineNameIndex.byNormalizedName.get(conditionName)?.find(
-    candidate =>
+  const exact = [
+    conditionName,
+    alternateConditionName
+  ].flatMap(name => routineNameIndex.byNormalizedName.get(name) ?? [])
+    .find(candidate =>
       candidate.routine.isBooleanFunction &&
       candidate.parameters.length === 0
-  );
+    );
   if (exact) {
     return {
       call: {
@@ -5174,41 +5267,6 @@ function maskWordInRange(
     }
     for (let index = match.index; index < match.index + match[0].length; index++) {
       characters[index] = ' ';
-    }
-  }
-  return source.slice(0, range.start) + characters.join('') + source.slice(range.end);
-}
-
-function replaceWordInRange(
-  source: string,
-  range: SourceRange,
-  word: string,
-  replacement: string
-): string {
-  if (word.length !== replacement.length) {
-    throw new Error('Word replacements must preserve source offsets.');
-  }
-  const rangeText = source.slice(range.start, range.end);
-  const characters = rangeText.split('');
-  const words = /\p{L}+/gu;
-  let match: RegExpExecArray | null;
-  while ((match = words.exec(rangeText))) {
-    if (match[0].toLowerCase() !== word) {
-      continue;
-    }
-    const previousCharacter = match.index > 0 ? rangeText[match.index - 1] : '';
-    const wordEnd = match.index + match[0].length;
-    const nextCharacter = wordEnd < rangeText.length ? rangeText[wordEnd] : '';
-    if (
-      isWordCharacter(previousCharacter) ||
-      isIdentifierJoiner(previousCharacter) ||
-      isWordCharacter(nextCharacter) ||
-      isIdentifierJoiner(nextCharacter)
-    ) {
-      continue;
-    }
-    for (let index = 0; index < replacement.length; index++) {
-      characters[match.index + index] = replacement[index];
     }
   }
   return source.slice(0, range.start) + characters.join('') + source.slice(range.end);
@@ -5576,12 +5634,12 @@ function validateSayStatement(
   }
 
   const value = normalizeTypeName(source.slice(valueRange.start, valueRange.end));
-  if (value === 'sim' || value === 'não') {
+  if (value === 'yes' || value === 'no') {
     return true;
   }
 
   diagnostics.push({
-    message: '"Say" requires the boolean literal "sim" or "não".',
+    message: '"Say" requires the boolean literal "yes" or "no".',
     range: valueRange.start < valueRange.end ? valueRange : keyword
   });
   return false;
@@ -5679,7 +5737,7 @@ function parseDecodeStatement(
 
 function isIntelInstruction(source: string, statement: SourceRange): boolean {
   const keyword = readWord(source, statement.start, statement.end);
-  return keyword?.value.toLowerCase() === 'Intel';
+  return keyword?.value.toLowerCase() === 'intel';
 }
 
 function parsePushStatement(
@@ -10532,6 +10590,34 @@ function resolveTypeOperatorArgument(
   symbols: TypeSymbolTable
 ): { operandType: TypeReference; valueType: TypeReference } | undefined {
   const firstWord = readWord(source, argument.start, argument.end);
+  if (
+    firstWord &&
+    indefiniteArticles.has(firstWord.value.toLowerCase())
+  ) {
+    const possessiveText = source.slice(firstWord.end, argument.end);
+    const possessiveOperator = /'s\s+(magnitude|whereabouts|target)\s*$/iu.exec(
+      possessiveText
+    );
+    if (possessiveOperator) {
+      const ownerRange = trimRange(
+        source,
+        firstWord.end,
+        firstWord.end + possessiveOperator.index
+      );
+      const owner = symbols.lookup(source.slice(ownerRange.start, ownerRange.end));
+      const operator = possessiveOperator[1].toLowerCase();
+      const operandType = owner
+        ? createTypeReference(source, ownerRange)
+        : undefined;
+      const valueType = operandType
+        ? resolveTypeOperator(operator, operandType, symbols)
+        : undefined;
+      if (operandType && valueType) {
+        return { operandType, valueType };
+      }
+    }
+  }
+
   const operatorStart = firstWord &&
     definiteArticles.has(firstWord.value.toLowerCase())
     ? firstWord.end
@@ -11064,19 +11150,17 @@ function resolveListSpecialField(
 
   const rawFieldName = source.slice(range.start, range.end);
   const prefixForm = /^(first|last|next|previous)\s+(.+)$/iu.exec(rawFieldName);
-  const suffixForm = /^(.+)\s+(previous|previous)$/iu.exec(rawFieldName);
-  const match = prefixForm ?? suffixForm;
-  if (!match) {
+  if (!prefixForm) {
     return undefined;
   }
-  const accessWord = (prefixForm ? match[1] : match[2]).toLowerCase();
-  const elementName = prefixForm ? match[2] : match[1];
+  const accessWord = prefixForm[1].toLowerCase();
+  const elementName = prefixForm[2];
   const accessKind: RoutineListSpecialFieldAccess['kind'] =
-    ['first'].includes(accessWord)
+    accessWord === 'first'
       ? 'first'
-      : ['last'].includes(accessWord)
+      : accessWord === 'last'
         ? 'last'
-        : ['next'].includes(accessWord)
+        : accessWord === 'next'
           ? 'next'
           : 'previous';
   const elementNameStart = rawFieldName.indexOf(elementName);
@@ -12748,6 +12832,10 @@ function parseRoutineDeclarations(
   let parenthesisDepth = 0;
 
   while ((match = headerPattern.exec(source))) {
+    const lineStart = source.lastIndexOf('\n', match.index - 1) + 1;
+    if (source.slice(lineStart, match.index).trim().length > 0) {
+      continue;
+    }
     while (
       quotedRangeIndex < quotedRanges.length &&
       quotedRanges[quotedRangeIndex].end <= match.index
@@ -13248,7 +13336,10 @@ function findRoutineParameterSeparator(
     const word = match[0].toLowerCase();
     const isIndefiniteArticle = indefiniteArticles.has(word);
     const contractedArticle = getContractedRoutineParameterArticle(word);
-    if (match.index === start && contractedArticle) {
+    if (
+      match.index === start &&
+      (isIndefiniteArticle || contractedArticle)
+    ) {
       continue;
     }
     const nextWordStart = skipWhitespace(source, wordEnd, end);
@@ -13313,7 +13404,7 @@ function findTrailingRoutineNameSuffix(
   while ((match = words.exec(source)) && match.index < end) {
     const word = match[0].toLowerCase();
     if (
-      match.index === start &&
+      indefiniteArticles.has(word) ||
       getContractedRoutineParameterArticle(word)
     ) {
       continue;

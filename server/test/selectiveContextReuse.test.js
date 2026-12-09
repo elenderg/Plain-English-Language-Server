@@ -182,8 +182,8 @@ test('resolves only the requested statement and reuses its semantic result', asy
     name: 'lazy-semantic-test'
   };
   const source = [
-    'An byte is an byte.',
-    'To add an byte called value:',
+    'An number is an record.',
+    'To add a number called value:',
     '  Exit.',
     'To bar:',
     '  Exit.',
@@ -1090,7 +1090,7 @@ test('keeps routine bodies unresolved across edits until requested', async () =>
     'To second:',
     '  Exit.',
     'To caller:',
-    '  Segunda.',
+    '  Second.',
     '  Exit.',
     'To standalone:',
     '  Exit.'
@@ -1188,11 +1188,11 @@ test('keeps routine bodies unresolved across edits until requested', async () =>
     );
     assert.equal(baseParse.reusedDeclarationCount, 2);
     for (const phase of [
-      'a análise léxica e the mascaramento de comentários',
-      'a análise sintática',
-      'a construção do catálogo de símbolos',
-      'a resolução de dependências entre tipos',
-      'a resolução de chamadas de rotinas'
+      'the lexical analysis and comment masking',
+      'the syntactic analysis',
+      'the construction of the symbol catalog',
+      'the resolution of simple and composite types',
+      'the resolution of routine calls'
     ]) {
       assert.ok(client.events.some(event =>
         event.event === 'stage-progress' &&
@@ -1453,7 +1453,8 @@ test('excludes the current document base routines from contextual candidates', a
     '  Exit.'
   ].join('\n');
   const source = [
-    'To add an byte:',
+    'An number is an record.',
+    'To add a number:',
     '  Exit.',
     'To test:',
     '  Add 1.',
@@ -1506,6 +1507,7 @@ test('excludes the current document base routines from contextual candidates', a
       };
       const source = [
         'An number is an record.',
+        'An byte is an record.',
         'An second number is an number.',
         'An base number is an record with an byte called first byte.',
         'An handle is an base number.',
@@ -1513,19 +1515,19 @@ test('excludes the current document base routines from contextual candidates', a
         'An base record is an record with an byte called base field.',
         'An derived type is an base record with an byte called independent field.',
         'An pointer is an record with 4 bytes.',
-        'An thing is an record with an number called value.',
-        'An thing record is an record.',
+        'An thing record is an record with an number called value.',
         'An thing is an pointer to an thing record.',
-        'An line is an record.',
-        'The result is an line.',
+        'An string is an record.',
+        'An person is an thing with an string called name.',
+        'The result is an string.',
         'The global value is an derived type with an byte called global field.',
-        'The current thing is an thing.',
+        'The people is some persons.',
         'To decide if an number is an second number: Say yes.',
         'To put a thing\'s value into an number: Exit.',
         'To make something: Exit.',
         'To use an pointer: Exit.',
         'To use an derived type:',
-        '  Put 0 into an derived type called contagem.',
+        '  Put 0 into an derived type called temporary.',
         '  Put 1 into the module\'s handle.',
         'To test an number:',
         '  If the number is an second number, exit.',
@@ -1533,14 +1535,14 @@ test('excludes the current document base routines from contextual candidates', a
         '  Loop.',
         '    Break.',
         '  Repeat.',
-        '  Call "biblioteca.dll" "função.dll".',
+        '  Call "library.dll" "function.dll".',
         '  Intel $DEADBEEF.',
         '  Push 123.',
         '  Push the number.',
-        '  Put the current thing\'s first line into the result.',
-        '  Put the current thing\'s last line into the result.',
-        '  Put the current thing\'s next line into the result.',
-        '  Put the current thing\'s previous line into the result.',
+        '  Put the people\'s first person\'s name into the result.',
+        '  Put the people\'s next person\'s name into the result.',
+        '  Put the people\'s previous person\'s name into the result.',
+        '  Put the people\'s last person\'s name into the result.',
         ...['the'].map(word =>
           `  Write ${word} value to StdOut.`
         ),
@@ -1549,6 +1551,9 @@ test('excludes the current document base routines from contextual candidates', a
         ),
         ...['\'s'].map(word =>
           `  Write the client${word} name to StdOut.`
+        ),
+        ...['\'s'].map(word =>
+          `  Write a client${word} name to StdOut.`
         ),
         '  Write a byte\'s whereabouts to StdOut.',
         '  Write a byte\'s magnitude to StdOut.',
@@ -1646,8 +1651,8 @@ test('excludes the current document base routines from contextual candidates', a
         }
 
         for (const [needle, expectedContext] of [
-          ['global value', 'Variável global'],
-          ['contagem', 'Variável local']
+          ['global value', 'Global variable'],
+          ['temporary', 'Local variable']
         ]) {
           const variableOffset = source.indexOf(needle);
           const variablePosition = {
@@ -1674,9 +1679,9 @@ test('excludes the current document base routines from contextual candidates', a
         }
 
         const fieldAccessOffset = source.indexOf(
-          'handle deste module',
+          'module\'s handle',
           source.indexOf('Put 1 into')
-        );
+        ) + 'module\'s '.length;
         const fieldAccessPosition = {
           line: source.slice(0, fieldAccessOffset).split('\n').length - 1,
           character: fieldAccessOffset - source.lastIndexOf('\n', fieldAccessOffset) - 1
@@ -1727,25 +1732,25 @@ test('excludes the current document base routines from contextual candidates', a
         const routineStart = source.indexOf('To test');
         for (const [needle, expected] of [
           ['Loop.', ['starts a loop']],
-          ['Repeat.', ['go back to the start of the loop']],
-          ['Break.', ['leaves the current loop']],
-          ['Exit.', ['gives back control to the caller']],
+          ['Repeat.', ['back to the beginning of the current loop']],
+          ['Break.', ['abandons the current loop']],
+          ['Exit.', ['returns control to the calling routine']],
           ['Call', [
-            'Call "biblioteca.dll" "função.dll".',
+            'Call "library.dll" "function.dll".',
             'Call the pointer.'
           ]],
           ['Intel', [
             'Intel $DEADBEEF.',
-            'Intel $BebaCafe.'
+            'Intel $C0FFE15BAD.'
           ]],
           ['Push', [
-            'pushes a value of 1, 2 or 4 bytes onto the stack',
+            'pushes a value of 1, 2, or 4 bytes onto the stack',
             'Push 123.',
-            'Push a variable.'
+            'Push the variable.'
           ]],
           ['Privatize', [
             'creates a temporary copy of the parameter',
-            'Privatize the identificador.'
+            'Privatize the identifier.'
           ]]
         ]) {
           const offset = source.indexOf(needle, routineStart);
@@ -1770,29 +1775,29 @@ test('excludes the current document base routines from contextual candidates', a
           ...['the'].map(word => [
             `Write ${word} value`,
             word,
-            'Declare an global variable'
+            'declare a global variable'
           ]),
           ...['a', 'an', 'some', 'another'].map(word => [
             `Write ${word} value`,
             word,
-            'declare an new type'
+            'declare a new type'
           ]),
           ...['\'s'].map(word => [
             `Write the client${word} name`,
             word,
-            'gets the field of a record or thing'
+            'accesses a field'
           ]),
           ...['\'s'].map(word => [
             `Write a client${word} name`,
             word,
-            'create an structured type (record)'
+            'accesses a field'
           ]),
-          ['Write the byte\'s whereabouts', 'whereabouts', 'gets the address of a variable'],
+          ['Write a byte\'s whereabouts', 'whereabouts', 'obtain the address of a type or variable'],
           ['Write a byte\'s magnitude ', 'magnitude', 'size (in bytes)'],
-          ['Put the first line', 'first', 'get things\' fields'],
-          ['Put the last line', 'last', 'get things\' fields'],
-          ['Put the next line', 'next', 'get things\' fields'],
-          ['Put the previous line', 'previous', 'get things\' fields']
+          ['Put the people\'s first person\'s name', 'first', 'select an item'],
+          ['Put the people\'s last person\'s name', 'last', 'select an item'],
+          ['Put the people\'s next person\'s name', 'next', 'select an item'],
+          ['Put the people\'s previous person\'s name', 'previous', 'select an item']
         ];
         for (const [needle, word, expected] of keywordHoverChecks) {
           const phraseOffset = source.indexOf(needle, routineStart);
@@ -2055,7 +2060,7 @@ test('excludes the current document base routines from contextual candidates', a
       textDocument: { uri: openedUri }
     });
     assert.equal(symbols.error, undefined);
-    assert.equal(symbols.result.length, 2);
+    assert.equal(symbols.result.length, 3);
     const aliasRefresh = await waitForEvent(
       client.events,
       event => event.event === 'workspace-refresh',

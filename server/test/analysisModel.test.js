@@ -1176,6 +1176,7 @@ test('resolves routine statements incrementally with full-pass equivalence', () 
 test('resolves the type magnitude used as the routine argument', () => {
   const source = [
     'An number is an record.',
+    'An byte is an record.',
     'To add an number called part into an number called total:',
     '  Exit.',
     'To do something with an number:',
@@ -1196,15 +1197,15 @@ test('resolves the type magnitude used as the routine argument', () => {
 
 test('resolves possessive field and type-owner accesses', () => {
   const source = [
-    'A number is the byte.',
-    'A byte is the record.',
-    'A person is the record with the number called age.',
-    'The person is the person.',
-    'To use the number called value:',
+    'A number is a byte.',
+    'A byte is a record.',
+    'A person is a record with a number called age.',
+    'The person is a person.',
+    'To use a number called value:',
     '  Exit.',
-    'To run something with the number called unused:',
+    'To run something with a number called unused:',
     "  Use the person's age.",
-    "  Use the byte's magnitude."
+    "  Use a byte's magnitude."
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const target = parsed.routines.find(routine =>
@@ -1236,6 +1237,7 @@ test('resolves possessive field and type-owner accesses', () => {
   };
   const diagnostics = [];
   const workItems = getRoutineStatementWorkItems(source, caller);
+  caller.calls = [];
   for (let index = 0; index < workItems.length; index++) {
     const result = resolveRoutineStatementWorkItem(
       source,
@@ -1267,7 +1269,8 @@ test('resolves possessive field and type-owner accesses', () => {
 test('parses type-first possessive computed-field headers', () => {
   const parsed = parseTypeDeclarations([
     'A byte is a record.',
-    "To put the byte's magnitude into the number:"
+    'A number is a record.',
+    "To put a byte's magnitude into a number:"
   ].join('\n'));
   const computedField = parsed.routines.find(routine =>
     routine.computedField?.name.normalizedName === 'magnitude'
@@ -3606,8 +3609,7 @@ test('projects list declarations as the distinct AST kind', () => {
     'An pointer is an record.',
     'An thing record is an record with an byte called value.',
     'An thing is an pointer to an thing record.',
-    'An previous thing is an thing.',
-    'An person is an record.'
+    'An person is an thing.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -3618,29 +3620,41 @@ test('projects list declarations as the distinct AST kind', () => {
   assert.deepEqual(parsed.diagnostics, []);
   assert.deepEqual(
     listNodes.map(node => node.listDeclaration.name.name),
-    ['thing', 'previous thing']
+    ['thing', 'person']
   );
   assert.equal(
     [...analysis.nodes.values()].filter(node =>
       node.kind === 'type-declaration'
     ).length,
-    3
+    2
   );
+});
+
+test('pluralizes only the final word in a compound type name', () => {
+  const parsed = parseTypeDeclarations([
+    'A big house is a record.',
+    'A small car is a record.'
+  ].join('\n'));
+
+  assert.equal(parsed.symbols.lookup('big houses')?.name, 'big house');
+  assert.equal(parsed.symbols.lookup('small cars')?.name, 'small car');
+  assert.equal(parsed.symbols.lookup('big houses')?.pluralName, 'big houses');
+  assert.equal(parsed.symbols.lookup('small cars')?.pluralName, 'small cars');
 });
 
 test('projects special list fields as typed field accesses and type references', () => {
   const source = [
+    'An string is an record.',
     'An pointer is an record.',
-    'An thing record is an record.',
+    'An thing record is an record with an byte called value.',
     'An thing is an pointer to an thing record.',
-    'An line is an record.',
-    'The result is an line.',
-    'A current thing is an thing.',
-    'To test:',
-    '  Put the current thing\'s first line into the result.',
-    '  Put the current thing\'s last line into the result.',
-    '  Put the current thing\'s next line into the result.',
-    '  Put the current thing\'s previous line into the result.',
+    'An person is an thing with an string called name.',
+    'The people is some persons.',
+    'To do something:',
+    '  If the people\'s first person\'s name is nil, exit.',
+    '  If the people\'s next person\'s name is nil, exit.',
+    '  If the people\'s previous person\'s name is nil, exit.',
+    '  If the people\'s last person\'s name is nil, exit.',
     '  Exit.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
@@ -3652,7 +3666,7 @@ test('projects special list fields as typed field accesses and type references',
   assert.deepEqual(parsed.diagnostics, []);
   assert.deepEqual(
     listFieldNodes.map(node => node.listFieldAccess.kind),
-    ['first', 'last', 'next', 'previous']
+    ['first', 'next', 'previous', 'last']
   );
   assert.deepEqual(
     listFieldNodes.map(node =>
@@ -3661,17 +3675,17 @@ test('projects special list fields as typed field accesses and type references',
         node.listFieldAccess.elementType.range.end
       )
     ),
-    ['line', 'line', 'line', 'line']
+    ['person', 'person', 'person', 'person']
   );
   for (const node of listFieldNodes) {
     const typeReference = analysis.findReferenceAt(
       node.listFieldAccess.elementType.range.start,
       'type'
     );
-    assert.equal(typeReference.name, 'line');
+    assert.equal(typeReference.name, 'person');
     assert.equal(
       analysis.findTypeDefinitionAt(node.listFieldAccess.elementType.range.start),
-      'line'
+      'person'
     );
     assert.ok(analysis.nodes.get(node.parentId).range.start <= node.range.start);
     assert.ok(analysis.nodes.get(node.parentId).range.end >= node.range.end);
@@ -3905,7 +3919,7 @@ test('indexes cross-document type, variable, routine, and field dependencies', (
         'An sportive car is an car.',
         'To test:',
         '  Drive the current car.',
-        '  Put "azul" into the color deste client.'
+        '  Put "azul" into the client\'s color.'
       ].join('\n')
     }
   ]);
@@ -4308,7 +4322,7 @@ test('resolves nested fields owned by the global structure variable', () => {
         '  Put the tpi dividided by the ppi into the tpp.',
         '  Put the screen\'s pixel width times the tpp into an width.',
         '  Put the screen\'s pixel height times the tpp into an height.',
-        '  Use the box desta screen.',
+        '  Use the screen\'s box.',
         '  Use the screen\'s pixel width.',
         '  Use the screen\'s pixel height.',
         '  Subtract the tpp from the screen\'s bottom-left corner.'
@@ -4520,17 +4534,18 @@ test('resolves explicit put routine calls before assignment syntax', () => {
   assert.equal(computedField?.calls[0].target?.name.name, 'put');
 });
 
-test('resolves computed fields on the list when its plural is also the type name', () => {
+test('resolves computed fields on a global thing-list', () => {
   const types = parseTypeDeclarations([
-    'An thing is an record.',
+    'An pointer is an record.',
+    'An thing record is an record.',
+    'An thing is an pointer to an thing record.',
     'An string is an record.',
-    'Some things are an record.',
-    'An stack item is an thing with an string.',
+    'An stack item is an thing with an string called name.',
     'An number is an record.',
     'An count is an number.'
   ].join('\n'));
   const variables = parseTypeDeclarations(
-    'A stack is some stack items.'
+    'The stack is some stack items.'
   );
   const source = [
     'To decide if an number is an other number:',
@@ -4551,7 +4566,7 @@ test('resolves computed fields on the list when its plural is also the type name
   const conditionRegion = syntax.regions.find(region =>
     region.kind === 'routine' &&
     source.slice(region.range.start, region.range.end)
-      .includes('count desta stack')
+      .includes('stack\'s count')
   );
   assert.ok(conditionRegion);
   const incremental = resolveRoutineSyntaxRegions(
