@@ -5614,7 +5614,7 @@ function validatePreserveStatement(
     routine.preservedParameters.push({
       parameter: variable,
       copyName: variable.name.name,
-      originalName: `${variable.name.name} original`,
+      originalName: `original ${variable.name.name}`,
       copyRange: parameterNameRange,
       scope: localVariable ? routine.range.start : undefined,
       range: statement
@@ -11836,14 +11836,9 @@ function findRoutineVariable(
   if (abbreviatedVariable) {
     return abbreviatedVariable;
   }
-  return routine.preservedParameters
-    .map(preserved => preserved.parameter)
-    .find(parameter =>
-      isNameAbbreviation(
-        `${parameter.name.name} original`,
-        name
-      )
-    );
+  return routine.preservedParameters.find(preserved =>
+    isNameAbbreviation(preserved.originalName, name)
+  )?.parameter;
 }
 
 function findRoutineVariableExact(
@@ -11865,11 +11860,9 @@ function findRoutineVariableExact(
   if (routine.returnParameter?.name.normalizedName === name) {
     return routine.returnParameter;
   }
-  return routine.preservedParameters
-    .map(preserved => preserved.parameter)
-    .find(parameter =>
-      normalizeTypeName(`${parameter.name.name} original`) === name
-    );
+  return routine.preservedParameters.find(preserved =>
+    normalizeTypeName(preserved.originalName) === name
+  )?.parameter;
 }
 
 function isCompatibleType(

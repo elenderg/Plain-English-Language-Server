@@ -2826,7 +2826,7 @@ test('resolves preserved original parameter names with the original parameter ty
   assert.equal(caller.preservedParameters.length, 1);
   assert.equal(
     caller.preservedParameters[0].originalName,
-    'orientation original'
+    'original orientation'
   );
   assert.ok(getParsedReferences(parsed).some(reference =>
     reference.kind === 'variable' &&
@@ -2837,10 +2837,10 @@ test('resolves preserved original parameter names with the original parameter ty
   assert.ok(getParsedReferences(parsed).some(reference =>
     reference.kind === 'variable' &&
     reference.name === 'orientation' &&
-    source.slice(reference.range.start, reference.range.end) === 'orientation original'
+    source.slice(reference.range.start, reference.range.end) === 'original orientation'
   ));
   const analysis = getDocumentAnalysis(parsed, source.length);
-  const originalOffset = source.indexOf('orientation original');
+  const originalOffset = source.indexOf('original orientation');
   const originalReference = analysis.findReferenceAt(originalOffset);
   const declaration = analysis.getDeclaration(originalReference);
   assert.equal(declaration?.name, 'orientation');

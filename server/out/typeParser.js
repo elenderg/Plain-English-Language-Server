@@ -688,6 +688,7 @@ const routineWordReplacements = new Map([
     ['at', 'at'],
     ['on', 'at'],
     ['another', 'an other'],
+    ['nothing', 'something'],
     ['isn\'t', 'is not'],
     ['ain\'t', 'is not'],
     ['are\'nt', 'is not'],
@@ -3320,7 +3321,7 @@ function validatePreserveStatement(source, statement, routine, globalVariables, 
         routine.preservedParameters.push({
             parameter: variable,
             copyName: variable.name.name,
-            originalName: `${variable.name.name} original`,
+            originalName: `original ${variable.name.name}`,
             copyRange: parameterNameRange,
             scope: localVariable ? routine.range.start : undefined,
             range: statement
@@ -3821,6 +3822,17 @@ function parseRoutineProcess(source, statement, caller, routines, globalVariable
                 return undefined;
             }
             argumentTypes.push(expressionType);
+            continue;
+        }
+        const scalarLiteralType = resolveScalarLiteralType(source, argument, symbols);
+        if (scalarLiteralType) {
+            argumentTypes.push(scalarLiteralType);
+            continue;
+        }
+        const typeOperatorArgument = resolveTypeOperatorArgument(source, argument, symbols);
+        if (typeOperatorArgument &&
+            symbols.lookup(typeOperatorArgument.operandType.name)?.isScalar) {
+            argumentTypes.push(typeOperatorArgument.valueType);
             continue;
         }
         const article = readWord(source, argument.start, argument.end);
@@ -6274,6 +6286,18 @@ function resolveIndefiniteTypeArgument(source, argument, symbols) {
         : undefined;
 }
 function resolveTypeOperatorArgument(source, argument, symbols) {
+    const possessiveText = source.slice(argument.start, argument.end);
+    const scalarPossessiveOperator = /(?:['’]s\b|(?<=s)['’])\s+(magnitude|whereabouts|target)\s*$/iu.exec(possessiveText);
+    if (scalarPossessiveOperator) {
+        const ownerRange = trimRange(source, argument.start, argument.start + scalarPossessiveOperator.index);
+        const operandType = resolveScalarLiteralType(source, ownerRange, symbols);
+        const valueType = operandType
+            ? resolveTypeOperator(scalarPossessiveOperator[1].toLowerCase(), operandType, symbols)
+            : undefined;
+        if (operandType && valueType) {
+            return { operandType, valueType };
+        }
+    }
     const firstWord = readWord(source, argument.start, argument.end);
     if (firstWord &&
         indefiniteArticles.has(firstWord.value.toLowerCase())) {
@@ -7040,9 +7064,7 @@ function findRoutineVariable(routine, name) {
     if (abbreviatedVariable) {
         return abbreviatedVariable;
     }
-    return routine.preservedParameters
-        .map(preserved => preserved.parameter)
-        .find(parameter => isNameAbbreviation(`${parameter.name.name} original`, name));
+    return routine.preservedParameters.find(preserved => isNameAbbreviation(preserved.originalName, name))?.parameter;
 }
 function findRoutineVariableExact(routine, name) {
     const localVariable = [...routine.localVariables]
@@ -7058,9 +7080,7 @@ function findRoutineVariableExact(routine, name) {
     if (routine.returnParameter?.name.normalizedName === name) {
         return routine.returnParameter;
     }
-    return routine.preservedParameters
-        .map(preserved => preserved.parameter)
-        .find(parameter => normalizeTypeName(`${parameter.name.name} original`) === name);
+    return routine.preservedParameters.find(preserved => normalizeTypeName(preserved.originalName) === name)?.parameter;
 }
 function isCompatibleType(actual, expected, symbols) {
     return nullLiteralWords.has(actual.normalizedName) ||
