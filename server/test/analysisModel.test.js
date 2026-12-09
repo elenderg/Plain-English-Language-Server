@@ -205,6 +205,45 @@ test('expands another into an other in routine parameters', () => {
   );
 });
 
+test('expands another when inferring an implicit local variable', () => {
+  const parsed = parseTypeDeclarations([
+    'A difference is a record.',
+    'A fraction pair is a record.',
+    'A box is a record.',
+    'To scale a difference given a fraction pair:',
+    '  Exit.',
+    'To subtract a difference from a difference:',
+    '  Exit.',
+    'To move a box given a difference:',
+    '  Exit.',
+    'To test a difference and a fraction pair and a box:',
+    '  Put the difference into another difference.',
+    '  Scale the other difference given the fraction pair.',
+    '  Subtract the difference from the other difference.',
+    '  Move the box given the other difference.',
+    '  Exit.'
+  ].join('\n'));
+  const testRoutine = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test'
+  );
+  const otherDifference = testRoutine?.localVariables.find(variable =>
+    variable.name.normalizedName === 'other difference'
+  );
+
+  assert.ok(otherDifference);
+  assert.equal(otherDifference.type.normalizedName, 'difference');
+  assert.deepEqual(
+    testRoutine?.calls.map(call => call.target?.name.normalizedName),
+    ['scale', 'subtract', 'move']
+  );
+  assert.equal(
+    parsed.diagnostics.some(diagnostic =>
+      diagnostic.message.includes('Unknown variable "other difference"')
+    ),
+    false
+  );
+});
+
 test('allows an initial delimiter word in identifiers and preserves underscores', () => {
   const parsed = parseTypeDeclarations([
     'A In_Addr is a record.',

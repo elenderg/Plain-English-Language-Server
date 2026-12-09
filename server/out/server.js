@@ -19183,8 +19183,13 @@ function parseLocalVariableDeclarationUncached(source, argumentsRange, symbols, 
     if (nameRange.start === nameRange.end) {
       continue;
     }
+    const name = marker ? createTypeReference(source, nameRange) : createExpandedAnotherReference(
+      source,
+      { value: articleMatch[0], start: articleMatch.index },
+      nameRange
+    );
     localVariable = {
-      name: createTypeReference(source, nameRange),
+      name,
       type: resolvedType,
       range: { start: articleMatch.index, end: declarationEnd },
       implicit: !marker
