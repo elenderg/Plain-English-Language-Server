@@ -777,7 +777,6 @@ const builtInStatementStarts = new Set([
 ]);
 const reservedStatementKeywordDisplayNames = new Map([
     ['exit', 'exit'],
-    ['say', 'say'],
     ['privatize', 'privatize'],
     ['push', 'push'],
     ['call', 'call'],
@@ -3335,12 +3334,12 @@ function validateSayStatement(source, statement, isBooleanFunction, diagnostics)
         return false;
     }
     const valueRange = trimRange(source, keyword.end, statement.end);
-    if (!isBooleanFunction) {
-        diagnostics.push({
-            message: '"Say" can only be used in a boolean function.',
-            range: keyword
-        });
-        return false;
+    if (!isBooleanFunction) { /*
+      diagnostics.push({
+        message: '"Say" can only be used in a boolean function.',
+        range: keyword
+      });*/
+        return true;
     }
     const value = normalizeTypeName(source.slice(valueRange.start, valueRange.end));
     if (value === 'yes' || value === 'no') {
@@ -3825,9 +3824,9 @@ function parseRoutineProcess(source, statement, caller, routines, globalVariable
             continue;
         }
         const article = readWord(source, argument.start, argument.end);
-        if (!article || !definiteArticles.has(article.value.toLowerCase())) {
+        if (!article || !articles.has(article.value.toLowerCase())) {
             diagnostics.push({
-                message: '"Call" arguments must be literals or variables introduced by a definite article.',
+                message: '"Call" arguments must be literals or variables introduced by an article.',
                 range: argument
             });
             return undefined;
@@ -7419,8 +7418,11 @@ function parseLocalVariableDeclarationUncached(source, argumentsRange, symbols, 
         if (nameRange.start === nameRange.end) {
             continue;
         }
+        const name = marker
+            ? createTypeReference(source, nameRange)
+            : createExpandedAnotherReference(source, { value: articleMatch[0], start: articleMatch.index }, nameRange);
         localVariable = {
-            name: createTypeReference(source, nameRange),
+            name,
             type: resolvedType,
             range: { start: articleMatch.index, end: declarationEnd },
             implicit: !marker

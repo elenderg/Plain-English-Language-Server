@@ -1662,7 +1662,6 @@ const builtInStatementStarts = new Set([
 ]);
 const reservedStatementKeywordDisplayNames = new Map<string, string>([
   ['exit', 'exit'],
-  ['say', 'say'],
   ['privatize', 'privatize'],
   ['push', 'push'],
   ['call', 'call'],
@@ -5633,12 +5632,12 @@ function validateSayStatement(
   }
 
   const valueRange = trimRange(source, keyword.end, statement.end);
-  if (!isBooleanFunction) {
+  if (!isBooleanFunction) {/*
     diagnostics.push({
       message: '"Say" can only be used in a boolean function.',
       range: keyword
-    });
-    return false;
+    });*/
+    return true;
   }
 
   const value = normalizeTypeName(source.slice(valueRange.start, valueRange.end));
@@ -6300,9 +6299,9 @@ function parseRoutineProcess(
       continue;
     }
     const article = readWord(source, argument.start, argument.end);
-    if (!article || !definiteArticles.has(article.value.toLowerCase())) {
+    if (!article || !articles.has(article.value.toLowerCase())) {
       diagnostics.push({
-        message: '"Call" arguments must be literals or variables introduced by a definite article.',
+        message: '"Call" arguments must be literals or variables introduced by an article.',
         range: argument
       });
       return undefined;

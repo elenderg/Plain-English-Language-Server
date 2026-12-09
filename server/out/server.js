@@ -11095,7 +11095,6 @@ var builtInStatementStarts = /* @__PURE__ */ new Set([
 ]);
 var reservedStatementKeywordDisplayNames = /* @__PURE__ */ new Map([
   ["exit", "exit"],
-  ["say", "say"],
   ["privatize", "privatize"],
   ["push", "push"],
   ["call", "call"],
@@ -14117,11 +14116,7 @@ function validateSayStatement(source, statement, isBooleanFunction, diagnostics)
   }
   const valueRange = trimRange(source, keyword.end, statement.end);
   if (!isBooleanFunction) {
-    diagnostics.push({
-      message: '"Say" can only be used in a boolean function.',
-      range: keyword
-    });
-    return false;
+    return true;
   }
   const value = normalizeTypeName(source.slice(valueRange.start, valueRange.end));
   if (value === "yes" || value === "no") {
@@ -14642,9 +14637,9 @@ function parseRoutineProcess(source, statement, caller, routines, globalVariable
       continue;
     }
     const article = readWord(source, argument.start, argument.end);
-    if (!article || !definiteArticles.has(article.value.toLowerCase())) {
+    if (!article || !articles.has(article.value.toLowerCase())) {
       diagnostics.push({
-        message: '"Call" arguments must be literals or variables introduced by a definite article.',
+        message: '"Call" arguments must be literals or variables introduced by an article.',
         range: argument
       });
       return void 0;
