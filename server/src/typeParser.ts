@@ -10756,7 +10756,7 @@ function parseTypeCast(
   argument: SourceRange,
   symbols: TypeSymbolTable
 ): { valueRange: SourceRange; type: TypeReference } | undefined {
-  const marker = /\btal\s+(?:como|qual)\b/iu.exec(
+  const marker = /\b(?:as|like)\b/iu.exec(
     source.slice(argument.start, argument.end)
   );
   if (!marker) {

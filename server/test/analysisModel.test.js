@@ -3552,6 +3552,31 @@ test('replays cached argument effects for expressions, fields, variables, and ca
   assert.ok(cachedMetrics.routineResolutionProfile.argumentTypeCache.hits > 0);
 });
 
+test('resolves routine arguments cast with as or like', () => {
+  const source = [
+    'An path is an record.',
+    'An designator is an record.',
+    'An item is an record with',
+    '  An designator called extension and',
+    '  An designator called designator.',
+    'To extract a designator from a path:',
+    '  Exit.',
+    'To adjust an item called item:',
+    '  Extract the item\'s extension from the item\'s designator as a path.',
+    '  Extract the item\'s extension from the item\'s designator like a path.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'adjust'
+  );
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(caller?.calls.length, 2);
+  assert.ok(caller?.calls.every(call =>
+    call.target?.name.normalizedName === 'extract'
+  ));
+});
+
 test('resolves inherited destination fields in arithmetic routine calls', () => {
   const source = [
     'An number is an record.',

@@ -42,7 +42,7 @@ export interface TypeDeclaration {
     fields?: TypeField[];
     scalarFactor?: string;
     scalarFactorRange?: SourceRange;
-    operator: 'is' | 'are';
+    operator: 'is' | 'are' | 'has';
     range: SourceRange;
 }
 export interface GlobalVariableDeclaration {

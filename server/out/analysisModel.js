@@ -1228,8 +1228,8 @@ function getDocumentAnalysis(parsed, sourceLength = getDocumentSourceEnd(parsed)
         }
     };
     for (const declaration of parsed.declarations) {
-        const isList = declaration.name.normalizedName === 'lista' ||
-            parsed.symbols.getBaseTypeDistance(declaration.name.name, 'lista') !== undefined;
+        const isList = declaration.name.normalizedName === 'thing' ||
+            parsed.symbols.getBaseTypeDistance(declaration.name.name, 'thing') !== undefined;
         const declarationKind = isList ? 'list-declaration' : 'type-declaration';
         const node = addNode(declarationKind, declaration.range, root, symbolIdFor('type', declaration.name.range), {
             typeDeclaration: declaration,

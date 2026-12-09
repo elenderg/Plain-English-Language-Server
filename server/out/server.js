@@ -18020,7 +18020,7 @@ function resolveScalarLiteralType(source, argument, symbols) {
   return createTypeReference(source, typeRange);
 }
 function parseTypeCast(source, argument, symbols) {
-  const marker = /\btal\s+(?:como|qual)\b/iu.exec(
+  const marker = /\b(?:as|like)\b/iu.exec(
     source.slice(argument.start, argument.end)
   );
   if (!marker) {

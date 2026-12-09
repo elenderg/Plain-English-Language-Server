@@ -2452,7 +2452,11 @@ function processRoutineStatementCore(source, statement, caller, routines, global
             if (targetArticle &&
                 (indefiniteArticles.has(targetArticle.value.toLowerCase()) ||
                     hasDeContractedTypeArticle)) {
-                const localVariable = parseLocalVariableDeclaration(source, targetRange, symbols, hasDeContractedTypeArticle);
+                const possessiveMarker = findStructureAccessMarkers(source, targetRange).find(marker => /^['’]s$/iu.test(source.slice(marker.start, marker.end)));
+                const declarationRange = possessiveMarker
+                    ? trimRange(source, targetRange.start, possessiveMarker.start)
+                    : targetRange;
+                const localVariable = parseLocalVariableDeclaration(source, declarationRange, symbols, hasDeContractedTypeArticle);
                 if (localVariable) {
                     caller.localVariables.push(localVariable);
                 }
@@ -6372,7 +6376,7 @@ function resolveScalarLiteralType(source, argument, symbols) {
     return createTypeReference(source, typeRange);
 }
 function parseTypeCast(source, argument, symbols) {
-    const marker = /\btal\s+(?:como|qual)\b/iu.exec(source.slice(argument.start, argument.end));
+    const marker = /\b(?:as|like)\b/iu.exec(source.slice(argument.start, argument.end));
     if (!marker) {
         return undefined;
     }
@@ -8158,8 +8162,7 @@ function findRoutineParameterSeparator(source, start, end) {
         const nextWord = readWord(source, nextWordStart, end);
         const isDeNameEnder = word === 'of' &&
             nextWord !== undefined &&
-            (indefiniteArticles.has(nextWord.value.toLowerCase()) ||
-                definiteArticles.has(nextWord.value.toLowerCase()));
+            indefiniteArticles.has(nextWord.value.toLowerCase());
         const previousWord = source.slice(start, match.index).match(/\p{L}+\s*$/u)?.[0]
             .trim()
             .toLowerCase();
@@ -8203,17 +8206,22 @@ function findRoutineParameterSeparator(source, start, end) {
     return separator;
 }
 function findTrailingRoutineNameSuffix(source, start, end) {
-    const firstArticle = readWord(source, start, end);
-    const firstIdentifierWord = firstArticle &&
-        (indefiniteArticles.has(firstArticle.value.toLowerCase()) ||
-            getContractedRoutineParameterArticle(firstArticle.value.toLowerCase()))
-        ? readWord(source, firstArticle.end, end)
-        : undefined;
+    const firstIdentifierWords = new Set();
+    let articleSearchStart = start;
+    let article = findAnyRoutineParameterArticle(source, articleSearchStart, end);
+    while (article) {
+        const firstIdentifierWord = readWord(source, article.end, end);
+        if (firstIdentifierWord) {
+            firstIdentifierWords.add(firstIdentifierWord.start);
+        }
+        articleSearchStart = article.end;
+        article = findAnyRoutineParameterArticle(source, articleSearchStart, end);
+    }
     const words = /[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)*/gu;
     words.lastIndex = start;
     let match;
     while ((match = words.exec(source)) && match.index < end) {
-        if (match.index === firstIdentifierWord?.start) {
+        if (firstIdentifierWords.has(match.index)) {
             continue;
         }
         const word = match[0].toLowerCase();
