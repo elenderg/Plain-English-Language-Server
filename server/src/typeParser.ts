@@ -13345,7 +13345,9 @@ function parseRoutineParameter(
   }
 
   return {
-    name: createTypeReference(source, nameRange),
+    name: marker
+      ? createTypeReference(source, nameRange)
+      : createExpandedAnotherReference(source, article, nameRange),
     type: createTypeReference(source, typeRange),
     grammaticalNumber: pluralArticles.has(
       getContractedRoutineParameterArticle(articleWord)?.article ?? articleWord
@@ -14919,15 +14921,9 @@ function parseFields(
     if (typeRange.start === typeRange.end || nameRange.start === nameRange.end) {
       return undefined;
     }
-    const parsedName = createTypeReference(source, nameRange);
-    const name = !explicitName &&
-      article.value.toLowerCase() === 'another'
-      ? {
-          name: `other ${parsedName.name}`,
-          normalizedName: normalizeTypeName(`other ${parsedName.name}`),
-          range: { start: article.start, end: nameRange.end }
-        }
-      : parsedName;
+    const name = explicitName
+      ? createTypeReference(source, nameRange)
+      : createExpandedAnotherReference(source, article, nameRange);
     const unionTarget = unionMarker
       ? parseUnionTarget(source, unionMarker.end, contentEnd)
       : undefined;
@@ -15346,5 +15342,22 @@ function createTypeReference(source: string, range: SourceRange): TypeReference 
     name,
     normalizedName: normalizeTypeName(name),
     range
+  };
+}
+
+function createExpandedAnotherReference(
+  source: string,
+  article: { value: string; start: number },
+  range: SourceRange
+): TypeReference {
+  const reference = createTypeReference(source, range);
+  if (article.value.toLowerCase() !== 'another') {
+    return reference;
+  }
+  const name = `other ${reference.name}`;
+  return {
+    name,
+    normalizedName: normalizeTypeName(name),
+    range: { start: article.start, end: range.end }
   };
 }

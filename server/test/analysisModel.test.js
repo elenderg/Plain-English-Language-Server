@@ -185,6 +185,26 @@ test('expands another into an other in implicit record field names', () => {
   );
 });
 
+test('expands another into an other in routine parameters', () => {
+  const parsed = parseTypeDeclarations([
+    'A byte is a record.',
+    'To add a byte to another byte:',
+    '  Exit.'
+  ].join('\n'));
+  const routine = parsed.routines.find(declaration =>
+    declaration.name.normalizedName === 'add'
+  );
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.deepEqual(
+    routine?.parameters.map(parameter => [
+      parameter.name.name,
+      parameter.type.name
+    ]),
+    [['byte', 'byte'], ['other byte', 'byte']]
+  );
+});
+
 test('treats underscores as part of identifier words when checking reserved names', () => {
   const parsed = parseTypeDeclarations([
     'A In_Addr is a record.',

@@ -8083,7 +8083,9 @@ function parseRoutineParameter(source, start, end) {
         return undefined;
     }
     return {
-        name: createTypeReference(source, nameRange),
+        name: marker
+            ? createTypeReference(source, nameRange)
+            : createExpandedAnotherReference(source, article, nameRange),
         type: createTypeReference(source, typeRange),
         grammaticalNumber: pluralArticles.has(getContractedRoutineParameterArticle(articleWord)?.article ?? articleWord)
             ? 'plural'
@@ -9376,15 +9378,9 @@ function parseFields(source, start, end) {
         if (typeRange.start === typeRange.end || nameRange.start === nameRange.end) {
             return undefined;
         }
-        const parsedName = createTypeReference(source, nameRange);
-        const name = !explicitName &&
-            article.value.toLowerCase() === 'another'
-            ? {
-                name: `other ${parsedName.name}`,
-                normalizedName: normalizeTypeName(`other ${parsedName.name}`),
-                range: { start: article.start, end: nameRange.end }
-            }
-            : parsedName;
+        const name = explicitName
+            ? createTypeReference(source, nameRange)
+            : createExpandedAnotherReference(source, article, nameRange);
         const unionTarget = unionMarker
             ? parseUnionTarget(source, unionMarker.end, contentEnd)
             : undefined;
@@ -9702,6 +9698,18 @@ function createTypeReference(source, range) {
         name,
         normalizedName: normalizeTypeName(name),
         range
+    };
+}
+function createExpandedAnotherReference(source, article, range) {
+    const reference = createTypeReference(source, range);
+    if (article.value.toLowerCase() !== 'another') {
+        return reference;
+    }
+    const name = `other ${reference.name}`;
+    return {
+        name,
+        normalizedName: normalizeTypeName(name),
+        range: { start: article.start, end: range.end }
     };
 }
 //# sourceMappingURL=typeParser.js.map
