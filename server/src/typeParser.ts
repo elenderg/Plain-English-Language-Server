@@ -1545,7 +1545,7 @@ const localVariableNameMarkers = new Set([
   // 'titled'
 ]);
 const routinePredicateWords = new Set([
-  'are','aren\'t','be','begin','begins','can','can\'t','cannot','could','couldn\'t','do','does','doesn\'t','don\'t','end','ends','has','have','is','isn\'t','look','looks','may','mayn\'t','need','needs','should','shouldn\'t','start','starts','was','wasn\'t','will','won\'t','would','wouldn\'t','given','using'
+  'are','aren\'t','be','begin','begins','can','can\'t','cannot','could','couldn\'t','do','does','doesn\'t','don\'t','ends','has','have','is','isn\'t','look','looks','may','mayn\'t','need','needs','should','shouldn\'t','start','starts','was','wasn\'t','will','won\'t','would','wouldn\'t','given','using'
 ]);
 const routineWordReplacements = new Map([
   ['from', 'from'],
@@ -1672,7 +1672,7 @@ const reservedStatementKeywordDisplayNames = new Map<string, string>([
   ['point', 'point'],
 ]);
 const routineNameDelimiters = new Set([
-  'about', 'above', 'across', 'after', 'against', 'all', 'alone', 'along', 'among', 'any', 'anywhere', 'around', 'as', 'at', 'away', 'back', 'backward', 'backwards', 'before', 'beginning', 'behind', 'below', 'beneath', 'beside', 'between', 'beyond', 'bigger', 'by', 'close', 'deep', 'diagonally', 'down', 'downward', 'ending', 'everywhere', 'except', 'finishing', 'facing', 'for', 'forward', 'from', 'given', 'giving', 'high', 'in', 'inside', 'into', 'larger', 'leaning', 'left', 'leftward', 'leftways', 'like', 'limiting', 'long', 'near', 'of', 'off', 'on', 'only', 'onto', 'out', 'outside', 'over', 'past', 'pointing', 'returning', 'right', 'rightward', 'rightways', 'shorter', 'sideway', 'sideways', 'similar', 'smaller', 'somewhere', 'slantwise', 'slantway', 'slantways', 'starting', 'tall', 'taller', 'thru', 'through', 'throughout', 'to', 'toward', 'towards', 'under', 'underneath', 'until', 'unto', 'up', 'upward', 'upon', 'using', 'via', 'while', 'wide', 'with', 'within', 'without', 'and', 'both', 'but', 'either', 'neither', 'nor', 'or', 'a', 'an', 'another', 'some', 'the', 'plus', 'minus', 'times', 'divided', 'then', 'are', 'aren\'t', 'be', 'begin', 'begins', 'can', 'can\'t', 'cannot', 'could', 'couldn\'t', 'do', 'does', 'doesn\'t', 'don\'t', 'end', 'ends', 'has', 'have', 'is', 'isn\'t', 'look', 'looks', 'may', 'mayn\'t', 'need', 'needs', 'should', 'shouldn\'t', 'start', 'starts', 'was', 'wasn\'t', 'will', 'won\'t', 'would', 'wouldn\'t ',
+  'about', 'above', 'across', 'after', 'against', 'all', 'alone', 'along', 'among', 'any', 'anywhere', 'around', 'as', 'at', 'away', 'back', 'backward', 'backwards', 'before', 'beginning', 'behind', 'below', 'beneath', 'beside', 'between', 'beyond', 'bigger', 'by', 'close', 'deep', 'diagonally', 'down', 'downward', 'ending', 'everywhere', 'except', 'finishing', 'facing', 'for', 'forward', 'from', 'given', 'giving', 'high', 'in', 'inside', 'into', 'larger', 'leaning', 'leftward', 'leftways', 'like', 'limiting', 'long', 'near', 'of', 'off', 'on', 'only', 'onto', 'out', 'outside', 'over', 'past', 'pointing', 'returning', 'rightward', 'rightways', 'shorter', 'sideway', 'sideways', 'similar', 'smaller', 'somewhere', 'slantwise', 'slantway', 'slantways', 'starting', 'tall', 'taller', 'thru', 'through', 'throughout', 'to', 'toward', 'towards', 'under', 'underneath', 'until', 'unto', 'up', 'upward', 'upon', 'using', 'via', 'while',  'with', 'within', 'without', 'and', 'both', 'but', 'either', 'neither', 'nor', 'or', 'a', 'an', 'another', 'some', 'the', 'plus', 'minus', 'times', 'divided', 'then', 'are', 'aren\'t', 'be', 'begin', 'begins', 'can', 'can\'t', 'cannot', 'could', 'couldn\'t', 'do', 'does', 'doesn\'t', 'don\'t', 'ends', 'has', 'have', 'is', 'isn\'t', 'look', 'looks', 'may', 'mayn\'t', 'need', 'needs', 'should', 'shouldn\'t', 'start', 'starts', 'was', 'wasn\'t', 'will', 'won\'t', 'would', 'wouldn\'t ',
   ...definiteArticles, ...conjunctions,
   ...routineContractions.keys(), ...routineWordReplacements.keys()
 ]);
@@ -11513,18 +11513,45 @@ function findStructureField(
 ): TypeField | undefined {
   let symbol = symbols.lookup(typeName);
   const visited = new Set<TypeSymbol>();
+  const inheritedSymbols: TypeSymbol[] = [];
   while (symbol && !visited.has(symbol)) {
     visited.add(symbol);
-    const field = symbol.fields?.find(candidate =>
-      candidate.name &&
-      normalizeTypeName(candidate.name.name) === fieldName
-    );
-    if (field) {
-      return field;
-    }
+    inheritedSymbols.push(symbol);
     symbol = symbol.baseType ? symbols.lookup(symbol.baseType.name) : undefined;
   }
-  return undefined;
+  const visibleFields = inheritedSymbols.flatMap(current =>
+    current.fields ?? []
+  );
+  const exactField = visibleFields.find(candidate =>
+    candidate.name &&
+    normalizeTypeName(candidate.name.name) === fieldName
+  );
+  if (exactField) {
+    return exactField;
+  }
+  return visibleFields.find(candidate =>
+    candidate.name &&
+    isFieldNameAbbreviation(candidate.name.name, fieldName)
+  );
+}
+
+function isFieldNameAbbreviation(
+  declaredName: string,
+  referenceName: string
+): boolean {
+  const normalizedReference = normalizeTypeName(referenceName);
+  let candidate = normalizeTypeName(declaredName);
+  while (candidate) {
+    if (candidate === normalizedReference) {
+      return true;
+    }
+    const lastWordStart = candidate.lastIndexOf(' ');
+    if (lastWordStart === -1) {
+      break;
+    }
+    candidate = candidate.slice(0, lastWordStart).trimEnd();
+  }
+  return false;
 }
 
 function findGlobalVariableField(
@@ -11532,10 +11559,15 @@ function findGlobalVariableField(
   fieldName: string,
   symbols: TypeSymbolTable
 ): TypeField | undefined {
-  return variable?.declaration.fields?.find(field =>
+  const fields = variable?.declaration.fields ?? [];
+  const exactField = fields.find(field =>
+    field.name &&
+    normalizeTypeName(field.name.name) === fieldName
+  );
+  return exactField ?? fields.find(field =>
     field.name &&
     (
-      normalizeTypeName(field.name.name) === fieldName ||
+      isFieldNameAbbreviation(field.name.name, fieldName) ||
       field.kind === 'named' && isSingularListFieldAlias(field, fieldName, symbols)
     )
   );
@@ -11640,11 +11672,15 @@ function findNestedStructureFieldsCore(
       : undefined;
   }
 
-  const matches: NamedTypeField[] = [];
+  const exactMatches = visibleFields.filter(field =>
+    normalizeTypeName(field.name.name) === normalizeTypeName(fieldName) ||
+    isSingularListFieldAlias(field, fieldName, symbols)
+  );
+  const matches: NamedTypeField[] = [...exactMatches];
   for (const field of visibleFields) {
     if (
-      normalizeTypeName(field.name.name) === fieldName ||
-      isSingularListFieldAlias(field, fieldName, symbols)
+      exactMatches.length === 0 &&
+      isFieldNameAbbreviation(field.name.name, fieldName)
     ) {
       matches.push(field);
     }
@@ -12594,7 +12630,7 @@ function validateReservedNames(
     ...declarations.map(declaration => declaration.name),
     ...globalVariables.map(declaration => declaration.name)
   ]) {
-    const words = /\p{L}+/gu;
+    const words = /[\p{L}\p{N}_]+/gu;
     const text = source.slice(identifier.range.start, identifier.range.end);
     let match: RegExpExecArray | null;
     while ((match = words.exec(text))) {
@@ -14064,17 +14100,28 @@ function resolveFields(
     for (const field of fields) {
       let resolvedType: TypeReference | undefined;
       if (field.usesTypeAlias) {
-        const aliasText = source.slice(field.name.range.start, field.name.range.end);
-        const words = [...aliasText.matchAll(/\S+/gu)];
-        for (let firstWord = 0; firstWord < words.length; firstWord++) {
-          const candidateName = words.slice(firstWord).map(word => word[0]).join(' ');
+        const aliasRange = field.name.range;
+        const atMarker = findWord(source, aliasRange.start, aliasRange.end, 'at');
+        const referenceTypeArticle = atMarker
+          ? readWord(source, atMarker.end, aliasRange.end)
+          : undefined;
+        const typeAliasEnd = referenceTypeArticle?.value.toLowerCase() === 'the'
+          ? atMarker?.start ?? aliasRange.end
+          : aliasRange.end;
+        const typeAliasRange = trimRange(source, aliasRange.start, typeAliasEnd);
+        const words = [
+          ...source.slice(typeAliasRange.start, typeAliasRange.end)
+            .matchAll(/\S+/gu)
+        ];
+        for (const word of words) {
+          const typeStart = typeAliasRange.start + word.index!;
+          const candidateName = source.slice(typeStart, typeAliasRange.end);
           if (!symbols.lookup(candidateName)) {
             continue;
           }
-          const typeStart = field.name.range.start + words[firstWord].index!;
           resolvedType = createTypeReference(source, {
             start: typeStart,
-            end: field.name.range.end
+            end: typeAliasRange.end
           });
           break;
         }
@@ -14872,6 +14919,15 @@ function parseFields(
     if (typeRange.start === typeRange.end || nameRange.start === nameRange.end) {
       return undefined;
     }
+    const parsedName = createTypeReference(source, nameRange);
+    const name = !explicitName &&
+      article.value.toLowerCase() === 'another'
+      ? {
+          name: `other ${parsedName.name}`,
+          normalizedName: normalizeTypeName(`other ${parsedName.name}`),
+          range: { start: article.start, end: nameRange.end }
+        }
+      : parsedName;
     const unionTarget = unionMarker
       ? parseUnionTarget(source, unionMarker.end, contentEnd)
       : undefined;
@@ -14882,7 +14938,7 @@ function parseFields(
     fields.push({
       kind: 'named',
       type: createTypeReference(source, typeRange),
-      name: createTypeReference(source, nameRange),
+      name,
       range: { start: article.start, end: fieldEnd },
       unionTarget,
       usesTypeAlias: !explicitName,

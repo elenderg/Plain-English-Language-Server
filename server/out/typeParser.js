@@ -666,7 +666,7 @@ const localVariableNameMarkers = new Set([
     // 'titled'
 ]);
 const routinePredicateWords = new Set([
-    'are', 'aren\'t', 'be', 'begin', 'begins', 'can', 'can\'t', 'cannot', 'could', 'couldn\'t', 'do', 'does', 'doesn\'t', 'don\'t', 'end', 'ends', 'has', 'have', 'is', 'isn\'t', 'look', 'looks', 'may', 'mayn\'t', 'need', 'needs', 'should', 'shouldn\'t', 'starts', 'starts', 'was', 'wasn\'t', 'will', 'won\'t', 'would', 'wouldn\'t', 'given', 'using'
+    'are', 'aren\'t', 'be', 'begin', 'begins', 'can', 'can\'t', 'cannot', 'could', 'couldn\'t', 'do', 'does', 'doesn\'t', 'don\'t', 'ends', 'has', 'have', 'is', 'isn\'t', 'look', 'looks', 'may', 'mayn\'t', 'need', 'needs', 'should', 'shouldn\'t', 'start', 'starts', 'was', 'wasn\'t', 'will', 'won\'t', 'would', 'wouldn\'t', 'given', 'using'
 ]);
 const routineWordReplacements = new Map([
     ['from', 'from'],
@@ -788,7 +788,7 @@ const reservedStatementKeywordDisplayNames = new Map([
     ['point', 'point'],
 ]);
 const routineNameDelimiters = new Set([
-    'about', 'above', 'across', 'after', 'against', 'all', 'alone', 'along', 'among', 'any', 'anywhere', 'around', 'as', 'at', 'away', 'back', 'backward', 'backwards', 'before', 'beginning', 'behind', 'below', 'beneath', 'beside', 'between', 'beyond', 'bigger', 'by', 'close', 'deep', 'diagonally', 'down', 'downward', 'ending', 'everywhere', 'except', 'finishing', 'facing', 'for', 'forward', 'from', 'given', 'giving', 'high', 'in', 'inside', 'into', 'larger', 'leaning', 'left', 'leftward', 'leftways', 'like', 'limiting', 'long', 'near', 'of', 'off', 'on', 'only', 'onto', 'out', 'outside', 'over', 'past', 'pointing', 'returning', 'right', 'rightward', 'rightways', 'shorter', 'sideway', 'sideways', 'similar', 'smaller', 'somewhere', 'slantwise', 'slantway', 'slantways', 'starting', 'tall', 'taller', 'thru', 'through', 'throughout', 'to', 'toward', 'towards', 'under', 'underneath', 'until', 'unto', 'up', 'upward', 'upon', 'using', 'via', 'while', 'wide', 'with', 'within', 'without', 'and', 'both', 'but', 'either', 'neither', 'nor', 'or', 'a', 'an', 'another', 'some', 'the', 'plus', 'minus', 'times', 'divided', 'then', 'are', 'aren\'t', 'be', 'begin', 'begins', 'can', 'can\'t', 'cannot', 'could', 'couldn\'t', 'do', 'does', 'doesn\'t', 'don\'t', 'end', 'ends', 'has', 'have', 'is', 'isn\'t', 'look', 'looks', 'may', 'mayn\'t', 'need', 'needs', 'should', 'shouldn\'t', 'start', 'starts', 'was', 'wasn\'t', 'will', 'won\'t', 'would', 'wouldn\'t ',
+    'about', 'above', 'across', 'after', 'against', 'all', 'alone', 'along', 'among', 'any', 'anywhere', 'around', 'as', 'at', 'away', 'back', 'backward', 'backwards', 'before', 'beginning', 'behind', 'below', 'beneath', 'beside', 'between', 'beyond', 'bigger', 'by', 'close', 'deep', 'diagonally', 'down', 'downward', 'ending', 'everywhere', 'except', 'finishing', 'facing', 'for', 'forward', 'from', 'given', 'giving', 'high', 'in', 'inside', 'into', 'larger', 'leaning', 'leftward', 'leftways', 'like', 'limiting', 'long', 'near', 'of', 'off', 'on', 'only', 'onto', 'out', 'outside', 'over', 'past', 'pointing', 'returning', 'rightward', 'rightways', 'shorter', 'sideway', 'sideways', 'similar', 'smaller', 'somewhere', 'slantwise', 'slantway', 'slantways', 'starting', 'tall', 'taller', 'thru', 'through', 'throughout', 'to', 'toward', 'towards', 'under', 'underneath', 'until', 'unto', 'up', 'upward', 'upon', 'using', 'via', 'while', 'with', 'within', 'without', 'and', 'both', 'but', 'either', 'neither', 'nor', 'or', 'a', 'an', 'another', 'some', 'the', 'plus', 'minus', 'times', 'divided', 'then', 'are', 'aren\'t', 'be', 'begin', 'begins', 'can', 'can\'t', 'cannot', 'could', 'couldn\'t', 'do', 'does', 'doesn\'t', 'don\'t', 'ends', 'has', 'have', 'is', 'isn\'t', 'look', 'looks', 'may', 'mayn\'t', 'need', 'needs', 'should', 'shouldn\'t', 'start', 'starts', 'was', 'wasn\'t', 'will', 'won\'t', 'would', 'wouldn\'t ',
     ...definiteArticles, ...conjunctions,
     ...routineContractions.keys(), ...routineWordReplacements.keys()
 ]);
@@ -911,11 +911,14 @@ function routineNameKey(name) {
     return `${normalizeRoutineName(name.name)}${name.qualifier ?? ''}`;
 }
 function pluralizeTypeName(name) {
-    const words = name.trim().split(/\s+/u);
-    const prepositionIndex = words.findIndex(word => normalizeTypeName(word) === 'of');
-    return words.map((word, index) => prepositionIndex !== -1 && index >= prepositionIndex
-        ? word
-        : (0, plural_1.default)(word)).join(' ');
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+        return name;
+    }
+    const words = trimmedName.split(/\s+/u);
+    const lastWordIndex = words.length - 1;
+    words[lastWordIndex] = (0, plural_1.default)(words[lastWordIndex]);
+    return words.join(' ');
 }
 function parseTypeDeclarationSyntax(source, options = {}, profile = false, onProgress = options.onProgress) {
     const diagnostics = [];
@@ -2747,6 +2750,38 @@ function resolveBooleanCondition(source, condition, routines, caller, globalVari
     }
     return profileRoutineResolutionHelper('resolveBooleanCondition', condition, () => resolveBooleanConditionCore(source, condition, routines, caller, globalVariables, symbols, diagnostics));
 }
+function findNilComparison(source, condition) {
+    const quotedRanges = findQuotedRanges(source, condition);
+    const words = /\b(?:isn't|is)\b/giu;
+    words.lastIndex = condition.start;
+    let match;
+    let quotedRangeIndex = 0;
+    while ((match = words.exec(source)) && match.index < condition.end) {
+        while (quotedRangeIndex < quotedRanges.length &&
+            quotedRanges[quotedRangeIndex].end <= match.index) {
+            quotedRangeIndex++;
+        }
+        const quotedRange = quotedRanges[quotedRangeIndex];
+        if (quotedRange &&
+            match.index >= quotedRange.start &&
+            match.index < quotedRange.end) {
+            continue;
+        }
+        const value = trimRange(source, match.index + match[0].length, condition.end);
+        const valueName = normalizeTypeName(source.slice(value.start, value.end));
+        if (nullLiteralWords.has(valueName) ||
+            /^not\s+nil$/iu.test(valueName)) {
+            const left = trimRange(source, condition.start, match.index);
+            if (left.start < left.end) {
+                return {
+                    operator: { start: match.index, end: match.index + match[0].length },
+                    value: left
+                };
+            }
+        }
+    }
+    return undefined;
+}
 function findBooleanConditionArgumentStart(source, argument, parameter, caller, globalVariables, symbols, routines) {
     const firstWord = readWord(source, argument.start, argument.end);
     if (firstWord && getRoutineArgumentArticle(firstWord.value)) {
@@ -2796,10 +2831,38 @@ function findBooleanConditionArgumentStart(source, argument, parameter, caller, 
     return undefined;
 }
 function resolveBooleanConditionCore(source, condition, routines, caller, globalVariables, symbols, diagnostics) {
-    const conditionSource = replaceWordInRange(maskWordInRange(source, condition, 'not'), condition, 'nothing', 'something');
+    const nilComparison = source.slice(condition.start, condition.end)
+        .includes("'s")
+        ? findNilComparison(source, condition)
+        : undefined;
+    if (nilComparison) {
+        const fieldAccesses = [];
+        const computedFieldAccesses = [];
+        const variableAccesses = [];
+        resolveRoutineExpressionType(source, nilComparison.value, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses, diagnostics);
+        resolveRoutineArgumentType(source, nilComparison.value, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses, false, diagnostics);
+        return {
+            call: {
+                name: createTypeReference(source, nilComparison.operator),
+                arguments: [createTypeReference(source, nilComparison.value)],
+                fieldAccesses,
+                computedFieldAccesses,
+                variableAccesses
+            },
+            distance: 0
+        };
+    }
+    const conditionSource = maskWordInRange(source, condition, 'not');
     const conditionName = normalizeRoutineName(conditionSource.slice(condition.start, condition.end));
+    const alternateConditionName = normalizeRoutineName(conditionSource
+        .slice(condition.start, condition.end)
+        .replace(/\bnothing\b/giu, 'something'));
     const routineNameIndex = getRoutineNameIndex(routines);
-    const exact = routineNameIndex.byNormalizedName.get(conditionName)?.find(candidate => candidate.routine.isBooleanFunction &&
+    const exact = [
+        conditionName,
+        alternateConditionName
+    ].flatMap(name => routineNameIndex.byNormalizedName.get(name) ?? [])
+        .find(candidate => candidate.routine.isBooleanFunction &&
         candidate.parameters.length === 0);
     if (exact) {
         return {
@@ -2993,33 +3056,6 @@ function maskWordInRange(source, range, word) {
         }
         for (let index = match.index; index < match.index + match[0].length; index++) {
             characters[index] = ' ';
-        }
-    }
-    return source.slice(0, range.start) + characters.join('') + source.slice(range.end);
-}
-function replaceWordInRange(source, range, word, replacement) {
-    if (word.length !== replacement.length) {
-        throw new Error('Word replacements must preserve source offsets.');
-    }
-    const rangeText = source.slice(range.start, range.end);
-    const characters = rangeText.split('');
-    const words = /\p{L}+/gu;
-    let match;
-    while ((match = words.exec(rangeText))) {
-        if (match[0].toLowerCase() !== word) {
-            continue;
-        }
-        const previousCharacter = match.index > 0 ? rangeText[match.index - 1] : '';
-        const wordEnd = match.index + match[0].length;
-        const nextCharacter = wordEnd < rangeText.length ? rangeText[wordEnd] : '';
-        if (isWordCharacter(previousCharacter) ||
-            isIdentifierJoiner(previousCharacter) ||
-            isWordCharacter(nextCharacter) ||
-            isIdentifierJoiner(nextCharacter)) {
-            continue;
-        }
-        for (let index = 0; index < replacement.length; index++) {
-            characters[match.index + index] = replacement[index];
         }
     }
     return source.slice(0, range.start) + characters.join('') + source.slice(range.end);
@@ -3308,11 +3344,11 @@ function validateSayStatement(source, statement, isBooleanFunction, diagnostics)
         return false;
     }
     const value = normalizeTypeName(source.slice(valueRange.start, valueRange.end));
-    if (value === 'sim' || value === 'não') {
+    if (value === 'yes' || value === 'no') {
         return true;
     }
     diagnostics.push({
-        message: '"Say" requires the boolean literal "sim" or "não".',
+        message: '"Say" requires the boolean literal "yes" or "no".',
         range: valueRange.start < valueRange.end ? valueRange : keyword
     });
     return false;
@@ -3389,7 +3425,7 @@ function parseDecodeStatement(source, statement, diagnostics) {
 }
 function isIntelInstruction(source, statement) {
     const keyword = readWord(source, statement.start, statement.end);
-    return keyword?.value.toLowerCase() === 'Intel';
+    return keyword?.value.toLowerCase() === 'intel';
 }
 function parsePushStatement(source, statement, caller, routines, globalVariables, symbols, diagnostics) {
     const keyword = readWord(source, statement.start, statement.end);
@@ -6234,6 +6270,25 @@ function resolveIndefiniteTypeArgument(source, argument, symbols) {
 }
 function resolveTypeOperatorArgument(source, argument, symbols) {
     const firstWord = readWord(source, argument.start, argument.end);
+    if (firstWord &&
+        indefiniteArticles.has(firstWord.value.toLowerCase())) {
+        const possessiveText = source.slice(firstWord.end, argument.end);
+        const possessiveOperator = /'s\s+(magnitude|whereabouts|target)\s*$/iu.exec(possessiveText);
+        if (possessiveOperator) {
+            const ownerRange = trimRange(source, firstWord.end, firstWord.end + possessiveOperator.index);
+            const owner = symbols.lookup(source.slice(ownerRange.start, ownerRange.end));
+            const operator = possessiveOperator[1].toLowerCase();
+            const operandType = owner
+                ? createTypeReference(source, ownerRange)
+                : undefined;
+            const valueType = operandType
+                ? resolveTypeOperator(operator, operandType, symbols)
+                : undefined;
+            if (operandType && valueType) {
+                return { operandType, valueType };
+            }
+        }
+    }
     const operatorStart = firstWord &&
         definiteArticles.has(firstWord.value.toLowerCase())
         ? firstWord.end
@@ -6569,18 +6624,16 @@ function resolveListSpecialField(source, listType, range, symbols, caller) {
     }
     const rawFieldName = source.slice(range.start, range.end);
     const prefixForm = /^(first|last|next|previous)\s+(.+)$/iu.exec(rawFieldName);
-    const suffixForm = /^(.+)\s+(previous|previous)$/iu.exec(rawFieldName);
-    const match = prefixForm ?? suffixForm;
-    if (!match) {
+    if (!prefixForm) {
         return undefined;
     }
-    const accessWord = (prefixForm ? match[1] : match[2]).toLowerCase();
-    const elementName = prefixForm ? match[2] : match[1];
-    const accessKind = ['first'].includes(accessWord)
+    const accessWord = prefixForm[1].toLowerCase();
+    const elementName = prefixForm[2];
+    const accessKind = accessWord === 'first'
         ? 'first'
-        : ['last'].includes(accessWord)
+        : accessWord === 'last'
             ? 'last'
-            : ['next'].includes(accessWord)
+            : accessWord === 'next'
                 ? 'next'
                 : 'previous';
     const elementNameStart = rawFieldName.indexOf(elementName);
@@ -6818,20 +6871,42 @@ function findStructureAccessMarkersCore(source, range) {
 function findStructureField(typeName, fieldName, symbols) {
     let symbol = symbols.lookup(typeName);
     const visited = new Set();
+    const inheritedSymbols = [];
     while (symbol && !visited.has(symbol)) {
         visited.add(symbol);
-        const field = symbol.fields?.find(candidate => candidate.name &&
-            normalizeTypeName(candidate.name.name) === fieldName);
-        if (field) {
-            return field;
-        }
+        inheritedSymbols.push(symbol);
         symbol = symbol.baseType ? symbols.lookup(symbol.baseType.name) : undefined;
     }
-    return undefined;
+    const visibleFields = inheritedSymbols.flatMap(current => current.fields ?? []);
+    const exactField = visibleFields.find(candidate => candidate.name &&
+        normalizeTypeName(candidate.name.name) === fieldName);
+    if (exactField) {
+        return exactField;
+    }
+    return visibleFields.find(candidate => candidate.name &&
+        isFieldNameAbbreviation(candidate.name.name, fieldName));
+}
+function isFieldNameAbbreviation(declaredName, referenceName) {
+    const normalizedReference = normalizeTypeName(referenceName);
+    let candidate = normalizeTypeName(declaredName);
+    while (candidate) {
+        if (candidate === normalizedReference) {
+            return true;
+        }
+        const lastWordStart = candidate.lastIndexOf(' ');
+        if (lastWordStart === -1) {
+            break;
+        }
+        candidate = candidate.slice(0, lastWordStart).trimEnd();
+    }
+    return false;
 }
 function findGlobalVariableField(variable, fieldName, symbols) {
-    return variable?.declaration.fields?.find(field => field.name &&
-        (normalizeTypeName(field.name.name) === fieldName ||
+    const fields = variable?.declaration.fields ?? [];
+    const exactField = fields.find(field => field.name &&
+        normalizeTypeName(field.name.name) === fieldName);
+    return exactField ?? fields.find(field => field.name &&
+        (isFieldNameAbbreviation(field.name.name, fieldName) ||
             field.kind === 'named' && isSingularListFieldAlias(field, fieldName, symbols)));
 }
 function findNestedGlobalVariableFields(variable, fieldName, symbols) {
@@ -6896,10 +6971,12 @@ function findNestedStructureFieldsCore(typeName, fieldName, symbols, ancestors =
             ? symbols.lookup(currentSymbol.baseType.name)
             : undefined;
     }
-    const matches = [];
+    const exactMatches = visibleFields.filter(field => normalizeTypeName(field.name.name) === normalizeTypeName(fieldName) ||
+        isSingularListFieldAlias(field, fieldName, symbols));
+    const matches = [...exactMatches];
     for (const field of visibleFields) {
-        if (normalizeTypeName(field.name.name) === fieldName ||
-            isSingularListFieldAlias(field, fieldName, symbols)) {
+        if (exactMatches.length === 0 &&
+            isFieldNameAbbreviation(field.name.name, fieldName)) {
             matches.push(field);
         }
         if (symbols.getBaseTypeDistance(field.type.name, 'record') !== undefined ||
@@ -7498,7 +7575,7 @@ function validateReservedNames(source, declarations, globalVariables, diagnostic
         ...declarations.map(declaration => declaration.name),
         ...globalVariables.map(declaration => declaration.name)
     ]) {
-        const words = /\p{L}+/gu;
+        const words = /[\p{L}\p{N}_]+/gu;
         const text = source.slice(identifier.range.start, identifier.range.end);
         let match;
         while ((match = words.exec(text))) {
@@ -7681,6 +7758,10 @@ function parseRoutineDeclarations(source, diagnostics) {
     let parenthesisScanOffset = 0;
     let parenthesisDepth = 0;
     while ((match = headerPattern.exec(source))) {
+        const lineStart = source.lastIndexOf('\n', match.index - 1) + 1;
+        if (source.slice(lineStart, match.index).trim().length > 0) {
+            continue;
+        }
         while (quotedRangeIndex < quotedRanges.length &&
             quotedRanges[quotedRangeIndex].end <= match.index) {
             quotedRangeIndex++;
@@ -8022,7 +8103,8 @@ function findRoutineParameterSeparator(source, start, end) {
         const word = match[0].toLowerCase();
         const isIndefiniteArticle = indefiniteArticles.has(word);
         const contractedArticle = getContractedRoutineParameterArticle(word);
-        if (match.index === start && contractedArticle) {
+        if (match.index === start &&
+            (isIndefiniteArticle || contractedArticle)) {
             continue;
         }
         const nextWordStart = skipWhitespace(source, wordEnd, end);
@@ -8079,7 +8161,7 @@ function findTrailingRoutineNameSuffix(source, start, end) {
     let match;
     while ((match = words.exec(source)) && match.index < end) {
         const word = match[0].toLowerCase();
-        if (match.index === start &&
+        if (indefiniteArticles.has(word) ||
             getContractedRoutineParameterArticle(word)) {
             continue;
         }
@@ -8306,7 +8388,7 @@ function parseGlobalVariableDeclaration(source, segmentStart, periodIndex, diagn
         return undefined;
     }
     const operator = findOperator(source, article.end, periodIndex);
-    if (!operator) {
+    if (!operator || operator.value === 'has') {
         return undefined;
     }
     const nameRange = trimRange(source, article.end, operator.start);
@@ -8615,17 +8697,28 @@ function resolveFields(source, declarations, symbols, diagnostics) {
         for (const field of fields) {
             let resolvedType;
             if (field.usesTypeAlias) {
-                const aliasText = source.slice(field.name.range.start, field.name.range.end);
-                const words = [...aliasText.matchAll(/\S+/gu)];
-                for (let firstWord = 0; firstWord < words.length; firstWord++) {
-                    const candidateName = words.slice(firstWord).map(word => word[0]).join(' ');
+                const aliasRange = field.name.range;
+                const atMarker = findWord(source, aliasRange.start, aliasRange.end, 'at');
+                const referenceTypeArticle = atMarker
+                    ? readWord(source, atMarker.end, aliasRange.end)
+                    : undefined;
+                const typeAliasEnd = referenceTypeArticle?.value.toLowerCase() === 'the'
+                    ? atMarker?.start ?? aliasRange.end
+                    : aliasRange.end;
+                const typeAliasRange = trimRange(source, aliasRange.start, typeAliasEnd);
+                const words = [
+                    ...source.slice(typeAliasRange.start, typeAliasRange.end)
+                        .matchAll(/\S+/gu)
+                ];
+                for (const word of words) {
+                    const typeStart = typeAliasRange.start + word.index;
+                    const candidateName = source.slice(typeStart, typeAliasRange.end);
                     if (!symbols.lookup(candidateName)) {
                         continue;
                     }
-                    const typeStart = field.name.range.start + words[firstWord].index;
                     resolvedType = createTypeReference(source, {
                         start: typeStart,
-                        end: field.name.range.end
+                        end: typeAliasRange.end
                     });
                     break;
                 }
@@ -9123,12 +9216,27 @@ function parseDeclaration(source, segmentStart, periodIndex, diagnostics) {
         return undefined;
     }
     const derivedNameRange = trimRange(source, derivedArticle.end, operator.start);
-    const scalarFactor = readScalarFactor(source, operator.end, periodIndex);
+    const scalarFactor = operator.value === 'has'
+        ? undefined
+        : readScalarFactor(source, operator.end, periodIndex);
     let baseNameRange;
     let baseArticleRange;
+    let baseType;
     let pointedType;
     let fields;
-    if (scalarFactor) {
+    if (operator.value === 'has') {
+        const parsedFields = parseFields(source, operator.end, periodIndex);
+        if (!parsedFields) {
+            return undefined;
+        }
+        baseType = createSyntheticTypeReference('record', {
+            start: operator.start,
+            end: operator.end
+        });
+        fields = parsedFields.fields;
+        diagnostics.push(...parsedFields.diagnostics);
+    }
+    else if (scalarFactor) {
         baseNameRange = trimRange(source, scalarFactor.end, periodIndex);
     }
     else {
@@ -9163,11 +9271,19 @@ function parseDeclaration(source, segmentStart, periodIndex, diagnostics) {
             diagnostics.push(...parsedFields.diagnostics);
         }
     }
-    if (derivedNameRange.start === derivedNameRange.end || baseNameRange.start === baseNameRange.end) {
+    if (derivedNameRange.start === derivedNameRange.end) {
         return undefined;
     }
     const name = createTypeReference(source, derivedNameRange);
-    const baseType = createTypeReference(source, baseNameRange);
+    if (!baseType && baseNameRange) {
+        if (baseNameRange.start === baseNameRange.end) {
+            return undefined;
+        }
+        baseType = createTypeReference(source, baseNameRange);
+    }
+    if (!baseType) {
+        return undefined;
+    }
     const normalizedScalarFactor = scalarFactor?.value
         ?? (isNumberTypeName(baseType.name) ? '1' : undefined);
     if (!name.normalizedName || !baseType.normalizedName || (pointedType && !pointedType.normalizedName)) {
@@ -9260,6 +9376,15 @@ function parseFields(source, start, end) {
         if (typeRange.start === typeRange.end || nameRange.start === nameRange.end) {
             return undefined;
         }
+        const parsedName = createTypeReference(source, nameRange);
+        const name = !explicitName &&
+            article.value.toLowerCase() === 'another'
+            ? {
+                name: `other ${parsedName.name}`,
+                normalizedName: normalizeTypeName(`other ${parsedName.name}`),
+                range: { start: article.start, end: nameRange.end }
+            }
+            : parsedName;
         const unionTarget = unionMarker
             ? parseUnionTarget(source, unionMarker.end, contentEnd)
             : undefined;
@@ -9269,7 +9394,7 @@ function parseFields(source, start, end) {
         fields.push({
             kind: 'named',
             type: createTypeReference(source, typeRange),
-            name: createTypeReference(source, nameRange),
+            name,
             range: { start: article.start, end: fieldEnd },
             unionTarget,
             usesTypeAlias: !explicitName,
@@ -9465,7 +9590,9 @@ function findOperator(source, start, end) {
             continue;
         }
         const normalizedWord = match[0].toLowerCase();
-        if (normalizedWord === 'is' || normalizedWord === 'are') {
+        if (normalizedWord === 'is' ||
+            normalizedWord === 'are' ||
+            normalizedWord === 'has') {
             return { value: normalizedWord, start: match.index, end: wordEnd };
         }
     }

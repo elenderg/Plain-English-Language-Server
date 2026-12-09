@@ -159,6 +159,45 @@ test('parses has as shorthand for a record with fields', () => {
   assert.deepEqual(parsedRegion.declaration, syntax.declarations[0]);
 });
 
+test('expands another into an other in implicit record field names', () => {
+  const source = [
+    'A fraction is a record.',
+    'A fraction pair is a record with',
+    '  A fraction and',
+    '  Another fraction.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const fractionPair = parsed.declarations.find(declaration =>
+    declaration.name.normalizedName === 'fraction pair'
+  );
+  const fields = fractionPair?.fields ?? [];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.deepEqual(
+    fields.map(field => field.kind === 'named'
+      ? [field.type.name, field.name.name]
+      : []),
+    [['fraction', 'fraction'], ['fraction', 'other fraction']]
+  );
+  assert.equal(
+    source.slice(fields[1].name.range.start, fields[1].name.range.end),
+    'Another fraction'
+  );
+});
+
+test('treats underscores as part of identifier words when checking reserved names', () => {
+  const parsed = parseTypeDeclarations([
+    'A In_Addr is a record.',
+    'A In Addr is a record.'
+  ].join('\n'));
+
+  assert.deepEqual(
+    parsed.diagnostics.map(diagnostic => diagnostic.message),
+    ['Reserved word "In" cannot be used in an identifier.']
+  );
+  assert.equal(parsed.declarations[0].name.name, 'In_Addr');
+});
+
 test('does not count parentheses inside strings when finding routine headers', () => {
   const parsed = parseTypeDeclarations([
     'To start:',
@@ -1302,6 +1341,87 @@ test('resolves possessive field and type-owner accesses', () => {
     ['person']
   );
   assert.equal(caller.calls[1].target, target);
+});
+
+test('resolves field aliases and right-truncated field names', () => {
+  const source = [
+    'A number is a record.',
+    'A fraction is a record with',
+    '  A numerator number and',
+    '  A denominator number,',
+    '  A top number at the numerator and',
+    '  A bottom number at the denominator.',
+    'A byte pointer is a record.',
+    'A string is a record with',
+    '  A byte pointer called first byte pointer and',
+    '  A byte pointer called first and',
+    '  A byte pointer called last byte pointer.',
+    'The string is a string.',
+    'To use a byte pointer called value:',
+    '  Exit.',
+    'To inspect:',
+    "  Use the string's first.",
+    "  Use the string's last."
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const target = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'use'
+  );
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'inspect'
+  );
+
+  assert.deepEqual(parsed.diagnostics, []);
+  const fraction = parsed.declarations.find(declaration =>
+    declaration.name.normalizedName === 'fraction'
+  );
+  assert.deepEqual(
+    fraction?.fields?.map(field => field.type.name),
+    ['number', 'number', 'number', 'number']
+  );
+  assert.ok(target);
+  assert.ok(caller);
+  const bytePointerType = parsed.declarations.find(declaration =>
+    declaration.name.normalizedName === 'byte pointer'
+  )?.name;
+  assert.ok(bytePointerType);
+  target.parameters = [{
+    name: {
+      name: 'value',
+      normalizedName: 'value',
+      range: target.name.range
+    },
+    type: bytePointerType,
+    grammaticalNumber: 'singular'
+  }];
+
+  let state = {
+    hasValidBooleanReturn: false,
+    hasDecodeInstruction: false
+  };
+  const diagnostics = [];
+  const workItems = getRoutineStatementWorkItems(source, caller);
+  caller.calls = [];
+  for (let index = 0; index < workItems.length; index++) {
+    const result = resolveRoutineStatementWorkItem(
+      source,
+      caller,
+      workItems[index],
+      [target],
+      parsed.globalVariables,
+      parsed.symbols,
+      state,
+      index === workItems.length - 1
+    );
+    state = result.state;
+    diagnostics.push(...result.diagnostics);
+  }
+
+  assert.deepEqual(diagnostics, []);
+  assert.deepEqual(
+    caller.calls.map(call => call.fieldAccesses?.[0]?.target.name.name),
+    ['first', 'last byte pointer']
+  );
 });
 
 test('parses type-first possessive computed-field headers', () => {

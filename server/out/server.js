@@ -10959,7 +10959,6 @@ var routinePredicateWords = /* @__PURE__ */ new Set([
   "does",
   "doesn't",
   "don't",
-  "end",
   "ends",
   "has",
   "have",
@@ -11156,7 +11155,6 @@ var routineNameDelimiters = /* @__PURE__ */ new Set([
   "into",
   "larger",
   "leaning",
-  "left",
   "leftward",
   "leftways",
   "like",
@@ -11174,7 +11172,6 @@ var routineNameDelimiters = /* @__PURE__ */ new Set([
   "past",
   "pointing",
   "returning",
-  "right",
   "rightward",
   "rightways",
   "shorter",
@@ -11205,7 +11202,6 @@ var routineNameDelimiters = /* @__PURE__ */ new Set([
   "using",
   "via",
   "while",
-  "wide",
   "with",
   "within",
   "without",
@@ -11240,7 +11236,6 @@ var routineNameDelimiters = /* @__PURE__ */ new Set([
   "does",
   "doesn't",
   "don't",
-  "end",
   "ends",
   "has",
   "have",
@@ -18582,21 +18577,47 @@ function findStructureAccessMarkersCore(source, range) {
 function findStructureField(typeName, fieldName, symbols) {
   let symbol = symbols.lookup(typeName);
   const visited = /* @__PURE__ */ new Set();
+  const inheritedSymbols = [];
   while (symbol && !visited.has(symbol)) {
     visited.add(symbol);
-    const field = symbol.fields?.find(
-      (candidate) => candidate.name && normalizeTypeName(candidate.name.name) === fieldName
-    );
-    if (field) {
-      return field;
-    }
+    inheritedSymbols.push(symbol);
     symbol = symbol.baseType ? symbols.lookup(symbol.baseType.name) : void 0;
   }
-  return void 0;
+  const visibleFields = inheritedSymbols.flatMap(
+    (current) => current.fields ?? []
+  );
+  const exactField = visibleFields.find(
+    (candidate) => candidate.name && normalizeTypeName(candidate.name.name) === fieldName
+  );
+  if (exactField) {
+    return exactField;
+  }
+  return visibleFields.find(
+    (candidate) => candidate.name && isFieldNameAbbreviation(candidate.name.name, fieldName)
+  );
+}
+function isFieldNameAbbreviation(declaredName, referenceName) {
+  const normalizedReference = normalizeTypeName(referenceName);
+  let candidate = normalizeTypeName(declaredName);
+  while (candidate) {
+    if (candidate === normalizedReference) {
+      return true;
+    }
+    const lastWordStart = candidate.lastIndexOf(" ");
+    if (lastWordStart === -1) {
+      break;
+    }
+    candidate = candidate.slice(0, lastWordStart).trimEnd();
+  }
+  return false;
 }
 function findGlobalVariableField(variable, fieldName, symbols) {
-  return variable?.declaration.fields?.find(
-    (field) => field.name && (normalizeTypeName(field.name.name) === fieldName || field.kind === "named" && isSingularListFieldAlias(field, fieldName, symbols))
+  const fields = variable?.declaration.fields ?? [];
+  const exactField = fields.find(
+    (field) => field.name && normalizeTypeName(field.name.name) === fieldName
+  );
+  return exactField ?? fields.find(
+    (field) => field.name && (isFieldNameAbbreviation(field.name.name, fieldName) || field.kind === "named" && isSingularListFieldAlias(field, fieldName, symbols))
   );
 }
 function findNestedGlobalVariableFields(variable, fieldName, symbols) {
@@ -18674,9 +18695,12 @@ function findNestedStructureFieldsCore(typeName, fieldName, symbols, ancestors =
     }
     currentSymbol = currentSymbol.baseType ? symbols.lookup(currentSymbol.baseType.name) : void 0;
   }
-  const matches = [];
+  const exactMatches = visibleFields.filter(
+    (field) => normalizeTypeName(field.name.name) === normalizeTypeName(fieldName) || isSingularListFieldAlias(field, fieldName, symbols)
+  );
+  const matches = [...exactMatches];
   for (const field of visibleFields) {
-    if (normalizeTypeName(field.name.name) === fieldName || isSingularListFieldAlias(field, fieldName, symbols)) {
+    if (exactMatches.length === 0 && isFieldNameAbbreviation(field.name.name, fieldName)) {
       matches.push(field);
     }
     if (symbols.getBaseTypeDistance(field.type.name, "record") !== void 0 || symbols.getBaseTypeDistance(field.type.name, "thing") !== void 0) {
@@ -19227,7 +19251,7 @@ function validateReservedNames(source, declarations, globalVariables, diagnostic
     ...declarations.map((declaration) => declaration.name),
     ...globalVariables.map((declaration) => declaration.name)
   ]) {
-    const words = /\p{L}+/gu;
+    const words = /[\p{L}\p{N}_]+/gu;
     const text = source.slice(identifier.range.start, identifier.range.end);
     let match;
     while (match = words.exec(text)) {
@@ -20366,17 +20390,23 @@ function resolveFields(source, declarations, symbols, diagnostics) {
     for (const field of fields) {
       let resolvedType;
       if (field.usesTypeAlias) {
-        const aliasText = source.slice(field.name.range.start, field.name.range.end);
-        const words = [...aliasText.matchAll(/\S+/gu)];
-        for (let firstWord = 0; firstWord < words.length; firstWord++) {
-          const candidateName = words.slice(firstWord).map((word) => word[0]).join(" ");
+        const aliasRange = field.name.range;
+        const atMarker = findWord(source, aliasRange.start, aliasRange.end, "at");
+        const referenceTypeArticle = atMarker ? readWord(source, atMarker.end, aliasRange.end) : void 0;
+        const typeAliasEnd = referenceTypeArticle?.value.toLowerCase() === "the" ? atMarker?.start ?? aliasRange.end : aliasRange.end;
+        const typeAliasRange = trimRange(source, aliasRange.start, typeAliasEnd);
+        const words = [
+          ...source.slice(typeAliasRange.start, typeAliasRange.end).matchAll(/\S+/gu)
+        ];
+        for (const word of words) {
+          const typeStart = typeAliasRange.start + word.index;
+          const candidateName = source.slice(typeStart, typeAliasRange.end);
           if (!symbols.lookup(candidateName)) {
             continue;
           }
-          const typeStart = field.name.range.start + words[firstWord].index;
           resolvedType = createTypeReference(source, {
             start: typeStart,
-            end: field.name.range.end
+            end: typeAliasRange.end
           });
           break;
         }
@@ -20931,6 +20961,12 @@ function parseFields(source, start, end) {
     if (typeRange.start === typeRange.end || nameRange.start === nameRange.end) {
       return void 0;
     }
+    const parsedName = createTypeReference(source, nameRange);
+    const name = !explicitName && article.value.toLowerCase() === "another" ? {
+      name: `other ${parsedName.name}`,
+      normalizedName: normalizeTypeName(`other ${parsedName.name}`),
+      range: { start: article.start, end: nameRange.end }
+    } : parsedName;
     const unionTarget = unionMarker ? parseUnionTarget(source, unionMarker.end, contentEnd) : void 0;
     if (unionMarker && !unionTarget) {
       return void 0;
@@ -20938,7 +20974,7 @@ function parseFields(source, start, end) {
     fields.push({
       kind: "named",
       type: createTypeReference(source, typeRange),
-      name: createTypeReference(source, nameRange),
+      name,
       range: { start: article.start, end: fieldEnd },
       unionTarget,
       usesTypeAlias: !explicitName,
