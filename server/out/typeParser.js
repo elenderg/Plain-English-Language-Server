@@ -4006,6 +4006,20 @@ function parseProcessReturnVariable(source, start, end, caller, globalVariables,
         });
         return undefined;
     }
+    const possessiveMarker = findStructureAccessMarkers(source, valueRange).find(marker => /^['’]s$/iu.test(source.slice(marker.start, marker.end)));
+    if (possessiveMarker) {
+        const ownerRange = trimRange(source, valueRange.start, possessiveMarker.start);
+        const variable = parseLocalVariableDeclaration(source, ownerRange, symbols);
+        const fieldType = resolveStructureFieldAccess(source, valueRange, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses, diagnostics);
+        if (!variable || !fieldType) {
+            diagnostics.push({
+                message: `Unknown "Call" return type "${source.slice(valueRange.start, valueRange.end)}".`,
+                range: valueRange
+            });
+            return undefined;
+        }
+        return { variable, isReference: false };
+    }
     const markers = new Set([
         'called'
     ]);

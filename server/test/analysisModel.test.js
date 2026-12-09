@@ -4666,6 +4666,32 @@ test('accepts scalar values and scalar type operators as Call arguments', () => 
   );
 });
 
+test('declares a local structure and resolves a possessive Call return destination', () => {
+  const parsed = parseTypeDeclarations([
+    'A number is a record.',
+    'A pair is a record with a number called x.',
+    'To test:',
+    '  Call "example.dll" "GetDeviceCaps" with 1 returning a pair\'s x.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test'
+  );
+  const process = caller?.processes[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(process?.returnVariable?.name.normalizedName, 'pair');
+  assert.equal(process?.returnVariable?.type.normalizedName, 'pair');
+  assert.equal(process?.returnVariableIsReference, false);
+  assert.deepEqual(
+    process?.fieldAccesses.map(access => access.target.name?.normalizedName),
+    ['x']
+  );
+  assert.ok(caller?.localVariables.some(variable =>
+    variable.name.normalizedName === 'pair' &&
+    variable.type.normalizedName === 'pair'
+  ));
+});
+
 test('resolves workspace computed fields against the current type catalog', () => {
   const types = parseTypeDeclarations([
     'An number is an record.',
