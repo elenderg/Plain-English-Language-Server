@@ -72,7 +72,7 @@ export interface GlobalVariableDeclaration {
   initializer?: GlobalVariableLiteral;
   fields?: TypeField[];
   article: string;
-  operator: 'is' | 'are';
+  operator: 'is' | 'are' | 'has';
   range: SourceRange;
 }
 
@@ -14018,12 +14018,31 @@ function parseGlobalVariableDeclaration(
     return undefined;
   }
   const operator = findOperator(source, article.end, periodIndex);
-  if (!operator || operator.value === 'has') {
+  if (!operator) {
     return undefined;
   }
   const nameRange = trimRange(source, article.end, operator.start);
   if (nameRange.start === nameRange.end) {
     return undefined;
+  }
+  if (operator.value === 'has') {
+    const parsedFields = parseFields(source, operator.end, periodIndex);
+    if (!parsedFields) {
+      return undefined;
+    }
+    diagnostics.push(...parsedFields.diagnostics);
+    return {
+      kind: 'global-variable-declaration',
+      name: createTypeReference(source, nameRange),
+      type: createSyntheticTypeReference('record', {
+        start: operator.start,
+        end: operator.end
+      }),
+      fields: parsedFields.fields,
+      article: article.value.toLowerCase(),
+      operator: operator.value,
+      range: { start: contentStart, end: periodIndex + 1 }
+    };
   }
 
   const typeArticle = readWord(source, operator.end, periodIndex);

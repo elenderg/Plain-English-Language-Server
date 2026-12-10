@@ -53,7 +53,7 @@ export interface GlobalVariableDeclaration {
     initializer?: GlobalVariableLiteral;
     fields?: TypeField[];
     article: string;
-    operator: 'is' | 'are';
+    operator: 'is' | 'are' | 'has';
     range: SourceRange;
 }
 export interface GlobalVariableLiteral {

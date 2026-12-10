@@ -159,6 +159,37 @@ test('parses has as shorthand for a record with fields', () => {
   assert.deepEqual(parsedRegion.declaration, syntax.declarations[0]);
 });
 
+test('parses has as shorthand for global record variables', () => {
+  const source = [
+    'A number is a record.',
+    'A name is a record with an number called first.',
+    'The module has an name called name.',
+    'To consume a number called value:',
+    '  Exit.',
+    'To test:',
+    '  Consume the module\'s name\'s first.',
+    '  Exit.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const declaration = parsed.globalVariables[0];
+  const call = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test'
+  )?.calls[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(declaration.operator, 'has');
+  assert.equal(declaration.type.name, 'record');
+  assert.deepEqual(
+    declaration.fields?.map(field => field.kind === 'named'
+      ? [field.type.name, field.name.name]
+      : [field.elementType.name, field.name?.name]),
+    [['name', 'name']]
+  );
+  assert.ok(call?.fieldAccesses?.some(access =>
+    access.target.name.normalizedName === 'first'
+  ));
+});
+
 test('expands another into an other in implicit record field names', () => {
   const source = [
     'A fraction is a record.',
