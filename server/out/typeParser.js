@@ -2541,7 +2541,9 @@ function processRoutineStatementCore(source, statement, caller, routines, global
         caller.outputs.push(output);
         return false;
     }
-    if (validateSayStatement(source, statement, caller, globalVariables, diagnostics)) {
+    if (validateSayStatement(source, statement, caller, globalVariables, caller.returnStatements.find(returnStatement => returnStatement.kind === 'boolean-return' &&
+        returnStatement.range.start === statement.start &&
+        returnStatement.range.end === statement.end), diagnostics)) {
         return true;
     }
     if (validateReturnStatement(source, statement, diagnostics)) {
@@ -3349,7 +3351,7 @@ function validatePreserveStatement(source, statement, routine, globalVariables, 
     }
     return true;
 }
-function validateSayStatement(source, statement, caller, globalVariables, diagnostics) {
+function validateSayStatement(source, statement, caller, globalVariables, returnStatement, diagnostics) {
     const keyword = findWord(source, statement.start, statement.end, 'say');
     if (!keyword) {
         return false;
@@ -3371,8 +3373,20 @@ function validateSayStatement(source, statement, caller, globalVariables, diagno
         definiteArticles.has(article.value.toLowerCase())
         ? trimRange(source, article.end, valueRange.end)
         : valueRange;
-    const variableType = resolveVariableType(caller, globalVariables, normalizeTypeName(source.slice(variableRange.start, variableRange.end)));
-    if (variableType?.normalizedName === 'flag') {
+    const variableName = normalizeTypeName(source.slice(variableRange.start, variableRange.end));
+    const localVariable = findRoutineVariable(caller, variableName);
+    const globalVariable = localVariable
+        ? undefined
+        : findGlobalVariable(globalVariables, variableName);
+    const variableType = localVariable?.type ?? (globalVariable?.typeName
+        ? createSyntheticTypeReference(globalVariable.typeName, variableRange)
+        : undefined);
+    if (variableType?.normalizedName === 'flag' && returnStatement) {
+        returnStatement.variableAccesses = [{
+                reference: createTypeReference(source, variableRange),
+                type: variableType,
+                scope: localVariable ? caller.range.start : undefined
+            }];
         return true;
     }
     diagnostics.push({
@@ -7719,6 +7733,7 @@ function findTypeDefinitionReferenceAtOffset(parsedDocument, offset) {
         }
         const accesses = [
             ...routine.assignments.flatMap(assignment => assignment.variableAccesses ?? []),
+            ...routine.returnStatements.flatMap(returnStatement => returnStatement.variableAccesses ?? []),
             ...routine.calls.flatMap(call => call.variableAccesses ?? []),
             ...routine.processes.flatMap(process => process.variableAccesses ?? [])
         ];
@@ -9339,6 +9354,9 @@ function getParsedReferences(parsed, onProfile) {
         for (const assignment of routine.assignments) {
             addVariableAccesses(assignment.variableAccesses, routine);
             addFieldAccesses(assignment.fieldAccesses);
+        }
+        for (const returnStatement of routine.returnStatements) {
+            addVariableAccesses(returnStatement.variableAccesses, routine);
         }
         for (const output of routine.outputs) {
             addVariableAccesses(output.variableAccesses, routine);

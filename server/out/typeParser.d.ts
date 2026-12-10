@@ -219,6 +219,7 @@ export interface RoutineLoopInstruction {
 export interface RoutineReturnStatement {
     kind: 'return' | 'boolean-return';
     range: SourceRange;
+    variableAccesses?: RoutineVariableAccess[];
 }
 export interface RoutineSimpleInstruction {
     kind: 'intel' | 'push';

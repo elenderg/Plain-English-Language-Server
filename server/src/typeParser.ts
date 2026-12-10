@@ -268,6 +268,7 @@ export interface RoutineLoopInstruction {
 export interface RoutineReturnStatement {
   kind: 'return' | 'boolean-return';
   range: SourceRange;
+  variableAccesses?: RoutineVariableAccess[];
 }
 
 export interface RoutineSimpleInstruction {
@@ -4368,6 +4369,11 @@ function processRoutineStatementCore(
     statement,
     caller,
     globalVariables,
+    caller.returnStatements.find(returnStatement =>
+      returnStatement.kind === 'boolean-return' &&
+      returnStatement.range.start === statement.start &&
+      returnStatement.range.end === statement.end
+    ),
     diagnostics
   )) {
     return true;
@@ -5659,6 +5665,7 @@ function validateSayStatement(
   statement: SourceRange,
   caller: RoutineDeclaration,
   globalVariables: GlobalVariableSymbolTable,
+  returnStatement: RoutineReturnStatement | undefined,
   diagnostics: ParserDiagnostic[]
 ): boolean {
   const keyword = findWord(source, statement.start, statement.end, 'say');
@@ -5685,12 +5692,24 @@ function validateSayStatement(
     definiteArticles.has(article.value.toLowerCase())
     ? trimRange(source, article.end, valueRange.end)
     : valueRange;
-  const variableType = resolveVariableType(
-    caller,
-    globalVariables,
-    normalizeTypeName(source.slice(variableRange.start, variableRange.end))
+  const variableName = normalizeTypeName(
+    source.slice(variableRange.start, variableRange.end)
   );
-  if (variableType?.normalizedName === 'flag') {
+  const localVariable = findRoutineVariable(caller, variableName);
+  const globalVariable = localVariable
+    ? undefined
+    : findGlobalVariable(globalVariables, variableName);
+  const variableType = localVariable?.type ?? (
+    globalVariable?.typeName
+      ? createSyntheticTypeReference(globalVariable.typeName, variableRange)
+      : undefined
+  );
+  if (variableType?.normalizedName === 'flag' && returnStatement) {
+    returnStatement.variableAccesses = [{
+      reference: createTypeReference(source, variableRange),
+      type: variableType,
+      scope: localVariable ? caller.range.start : undefined
+    }];
     return true;
   }
 
@@ -12901,6 +12920,9 @@ export function findTypeDefinitionReferenceAtOffset(
 
     const accesses = [
       ...routine.assignments.flatMap(assignment => assignment.variableAccesses ?? []),
+      ...routine.returnStatements.flatMap(
+        returnStatement => returnStatement.variableAccesses ?? []
+      ),
       ...routine.calls.flatMap(call => call.variableAccesses ?? []),
       ...routine.processes.flatMap(process => process.variableAccesses ?? [])
     ];
@@ -14988,6 +15010,9 @@ export function getParsedReferences(
     for (const assignment of routine.assignments) {
       addVariableAccesses(assignment.variableAccesses, routine);
       addFieldAccesses(assignment.fieldAccesses);
+    }
+    for (const returnStatement of routine.returnStatements) {
+      addVariableAccesses(returnStatement.variableAccesses, routine);
     }
     for (const output of routine.outputs) {
       addVariableAccesses(output.variableAccesses, routine);

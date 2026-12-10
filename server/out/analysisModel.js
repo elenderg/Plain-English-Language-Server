@@ -1065,6 +1065,11 @@ function getDocumentAnalysis(parsed, sourceLength = getDocumentSourceEnd(parsed)
         for (const assignment of routine.assignments) {
             addFieldTargets(assignment.fieldAccesses);
         }
+        for (const returnStatement of routine.returnStatements) {
+            for (const access of returnStatement.variableAccesses ?? []) {
+                addTypeDefinitionTarget(access.reference.range, access.type.name, 4);
+            }
+        }
         for (const process of routine.processes) {
             addFieldTargets(process.fieldAccesses);
         }
@@ -1546,7 +1551,8 @@ function getDocumentAnalysis(parsed, sourceLength = getDocumentSourceEnd(parsed)
         }
         for (const returnStatement of routine.returnStatements) {
             const parent = statementNodes.get(`${returnStatement.range.start}:${returnStatement.range.end}`);
-            addNode('return-statement', returnStatement.range, parent ?? node, undefined, { returnStatement });
+            const returnNode = addNode('return-statement', returnStatement.range, parent ?? node, undefined, { returnStatement });
+            addAccessNodes(returnNode, undefined, returnStatement.variableAccesses);
         }
         for (const process of routine.processes) {
             const child = addNode('process', process.range, statementParentForRangeWithCondition(process.range), undefined, { process });

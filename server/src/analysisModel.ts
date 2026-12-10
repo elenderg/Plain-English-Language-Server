@@ -1864,6 +1864,11 @@ export function getDocumentAnalysis(
     for (const assignment of routine.assignments) {
       addFieldTargets(assignment.fieldAccesses);
     }
+    for (const returnStatement of routine.returnStatements) {
+      for (const access of returnStatement.variableAccesses ?? []) {
+        addTypeDefinitionTarget(access.reference.range, access.type.name, 4);
+      }
+    }
     for (const process of routine.processes) {
       addFieldTargets(process.fieldAccesses);
     }
@@ -2682,13 +2687,14 @@ export function getDocumentAnalysis(
       const parent = statementNodes.get(
         `${returnStatement.range.start}:${returnStatement.range.end}`
       );
-      addNode(
+      const returnNode = addNode(
         'return-statement',
         returnStatement.range,
         parent ?? node,
         undefined,
         { returnStatement }
       );
+      addAccessNodes(returnNode, undefined, returnStatement.variableAccesses);
     }
     for (const process of routine.processes) {
       const child = addNode(

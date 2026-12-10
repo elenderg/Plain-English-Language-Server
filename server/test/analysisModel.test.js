@@ -2313,13 +2313,36 @@ test('resolves yes and no as flag literals in boolean conditions', () => {
 });
 
 test('allows Say to return a flag variable in boolean functions', () => {
-  const parsed = parseTypeDeclarations([
+  const source = [
     'A flag has 4 bytes.',
-    'To decide if a byte is negative using a flag called flag:',
+    'To reverse a flag:',
+    '  Exit.',
+    'To decide if a byte is negative:',
+    '  Reverse a flag.',
     '  Say the flag.'
-  ].join('\n'));
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const routine = parsed.routines.find(routine =>
+    routine.isBooleanFunction
+  );
+  const localVariable = routine?.localVariables.find(variable =>
+    variable.name.normalizedName === 'flag'
+  );
+  const analysis = getDocumentAnalysis(parsed, source.length);
+  const sayFlagOffset = source.lastIndexOf('flag.');
+  const reference = analysis.findReferenceAt(sayFlagOffset, 'variable');
 
   assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(reference?.name, 'flag');
+  assert.equal(
+    analysis.getDeclaration(reference)?.range.start,
+    localVariable?.name.range.start
+  );
+  assert.equal(analysis.findTypeDefinitionAt(sayFlagOffset), 'flag');
+  assert.ok([...analysis.nodes.values()].some(node =>
+    node.kind === 'variable-access' &&
+    node.range.start === sayFlagOffset
+  ));
 });
 
 test('rejects Say with a non-flag variable in boolean functions', () => {
