@@ -6402,12 +6402,15 @@ function parseRoutineProcess(
     );
     if (
       typeOperatorArgument &&
-      symbols.lookup(typeOperatorArgument.operandType.name)?.isScalar
+      (
+        typeOperatorArgument.isNumericLiteral ||
+        symbols.lookup(typeOperatorArgument.operandType.name)?.isScalar
+      )
     ) {
       argumentTypes.push(typeOperatorArgument.valueType);
       continue;
     }
-    if (isStringLiteralStructureAccess(source, argument)) {
+    if (isLiteralStructureAccess(source, argument)) {
       const argumentType = resolveRoutineArgumentType(
         source,
         argument,
@@ -10843,7 +10846,11 @@ function resolveTypeOperatorArgument(
   source: string,
   argument: SourceRange,
   symbols: TypeSymbolTable
-): { operandType: TypeReference; valueType: TypeReference } | undefined {
+): {
+  operandType: TypeReference;
+  valueType: TypeReference;
+  isNumericLiteral?: boolean;
+} | undefined {
   const possessiveText = source.slice(argument.start, argument.end);
   const scalarPossessiveOperator =
     /(?:['’]s\b|(?<=s)['’])\s+(magnitude|whereabouts|target)\s*$/iu.exec(
@@ -10855,7 +10862,24 @@ function resolveTypeOperatorArgument(
       argument.start,
       argument.start + scalarPossessiveOperator.index
     );
-    const operandType = resolveScalarLiteralType(source, ownerRange, symbols);
+    const scalarLiteralType = resolveScalarLiteralType(
+      source,
+      ownerRange,
+      symbols
+    );
+    const numericLiteral = parseGlobalVariableLiteral(source, ownerRange);
+    const numericLiteralTypeName = numericLiteral &&
+      ['integer', 'fraction', 'mixed'].includes(numericLiteral.kind)
+      ? inferGlobalVariableTypeName(numericLiteral)
+      : undefined;
+    const numericLiteralType = numericLiteral &&
+      numericLiteralTypeName
+      ? createSyntheticTypeReference(
+        numericLiteralTypeName,
+        ownerRange
+      )
+      : undefined;
+    const operandType = scalarLiteralType ?? numericLiteralType;
     const valueType = operandType
       ? resolveTypeOperator(
         scalarPossessiveOperator[1].toLowerCase(),
@@ -10864,7 +10888,11 @@ function resolveTypeOperatorArgument(
       )
       : undefined;
     if (operandType && valueType) {
-      return { operandType, valueType };
+      return {
+        operandType,
+        valueType,
+        isNumericLiteral: numericLiteralType !== undefined
+      };
     }
   }
 
@@ -11189,9 +11217,12 @@ function resolveStructureFieldAccessCore(
         ? caller.computedField.structureType
         : undefined
     );
-  if (rootLiteral?.kind === 'string') {
-    rootType = symbols.lookup('string')
-      ? createSyntheticTypeReference('string', rootNameRange)
+  const rootLiteralTypeName = rootLiteral && rootLiteral.kind !== 'null'
+    ? inferGlobalVariableTypeName(rootLiteral)
+    : undefined;
+  if (rootLiteralTypeName) {
+    rootType = symbols.lookup(rootLiteralTypeName)
+      ? createSyntheticTypeReference(rootLiteralTypeName, rootNameRange)
       : undefined;
   }
   if (!rootType && !rootLocalVariable && !globalVariable && fieldRanges.length > 0) {
@@ -11810,7 +11841,7 @@ function findStructureAccessMarkersCore(
   return markers;
 }
 
-function isStringLiteralStructureAccess(
+function isLiteralStructureAccess(
   source: string,
   range: SourceRange
 ): boolean {
@@ -11819,7 +11850,8 @@ function isStringLiteralStructureAccess(
     return false;
   }
   const root = trimRange(source, range.start, marker.start);
-  return parseGlobalVariableLiteral(source, root)?.kind === 'string';
+  const literal = parseGlobalVariableLiteral(source, root);
+  return literal !== undefined && literal.kind !== 'null';
 }
 
 function isPossessiveStructureAccessMarker(marker: string): boolean {

@@ -112,6 +112,10 @@
         {
           "name": "constant.language.plain",
           "match": "(?i)\\b(yes|no|nil)(?![A-Za-z0-9À-ÖØ-öø-ÿ€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ¡¢¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿×÷#@'£\\-/&])"
+        },
+        {
+          "name": "keyword.other.language.plain",
+          "match": "(?i)\\b(whereabouts|target|magnitude)\\b"
         }
       ]
     },
@@ -282,7 +286,7 @@
     "conjunctions": {
       "patterns": [
         {
-          "name": "keyword.other.conjunctions.plain",
+          "name": "keyword.control.less.conjunctions.plain",
           "match": "(?i)\\b(and|while|nor|or|neither)\\b"
         }
       ]

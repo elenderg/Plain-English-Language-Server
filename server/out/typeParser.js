@@ -3883,11 +3883,12 @@ function parseRoutineProcess(source, statement, caller, routines, globalVariable
         }
         const typeOperatorArgument = resolveTypeOperatorArgument(source, argument, symbols);
         if (typeOperatorArgument &&
-            symbols.lookup(typeOperatorArgument.operandType.name)?.isScalar) {
+            (typeOperatorArgument.isNumericLiteral ||
+                symbols.lookup(typeOperatorArgument.operandType.name)?.isScalar)) {
             argumentTypes.push(typeOperatorArgument.valueType);
             continue;
         }
-        if (isStringLiteralStructureAccess(source, argument)) {
+        if (isLiteralStructureAccess(source, argument)) {
             const argumentType = resolveRoutineArgumentType(source, argument, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses, false, diagnostics);
             if (!argumentType) {
                 diagnostics.push({
@@ -6408,12 +6409,26 @@ function resolveTypeOperatorArgument(source, argument, symbols) {
     const scalarPossessiveOperator = /(?:['’]s\b|(?<=s)['’])\s+(magnitude|whereabouts|target)\s*$/iu.exec(possessiveText);
     if (scalarPossessiveOperator) {
         const ownerRange = trimRange(source, argument.start, argument.start + scalarPossessiveOperator.index);
-        const operandType = resolveScalarLiteralType(source, ownerRange, symbols);
+        const scalarLiteralType = resolveScalarLiteralType(source, ownerRange, symbols);
+        const numericLiteral = parseGlobalVariableLiteral(source, ownerRange);
+        const numericLiteralTypeName = numericLiteral &&
+            ['integer', 'fraction', 'mixed'].includes(numericLiteral.kind)
+            ? inferGlobalVariableTypeName(numericLiteral)
+            : undefined;
+        const numericLiteralType = numericLiteral &&
+            numericLiteralTypeName
+            ? createSyntheticTypeReference(numericLiteralTypeName, ownerRange)
+            : undefined;
+        const operandType = scalarLiteralType ?? numericLiteralType;
         const valueType = operandType
             ? resolveTypeOperator(scalarPossessiveOperator[1].toLowerCase(), operandType, symbols)
             : undefined;
         if (operandType && valueType) {
-            return { operandType, valueType };
+            return {
+                operandType,
+                valueType,
+                isNumericLiteral: numericLiteralType !== undefined
+            };
         }
     }
     const firstWord = readWord(source, argument.start, argument.end);
@@ -6610,9 +6625,12 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
         normalizeTypeName(caller.computedField.structureType.name) === rootName
         ? caller.computedField.structureType
         : undefined);
-    if (rootLiteral?.kind === 'string') {
-        rootType = symbols.lookup('string')
-            ? createSyntheticTypeReference('string', rootNameRange)
+    const rootLiteralTypeName = rootLiteral && rootLiteral.kind !== 'null'
+        ? inferGlobalVariableTypeName(rootLiteral)
+        : undefined;
+    if (rootLiteralTypeName) {
+        rootType = symbols.lookup(rootLiteralTypeName)
+            ? createSyntheticTypeReference(rootLiteralTypeName, rootNameRange)
             : undefined;
     }
     if (!rootType && !rootLocalVariable && !globalVariable && fieldRanges.length > 0) {
@@ -7038,13 +7056,14 @@ function findStructureAccessMarkersCore(source, range) {
     }
     return markers;
 }
-function isStringLiteralStructureAccess(source, range) {
+function isLiteralStructureAccess(source, range) {
     const marker = findStructureAccessMarkers(source, range)[0];
     if (!marker) {
         return false;
     }
     const root = trimRange(source, range.start, marker.start);
-    return parseGlobalVariableLiteral(source, root)?.kind === 'string';
+    const literal = parseGlobalVariableLiteral(source, root);
+    return literal !== undefined && literal.kind !== 'null';
 }
 function isPossessiveStructureAccessMarker(marker) {
     return /^['’]s$/iu.test(marker) || /^['’]$/u.test(marker);

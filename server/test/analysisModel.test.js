@@ -5019,6 +5019,43 @@ test('accepts scalar values and scalar type operators as Call arguments', () => 
   );
 });
 
+test('resolves a numeric literal whereabouts operator in Call and routine arguments', () => {
+  const parsed = parseTypeDeclarations([
+    'A number is a record with a number called first.',
+    'A pointer is a record.',
+    'To use a number:',
+    '  Exit.',
+    'To use a pointer:',
+    '  Exit.',
+    'To test:',
+    '  Call "example.dll" "Test" with 2\'s whereabouts and 2\'s first.',
+    '  Use 2\'s whereabouts.',
+    '  Use 2\'s first.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test'
+  );
+  const process = caller?.processes[0];
+  const call = caller?.calls[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(process?.argumentTypes[0].normalizedName, 'pointer');
+  assert.equal(process?.argumentTypes[1].normalizedName, 'number');
+  assert.deepEqual(
+    caller?.calls.map(item => item.target?.parameters[0].type.normalizedName),
+    ['pointer', 'number']
+  );
+  assert.ok(process?.fieldAccesses.some(access =>
+    access.target.name?.normalizedName === 'first'
+  ));
+  assert.ok(caller?.calls.some(item =>
+    item.fieldAccesses.some(access =>
+      access.target.name?.normalizedName === 'first'
+    )
+  ));
+  assert.equal(call?.target?.name.normalizedName, 'use');
+});
+
 test('resolves possessive fields on string literals in calls and routine calls', () => {
   const parsed = parseTypeDeclarations([
     'A number is a record.',
