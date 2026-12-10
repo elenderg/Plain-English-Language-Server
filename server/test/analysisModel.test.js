@@ -2283,6 +2283,12 @@ test('resolves nothing as something in parameterized boolean conditions', () => 
     conditional?.conditionArguments.map(argument => argument.name),
     ['the text']
   );
+  assert.deepEqual(
+    conditional?.predicateCall?.variableAccesses?.map(access =>
+      access.reference.name
+    ),
+    ['text']
+  );
 });
 
 test('resolves yes and no as flag literals in boolean conditions', () => {
@@ -2491,7 +2497,7 @@ test('resolves boolean condition contractions as parameter separators', () => {
   assert.equal(conditional?.target?.name.name, 'is over the last line');
   assert.deepEqual(
     conditional?.conditionArguments.map(argument => argument.name),
-    ['text box']
+    ['the text box']
   );
   assert.deepEqual(conditional?.predicateCall?.fieldAccesses ?? [], []);
   assert.deepEqual(
@@ -2499,6 +2505,28 @@ test('resolves boolean condition contractions as parameter separators', () => {
       access.reference.name
     ),
     ['text box']
+  );
+});
+
+test('resolves boolean conditions with a definite-article of-prefix', () => {
+  const source = [
+    'A text is a record.',
+    'To decide if the caret of a text is on the last line:',
+    '  Say yes.',
+    'To handle a text:',
+    '  If the caret of the text is on the last line, exit.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'handle'
+  );
+  const conditional = caller?.conditionals[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(conditional?.target?.name.name, 'is on the last line');
+  assert.deepEqual(
+    conditional?.conditionArguments.map(argument => argument.name),
+    ['the text']
   );
 });
 
@@ -4937,6 +4965,34 @@ test('resolves a Call return reference to a local introduced by a whereabouts ar
   assert.ok(caller?.localVariables.some(variable =>
     variable.name.normalizedName === 'number' &&
     variable.type.normalizedName === 'number'
+  ));
+});
+
+test('declares an implicit local from a plural possessive Call whereabouts argument', () => {
+  const parsed = parseTypeDeclarations([
+    'A canvas is a record.',
+    'A bitmap canvas is a canvas.',
+    'A pointer is a record.',
+    'To normalize a canvas:',
+    '  Exit.',
+    'To test:',
+    '  Call "example.dll" "GetCanvas" with a bitmap canvas\' whereabouts.',
+    '  Normalize the bitmap canvas.',
+    '  Call "example.dll" "Blit" with the bitmap canvas.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test'
+  );
+  const addressProcess = caller?.processes[0];
+  const blitProcess = caller?.processes[1];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(addressProcess?.argumentTypes[0].normalizedName, 'pointer');
+  assert.equal(blitProcess?.argumentTypes[0].normalizedName, 'bitmap canvas');
+  assert.equal(caller?.calls[0].target?.name.normalizedName, 'normalize');
+  assert.ok(caller?.localVariables.some(variable =>
+    variable.name.normalizedName === 'bitmap canvas' &&
+    variable.type.normalizedName === 'bitmap canvas'
   ));
 });
 

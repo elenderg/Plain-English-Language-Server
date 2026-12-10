@@ -4796,7 +4796,14 @@ function findBooleanConditionArgumentStart(
   routines: RoutineDeclaration[]
 ): SourceRange | undefined {
   const firstWord = readWord(source, argument.start, argument.end);
-  if (firstWord && getRoutineArgumentArticle(firstWord.value)) {
+  const hasCaretOfPrefix = /^the\s+(?:\p{L}+\s+)*caret\s+of\b/iu.test(
+    source.slice(argument.start, argument.end)
+  );
+  if (
+    firstWord &&
+    getRoutineArgumentArticle(firstWord.value) &&
+    !hasCaretOfPrefix
+  ) {
     return undefined;
   }
 
@@ -4844,12 +4851,18 @@ function findBooleanConditionArgumentStart(
     .slice(argument.start, start)
     .match(/\p{L}+/gu)
     ?.map(prefixWord => prefixWord.toLowerCase()) ?? [];
+  const isDefiniteArticleCaretOfPrefix =
+    prefixWords.length >= 3 &&
+    definiteArticles.has(prefixWords[0]) &&
+    prefixWords.includes('caret') &&
+    prefixWords[prefixWords.length - 1] === 'of';
   if (
     prefixWords.length === 0 ||
-    prefixWords.some(prefixWord =>
-      !routineNameDelimiters.has(prefixWord) &&
-      !conjunctions.has(prefixWord)
-    )
+    (!isDefiniteArticleCaretOfPrefix &&
+      prefixWords.some(prefixWord =>
+        !routineNameDelimiters.has(prefixWord) &&
+        !conjunctions.has(prefixWord)
+      ))
   ) {
     return undefined;
   }
@@ -6535,7 +6548,10 @@ function parseImplicitProcessAddressVariable(
   }
 
   const possessiveMarker = findStructureAccessMarkers(source, argument).find(
-    marker => /^['’]s$/iu.test(source.slice(marker.start, marker.end))
+    marker =>
+      isPossessiveStructureAccessMarker(
+        source.slice(marker.start, marker.end)
+      )
   );
   if (!possessiveMarker) {
     return undefined;

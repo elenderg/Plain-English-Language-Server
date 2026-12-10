@@ -2791,7 +2791,10 @@ function findNilComparison(source, condition) {
 }
 function findBooleanConditionArgumentStart(source, argument, parameter, caller, globalVariables, symbols, routines) {
     const firstWord = readWord(source, argument.start, argument.end);
-    if (firstWord && getRoutineArgumentArticle(firstWord.value)) {
+    const hasCaretOfPrefix = /^the\s+(?:\p{L}+\s+)*caret\s+of\b/iu.test(source.slice(argument.start, argument.end));
+    if (firstWord &&
+        getRoutineArgumentArticle(firstWord.value) &&
+        !hasCaretOfPrefix) {
         return undefined;
     }
     const quotedRanges = findQuotedRanges(source, argument);
@@ -2824,9 +2827,14 @@ function findBooleanConditionArgumentStart(source, argument, parameter, caller, 
         .slice(argument.start, start)
         .match(/\p{L}+/gu)
         ?.map(prefixWord => prefixWord.toLowerCase()) ?? [];
+    const isDefiniteArticleCaretOfPrefix = prefixWords.length >= 3 &&
+        definiteArticles.has(prefixWords[0]) &&
+        prefixWords.includes('caret') &&
+        prefixWords[prefixWords.length - 1] === 'of';
     if (prefixWords.length === 0 ||
-        prefixWords.some(prefixWord => !routineNameDelimiters.has(prefixWord) &&
-            !conjunctions.has(prefixWord))) {
+        (!isDefiniteArticleCaretOfPrefix &&
+            prefixWords.some(prefixWord => !routineNameDelimiters.has(prefixWord) &&
+                !conjunctions.has(prefixWord)))) {
         return undefined;
     }
     const candidateRange = trimRange(source, start, argument.end);
@@ -3972,7 +3980,7 @@ function parseImplicitProcessAddressVariable(source, argument, symbols) {
     if (!article || !indefiniteArticles.has(article.value.toLowerCase())) {
         return undefined;
     }
-    const possessiveMarker = findStructureAccessMarkers(source, argument).find(marker => /^['’]s$/iu.test(source.slice(marker.start, marker.end)));
+    const possessiveMarker = findStructureAccessMarkers(source, argument).find(marker => isPossessiveStructureAccessMarker(source.slice(marker.start, marker.end)));
     if (!possessiveMarker) {
         return undefined;
     }
