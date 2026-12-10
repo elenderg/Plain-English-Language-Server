@@ -3888,7 +3888,9 @@ function splitProcessArguments(source, range) {
         const wordEnd = match.index + match[0].length;
         if (match[0].toLowerCase() !== 'and' ||
             isWordCharacter(match.index > range.start ? source[match.index - 1] : '') ||
-            isWordCharacter(wordEnd < range.end ? source[wordEnd] : '')) {
+            isIdentifierJoiner(match.index > range.start ? source[match.index - 1] : '') ||
+            isWordCharacter(wordEnd < range.end ? source[wordEnd] : '') ||
+            isIdentifierJoiner(wordEnd < range.end ? source[wordEnd] : '')) {
             continue;
         }
         const argument = trimRange(source, argumentStart, match.index);

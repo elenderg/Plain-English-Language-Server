@@ -4700,6 +4700,40 @@ test('accepts scalar values and scalar type operators as Call arguments', () => 
   );
 });
 
+test('does not split Call arguments on and inside hyphenated identifiers', () => {
+  const parsed = parseTypeDeclarations([
+    'A number is a record.',
+    'A module is a record with a number called handle.',
+    'An and-mask is a record with a number called first.',
+    'An xor-mask is a record with a number called first.',
+    'To put a number into another number:',
+    '  Exit.',
+    'To test:',
+    '  Put 0 into a module\'s handle.',
+    '  Put 0 into an and-mask\'s first.',
+    '  Put 0 into an xor-mask\'s first.',
+    '  Call "user32.dll" "CreateCursor" with the module\'s handle and 0 and 0 and 32 and 32 and the and-mask\'s first and the xor-mask\'s first.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test'
+  );
+  const process = caller?.processes[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.deepEqual(
+    process?.arguments.map(argument => argument.name),
+    [
+      'the module\'s handle',
+      '0',
+      '0',
+      '32',
+      '32',
+      'the and-mask\'s first',
+      'the xor-mask\'s first'
+    ]
+  );
+});
+
 test('declares a local structure and resolves a possessive Call return destination', () => {
   const parsed = parseTypeDeclarations([
     'A number is a record.',
