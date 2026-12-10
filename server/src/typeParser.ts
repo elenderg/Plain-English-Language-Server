@@ -6292,6 +6292,17 @@ function parseRoutineProcess(
       ));
       continue;
     }
+    const addressVariable = parseImplicitProcessAddressVariable(
+      source,
+      argument,
+      symbols
+    );
+    if (
+      addressVariable &&
+      !findRoutineVariableExact(caller, addressVariable.name.normalizedName)
+    ) {
+      caller.localVariables.push(addressVariable);
+    }
     const outputVariable = parseProcessAddressOutput(
       source,
       argument,
@@ -6447,6 +6458,39 @@ function splitProcessArguments(source: string, range: SourceRange): SourceRange[
   }
   argumentsList.push(finalArgument);
   return argumentsList;
+}
+
+function parseImplicitProcessAddressVariable(
+  source: string,
+  argument: SourceRange,
+  symbols: TypeSymbolTable
+): RoutineLocalVariable | undefined {
+  const article = readWord(source, argument.start, argument.end);
+  if (!article || !indefiniteArticles.has(article.value.toLowerCase())) {
+    return undefined;
+  }
+
+  const possessiveMarker = findStructureAccessMarkers(source, argument).find(
+    marker => /^['’]s$/iu.test(source.slice(marker.start, marker.end))
+  );
+  if (!possessiveMarker) {
+    return undefined;
+  }
+
+  const operator = readWord(source, possessiveMarker.end, argument.end);
+  if (
+    !operator ||
+    operator.value.toLowerCase() !== 'whereabouts' ||
+    trimRange(source, operator.end, argument.end).start !== argument.end
+  ) {
+    return undefined;
+  }
+
+  return parseLocalVariableDeclaration(
+    source,
+    trimRange(source, argument.start, possessiveMarker.start),
+    symbols
+  );
 }
 
 function parseProcessAddressOutput(

@@ -4784,6 +4784,29 @@ test('declares a local structure and resolves a possessive Call return destinati
   ));
 });
 
+test('resolves a Call return reference to a local introduced by a whereabouts argument', () => {
+  const parsed = parseTypeDeclarations([
+    'A number is a record.',
+    'A pointer is a record.',
+    'To test:',
+    '  Call "kernel32.dll" "WriteFile" with a number\'s whereabouts and 0 returning the number.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test'
+  );
+  const process = caller?.processes[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(process?.argumentTypes[0].normalizedName, 'pointer');
+  assert.equal(process?.returnVariable?.name.normalizedName, 'number');
+  assert.equal(process?.returnVariable?.type.normalizedName, 'number');
+  assert.equal(process?.returnVariableIsReference, true);
+  assert.ok(caller?.localVariables.some(variable =>
+    variable.name.normalizedName === 'number' &&
+    variable.type.normalizedName === 'number'
+  ));
+});
+
 test('resolves workspace computed fields against the current type catalog', () => {
   const types = parseTypeDeclarations([
     'An number is an record.',

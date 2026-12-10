@@ -3825,6 +3825,11 @@ function parseRoutineProcess(source, statement, caller, routines, globalVariable
                 : inferGlobalVariableTypeName(literal) ?? 'nil', argument));
             continue;
         }
+        const addressVariable = parseImplicitProcessAddressVariable(source, argument, symbols);
+        if (addressVariable &&
+            !findRoutineVariableExact(caller, addressVariable.name.normalizedName)) {
+            caller.localVariables.push(addressVariable);
+        }
         const outputVariable = parseProcessAddressOutput(source, argument, symbols, diagnostics);
         if (outputVariable) {
             caller.localVariables.push(outputVariable.variable);
@@ -3926,6 +3931,23 @@ function splitProcessArguments(source, range) {
     }
     argumentsList.push(finalArgument);
     return argumentsList;
+}
+function parseImplicitProcessAddressVariable(source, argument, symbols) {
+    const article = readWord(source, argument.start, argument.end);
+    if (!article || !indefiniteArticles.has(article.value.toLowerCase())) {
+        return undefined;
+    }
+    const possessiveMarker = findStructureAccessMarkers(source, argument).find(marker => /^['’]s$/iu.test(source.slice(marker.start, marker.end)));
+    if (!possessiveMarker) {
+        return undefined;
+    }
+    const operator = readWord(source, possessiveMarker.end, argument.end);
+    if (!operator ||
+        operator.value.toLowerCase() !== 'whereabouts' ||
+        trimRange(source, operator.end, argument.end).start !== argument.end) {
+        return undefined;
+    }
+    return parseLocalVariableDeclaration(source, trimRange(source, argument.start, possessiveMarker.start), symbols);
 }
 function parseProcessAddressOutput(source, argument, symbols, diagnostics) {
     const outerArticle = readWord(source, argument.start, argument.end);
