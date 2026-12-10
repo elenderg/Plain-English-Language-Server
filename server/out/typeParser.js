@@ -6275,7 +6275,7 @@ function resolveRoutineArgumentTypeWithCache(source, argument, caller, globalVar
     return type;
 }
 function resolveRoutineArgumentTypeForParameter(source, argument, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses, implicitDefiniteArticle, diagnostics, cache, expectedTypeName) {
-    const expectedTypeContext = getGenericListArgumentTypeContext(source, argument, expectedTypeName, symbols);
+    const expectedTypeContext = getGenericListArgumentTypeContext(source, argument, expectedTypeName, symbols) ?? expectedTypeName;
     if (!expectedTypeContext) {
         return resolveRoutineArgumentTypeWithCache(source, argument, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses, implicitDefiniteArticle, diagnostics, cache);
     }
@@ -6745,10 +6745,15 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
         if (index === fieldRanges.length - 1 &&
             nestedFields.length > 1 &&
             expectedTypeName) {
-            const compatibleFields = nestedFields.filter(field => getRoutineArgumentTypeDistance(field.type, expectedTypeName, symbols) !== undefined);
-            const compatibleTypes = new Set(compatibleFields.map(field => field.type.normalizedName));
-            if (compatibleTypes.size === 1) {
-                field = compatibleFields[0];
+            const compatibleFields = nestedFields.map(field => ({
+                field,
+                distance: getRoutineArgumentTypeDistance(field.type, expectedTypeName, symbols)
+            })).filter((candidate) => candidate.distance !== undefined);
+            const bestDistance = Math.min(...compatibleFields.map(candidate => candidate.distance));
+            const bestFields = compatibleFields.filter(candidate => candidate.distance === bestDistance);
+            if (bestFields.length === 1 &&
+                normalizeTypeName(bestFields[0].field.name.name) !== fieldName) {
+                field = bestFields[0].field;
                 nestedFields = [];
             }
         }

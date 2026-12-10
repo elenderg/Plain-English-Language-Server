@@ -4550,6 +4550,43 @@ test('prefers an abbreviated direct field over repeated nested field matches', (
   );
 });
 
+test('resolves a nested pair field using the routine parameter type', () => {
+  const parsed = parseTypeDeclarations([
+    'A byte is a record.',
+    'A number is a record with a first byte, a second byte, a third byte and a fourth byte.',
+    'A twip is a number.',
+    'A length is some twips.',
+    'A column# is a number.',
+    'A row# is a number.',
+    'A pair is a record with an x number and a y number.',
+    'A position is a pair with a column# and a row#.',
+    'A caret is a position.',
+    'A string is a record.',
+    'A row is a record with a string.',
+    'A selection is a record with a caret column#, a caret row# and a caret at the caret column#.',
+    'A text is a record with a selection.',
+    'To put a number and another number into a pair: Exit.',
+    'To put a string\'s length into a length: Exit.',
+    'To check a row and a text:',
+    '  Put the row\'s string\'s length and the text\'s caret row# minus 1 into the text\'s caret.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'check'
+  );
+  const call = caller?.calls[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(call?.target?.name.normalizedName, 'put');
+  assert.deepEqual(
+    call?.arguments.map(argument => argument.name),
+    [
+      'the row\'s string\'s length',
+      'the text\'s caret row# minus 1',
+      'the text\'s caret'
+    ]
+  );
+});
+
 test('resolves a list last selector before nested abbreviated fields', () => {
   const parsed = parseTypeDeclarations([
     'A byte is a record.',

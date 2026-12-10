@@ -10589,7 +10589,7 @@ function resolveRoutineArgumentTypeForParameter(
     argument,
     expectedTypeName,
     symbols
-  );
+  ) ?? expectedTypeName;
   if (!expectedTypeContext) {
     return resolveRoutineArgumentTypeWithCache(
       source,
@@ -11398,18 +11398,30 @@ function resolveStructureFieldAccessCore(
       nestedFields.length > 1 &&
       expectedTypeName
     ) {
-      const compatibleFields = nestedFields.filter(field =>
-        getRoutineArgumentTypeDistance(
+      const compatibleFields = nestedFields.map(field => ({
+        field,
+        distance: getRoutineArgumentTypeDistance(
           field.type,
           expectedTypeName,
           symbols
-        ) !== undefined
+        )
+      })).filter(
+        (candidate): candidate is {
+          field: NamedTypeField;
+          distance: number;
+        } => candidate.distance !== undefined
       );
-      const compatibleTypes = new Set(compatibleFields.map(field =>
-        field.type.normalizedName
-      ));
-      if (compatibleTypes.size === 1) {
-        field = compatibleFields[0];
+      const bestDistance = Math.min(
+        ...compatibleFields.map(candidate => candidate.distance)
+      );
+      const bestFields = compatibleFields.filter(candidate =>
+        candidate.distance === bestDistance
+      );
+      if (
+        bestFields.length === 1 &&
+        normalizeTypeName(bestFields[0].field.name.name) !== fieldName
+      ) {
+        field = bestFields[0].field;
         nestedFields = [];
       }
     }
