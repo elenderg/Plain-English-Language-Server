@@ -8216,12 +8216,32 @@ function hasArticleBeforeScalarLiteralCore(
   source: string,
   range: SourceRange
 ): boolean {
-  const words = [...source.slice(range.start, range.end).matchAll(
+  const quotedRanges = findQuotedRanges(source, range);
+  let quotedRangeIndex = 0;
+  const words: string[] = [];
+  for (const word of source.slice(range.start, range.end).matchAll(
     /[\p{L}]+|[+-]?\d+/gu
-  )];
+  )) {
+    const wordStart = range.start + (word.index ?? 0);
+    while (
+      quotedRangeIndex < quotedRanges.length &&
+      quotedRanges[quotedRangeIndex].end <= wordStart
+    ) {
+      quotedRangeIndex++;
+    }
+    const quotedRange = quotedRanges[quotedRangeIndex];
+    if (
+      quotedRange &&
+      wordStart >= quotedRange.start &&
+      wordStart < quotedRange.end
+    ) {
+      continue;
+    }
+    words.push(word[0]);
+  }
   return words.some((word, index) =>
     indefiniteArticles.has(word[0].toLowerCase()) &&
-    /^\s*[+-]?\d/u.test(words[index + 1]?.[0] ?? '')
+    /^\s*[+-]?\d/u.test(words[index + 1] ?? '')
   );
 }
 

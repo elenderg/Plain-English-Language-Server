@@ -410,6 +410,35 @@ test('does not treat a leading delimiter word in later routine parameter types a
   assert.ok(convert);
 });
 
+test('does not reject string literals containing an article before a digit', () => {
+  const parsed = parseTypeDeclarations([
+    'A string is a record.',
+    'A uuid is a record.',
+    'A clsid is a uuid.',
+    'A iid is a uuid.',
+    'To convert a string to a uuid:',
+    '  Exit.',
+    'To initialize:',
+    '  Convert "{96749377-3391-11D2-9EE3-00C04F797396}" [clsid_spvoice] to a clsid.',
+    '  Convert "{6C44DF74-72B9-4992-A1EC-EF996E0422D4}" [iid_ispvoice] to an iid.'
+  ].join('\n'));
+  const initialize = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'initialize'
+  );
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.deepEqual(
+    initialize?.calls.map(call => call.target?.name.normalizedName),
+    ['convert', 'convert']
+  );
+  assert.deepEqual(
+    initialize?.calls.map(call =>
+      call.localVariables?.map(variable => variable.type.normalizedName)
+    ),
+    [['clsid'], ['iid']]
+  );
+});
+
 test('does not count parentheses inside strings when finding routine headers', () => {
   const parsed = parseTypeDeclarations([
     'To start:',
