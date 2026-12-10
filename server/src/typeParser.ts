@@ -8234,7 +8234,7 @@ function hasArticleBeforeScalarLiteralCore(
     words.push(word[0]);
   }
   return words.some((word, index) =>
-    indefiniteArticles.has(word[0].toLowerCase()) &&
+    indefiniteArticles.has(word.toLowerCase()) &&
     /^\s*[+-]?\d/u.test(words[index + 1] ?? '')
   );
 }

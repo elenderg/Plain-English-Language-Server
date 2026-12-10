@@ -4928,7 +4928,7 @@ function hasArticleBeforeScalarLiteralCore(source, range) {
         }
         words.push(word[0]);
     }
-    return words.some((word, index) => indefiniteArticles.has(word[0].toLowerCase()) &&
+    return words.some((word, index) => indefiniteArticles.has(word.toLowerCase()) &&
         /^\s*[+-]?\d/u.test(words[index + 1] ?? ''));
 }
 function splitRoutineArgumentsUsingParameterSeparators(source, range, parameters, routine) {

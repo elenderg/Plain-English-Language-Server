@@ -2828,6 +2828,29 @@ test('resolves mixed-number scalar arguments written with a hyphen', () => {
   );
 });
 
+test('does not treat the conjunction and as an article before a scalar literal', () => {
+  const parsed = parseTypeDeclarations([
+    'A number is a record.',
+    'A saturation is 1000 numbers.',
+    'A color has a saturation.',
+    'To limit a number to another number and a third number:',
+    '  Exit.',
+    'To convert a color:',
+    "  Limit the color's saturation to 1 and 239."
+  ].join('\n'));
+  const convert = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'convert'
+  );
+  const limit = convert?.calls[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(limit?.target?.name.normalizedName, 'limit');
+  assert.deepEqual(
+    limit?.arguments.map(argument => argument.name),
+    ["the color's saturation", '1', '239']
+  );
+});
+
 test('preserves the scalar quantity type when divided by the unitless number', () => {
   const source = [
     'An number is an record.',
