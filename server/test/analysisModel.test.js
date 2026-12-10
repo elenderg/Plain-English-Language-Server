@@ -4724,6 +4724,34 @@ test('accepts scalar values and scalar type operators as Call arguments', () => 
   );
 });
 
+test('resolves possessive fields on string literals in calls and routine calls', () => {
+  const parsed = parseTypeDeclarations([
+    'A number is a record.',
+    'A string is a record with a number called first.',
+    'To use a number:',
+    '  Exit.',
+    'To test:',
+    '  Call "example.dll" "Test" with "provider"\'s first.',
+    '  Use "provider"\'s first.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test'
+  );
+  const process = caller?.processes[0];
+  const call = caller?.calls[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(process?.argumentTypes[0].normalizedName, 'number');
+  assert.ok(process?.fieldAccesses.some(access =>
+    access.target.name?.normalizedName === 'first'
+  ));
+  assert.equal(call?.target?.name.normalizedName, 'use');
+  assert.equal(call?.arguments[0].name, '"provider"' + "'s first");
+  assert.ok(call?.fieldAccesses.some(access =>
+    access.target.name?.normalizedName === 'first'
+  ));
+});
+
 test('does not split Call arguments on and inside hyphenated identifiers', () => {
   const parsed = parseTypeDeclarations([
     'A number is a record.',

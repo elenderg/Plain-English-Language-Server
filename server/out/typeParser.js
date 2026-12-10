@@ -3860,6 +3860,18 @@ function parseRoutineProcess(source, statement, caller, routines, globalVariable
             argumentTypes.push(typeOperatorArgument.valueType);
             continue;
         }
+        if (isStringLiteralStructureAccess(source, argument)) {
+            const argumentType = resolveRoutineArgumentType(source, argument, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses, false, diagnostics);
+            if (!argumentType) {
+                diagnostics.push({
+                    message: `Unknown variable or field "${source.slice(argument.start, argument.end)}" passed to "Call".`,
+                    range: argument
+                });
+                return undefined;
+            }
+            argumentTypes.push(argumentType);
+            continue;
+        }
         const article = readWord(source, argument.start, argument.end);
         if (!article || !articles.has(article.value.toLowerCase())) {
             diagnostics.push({
@@ -6528,6 +6540,7 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
         ? trimRange(source, ownerArticle.end, rootRange.end)
         : rootRange;
     const rootName = normalizeTypeName(source.slice(rootNameRange.start, rootNameRange.end));
+    const rootLiteral = parseGlobalVariableLiteral(source, rootNameRange);
     const rootLocalVariable = findRoutineVariable(caller, rootName);
     const globalVariable = rootLocalVariable
         ? undefined
@@ -6549,6 +6562,11 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
         normalizeTypeName(caller.computedField.structureType.name) === rootName
         ? caller.computedField.structureType
         : undefined);
+    if (rootLiteral?.kind === 'string') {
+        rootType = symbols.lookup('string')
+            ? createSyntheticTypeReference('string', rootNameRange)
+            : undefined;
+    }
     if (!rootType && !rootLocalVariable && !globalVariable && fieldRanges.length > 0) {
         const rootTypeSymbol = symbols.lookup(rootName);
         if (rootTypeSymbol) {
@@ -6960,6 +6978,14 @@ function findStructureAccessMarkersCore(source, range) {
         }
     }
     return markers;
+}
+function isStringLiteralStructureAccess(source, range) {
+    const marker = findStructureAccessMarkers(source, range)[0];
+    if (!marker) {
+        return false;
+    }
+    const root = trimRange(source, range.start, marker.start);
+    return parseGlobalVariableLiteral(source, root)?.kind === 'string';
 }
 function isPossessiveStructureAccessMarker(marker) {
     return /^['’]s$/iu.test(marker) || /^['’]$/u.test(marker);
