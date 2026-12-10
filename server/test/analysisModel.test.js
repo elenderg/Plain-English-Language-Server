@@ -2312,6 +2312,30 @@ test('resolves yes and no as flag literals in boolean conditions', () => {
   assert.equal(caller?.assignments.length, 2);
 });
 
+test('allows Say to return a flag variable in boolean functions', () => {
+  const parsed = parseTypeDeclarations([
+    'A flag has 4 bytes.',
+    'To decide if a byte is negative using a flag called flag:',
+    '  Say the flag.'
+  ].join('\n'));
+
+  assert.deepEqual(parsed.diagnostics, []);
+});
+
+test('rejects Say with a non-flag variable in boolean functions', () => {
+  const parsed = parseTypeDeclarations([
+    'To decide if a byte is negative using a byte called result:',
+    '  Say the result.'
+  ].join('\n'));
+
+  assert.equal(
+    parsed.diagnostics.some(diagnostic =>
+      diagnostic.message === '"Say" requires the boolean literal "yes" or "no".'
+    ),
+    true
+  );
+});
+
 test('resolves boolean conditions with the trailing routine-name suffix', () => {
   const parsed = parseTypeDeclarations([
     'An type is an record.',

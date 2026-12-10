@@ -2541,7 +2541,7 @@ function processRoutineStatementCore(source, statement, caller, routines, global
         caller.outputs.push(output);
         return false;
     }
-    if (validateSayStatement(source, statement, caller.isBooleanFunction, diagnostics)) {
+    if (validateSayStatement(source, statement, caller, globalVariables, diagnostics)) {
         return true;
     }
     if (validateReturnStatement(source, statement, diagnostics)) {
@@ -3349,13 +3349,13 @@ function validatePreserveStatement(source, statement, routine, globalVariables, 
     }
     return true;
 }
-function validateSayStatement(source, statement, isBooleanFunction, diagnostics) {
+function validateSayStatement(source, statement, caller, globalVariables, diagnostics) {
     const keyword = findWord(source, statement.start, statement.end, 'say');
     if (!keyword) {
         return false;
     }
     const valueRange = trimRange(source, keyword.end, statement.end);
-    if (!isBooleanFunction) { /*
+    if (!caller.isBooleanFunction) { /*
       diagnostics.push({
         message: '"Say" can only be used in a boolean function.',
         range: keyword
@@ -3364,6 +3364,15 @@ function validateSayStatement(source, statement, isBooleanFunction, diagnostics)
     }
     const value = normalizeTypeName(source.slice(valueRange.start, valueRange.end));
     if (value === 'yes' || value === 'no') {
+        return true;
+    }
+    const article = readWord(source, valueRange.start, valueRange.end);
+    const variableRange = article &&
+        definiteArticles.has(article.value.toLowerCase())
+        ? trimRange(source, article.end, valueRange.end)
+        : valueRange;
+    const variableType = resolveVariableType(caller, globalVariables, normalizeTypeName(source.slice(variableRange.start, variableRange.end)));
+    if (variableType?.normalizedName === 'flag') {
         return true;
     }
     diagnostics.push({
