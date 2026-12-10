@@ -127,7 +127,7 @@
         },
         {
           "name": "storage.type.function.routine.plain",
-          "match": "(?i)(To)"
+          "match": "(?i)\\b(To)\\b"
         }
       ]
     },
