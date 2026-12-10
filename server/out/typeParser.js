@@ -6682,6 +6682,10 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
                 break;
             }
             visitedPointerTypes.add(normalizedTypeName);
+            listElementType = resolveListSpecialField(source, lookupType, fieldRange, symbols, caller);
+            if (listElementType) {
+                break;
+            }
             const directField = findStructureField(lookupType.name, fieldName, symbols);
             if (directField) {
                 nestedFields = findNestedStructureFields(lookupType.name, fieldName, symbols);
@@ -6694,10 +6698,6 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
             }
             computedField = findComputedFieldRoutine(lookupType, fieldName, routines, symbols, index === 0 ? globalVariable : undefined);
             if (computedField) {
-                break;
-            }
-            listElementType = resolveListSpecialField(source, lookupType, fieldRange, symbols, caller);
-            if (listElementType) {
                 break;
             }
             const pointedType = resolveTypeOperator('target', lookupType, symbols);
@@ -6760,7 +6760,9 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
     return currentType;
 }
 function resolveListSpecialField(source, listType, range, symbols, caller) {
-    if (symbols.getBaseTypeDistance(listType.name, 'thing') === undefined) {
+    const isThingList = symbols.getBaseTypeDistance(listType.name, 'thing') !== undefined;
+    const isThingsList = symbols.getBaseTypeDistance(listType.name, 'things') !== undefined;
+    if (!isThingList && !isThingsList) {
         return undefined;
     }
     const rawFieldName = source.slice(range.start, range.end);
@@ -6783,9 +6785,18 @@ function resolveListSpecialField(source, listType, range, symbols, caller) {
     const elementRange = elementName
         ? trimRange(source, range.start + elementNameStart, range.start + elementNameStart + elementName.length)
         : range;
-    const elementSymbol = elementName
-        ? symbols.lookup(elementName)
-        : symbols.lookup(listType.name);
+    const listElementField = !elementName && !isThingList
+        ? findStructureField(listType.name, accessWord, symbols)
+        : undefined;
+    const elementTypeName = elementName ??
+        (isThingList
+            ? symbols.lookup(listType.name)?.name
+            : listElementField?.kind === 'named'
+                ? listElementField.type.name
+                : undefined);
+    const elementSymbol = elementTypeName
+        ? symbols.lookup(elementTypeName)
+        : undefined;
     if (!elementSymbol) {
         return undefined;
     }

@@ -4442,6 +4442,76 @@ test('resolves a bare list last field before accessing an item field', () => {
   assert.ok(fieldNames?.includes('row#'));
 });
 
+test('resolves a list last selector before nested abbreviated fields', () => {
+  const parsed = parseTypeDeclarations([
+    'A byte is a record.',
+    'A pointer is a pointer to a byte.',
+    'A thing record is a record.',
+    'A thing is a pointer to a thing record.',
+    'A byte pointer is a pointer to a byte.',
+    'A string is a record with a byte pointer called first byte pointer and a byte pointer called last byte pointer.',
+    'A color is a record.',
+    'A quora is a thing with a string and a color.',
+    'A terminal is a thing with some quoras.',
+    'To remove the last byte from a string:',
+    '  Exit.',
+    'To test given a terminal:',
+    "  Remove the last byte from the terminal's quoras' last's string.",
+    "  Remove the last byte from the terminal's quoras' last quora's string."
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test given'
+  );
+  const call = caller?.calls[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(caller?.calls.length, 2);
+  for (const resolvedCall of caller?.calls ?? []) {
+    assert.equal(
+      resolvedCall.target?.name.normalizedName,
+      'remove the last byte from'
+    );
+    assert.deepEqual(
+      resolvedCall.fieldAccesses?.map(access =>
+        access.target.name?.normalizedName
+      ),
+      ['quoras', 'string']
+    );
+  }
+  assert.deepEqual(
+    caller?.listSpecialFieldAccesses.map(access => access.kind),
+    ['last', 'last']
+  );
+});
+
+test('resolves abbreviated last access on a list derived from things', () => {
+  const parsed = parseTypeDeclarations([
+    'A string is a record.',
+    'A pointer is a pointer to a record.',
+    'A thing record is a record with a string.',
+    'A thing is a pointer to a thing record.',
+    'Some things has a first thing and a last thing.',
+    'To consume a string:',
+    '  Exit.',
+    'To test given some things:',
+    "  Consume the things' last's string."
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test given'
+  );
+  const call = caller?.calls[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(call?.target?.name.normalizedName, 'consume');
+  assert.deepEqual(
+    caller?.listSpecialFieldAccesses.map(access => access.kind),
+    ['last']
+  );
+  assert.ok(call?.fieldAccesses.some(access =>
+    access.target.name?.normalizedName === 'string'
+  ));
+});
+
 test.skip('projects explicit and implicit local declarations from assignments', () => {
   const source = [
     'An byte is an byte.',

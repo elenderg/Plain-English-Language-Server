@@ -11289,6 +11289,16 @@ function resolveStructureFieldAccessCore(
       }
       visitedPointerTypes.add(normalizedTypeName);
 
+      listElementType = resolveListSpecialField(
+        source,
+        lookupType,
+        fieldRange,
+        symbols,
+        caller
+      );
+      if (listElementType) {
+        break;
+      }
       const directField = findStructureField(
         lookupType.name,
         fieldName,
@@ -11319,16 +11329,6 @@ function resolveStructureFieldAccessCore(
         index === 0 ? globalVariable : undefined
       );
       if (computedField) {
-        break;
-      }
-      listElementType = resolveListSpecialField(
-        source,
-        lookupType,
-        fieldRange,
-        symbols,
-        caller
-      );
-      if (listElementType) {
         break;
       }
 
@@ -11415,7 +11415,11 @@ function resolveListSpecialField(
   symbols: TypeSymbolTable,
   caller: RoutineDeclaration
 ): TypeReference | undefined {
-  if (symbols.getBaseTypeDistance(listType.name, 'thing') === undefined) {
+  const isThingList =
+    symbols.getBaseTypeDistance(listType.name, 'thing') !== undefined;
+  const isThingsList =
+    symbols.getBaseTypeDistance(listType.name, 'things') !== undefined;
+  if (!isThingList && !isThingsList) {
     return undefined;
   }
 
@@ -11444,9 +11448,18 @@ function resolveListSpecialField(
       range.start + elementNameStart + elementName.length
     )
     : range;
-  const elementSymbol = elementName
-    ? symbols.lookup(elementName)
-    : symbols.lookup(listType.name);
+  const listElementField = !elementName && !isThingList
+    ? findStructureField(listType.name, accessWord, symbols)
+    : undefined;
+  const elementTypeName = elementName ??
+    (isThingList
+      ? symbols.lookup(listType.name)?.name
+      : listElementField?.kind === 'named'
+        ? listElementField.type.name
+        : undefined);
+  const elementSymbol = elementTypeName
+    ? symbols.lookup(elementTypeName)
+    : undefined;
   if (!elementSymbol) {
     return undefined;
   }
