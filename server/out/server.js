@@ -18504,7 +18504,24 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
       lookupType = pointedType;
     }
     if (field?.name && nestedFields.length > 0 && normalizeTypeName(field.name.name) !== fieldName) {
-      nestedFields = [];
+      const fieldType = field.kind === "named" ? field.type : field.elementType;
+      const fieldDistance = expectedTypeName ? getRoutineArgumentTypeDistance(
+        fieldType,
+        expectedTypeName,
+        symbols
+      ) : void 0;
+      const nestedFieldDistance = expectedTypeName ? Math.min(...nestedFields.map(
+        (nestedField) => getRoutineArgumentTypeDistance(
+          nestedField.type,
+          expectedTypeName,
+          symbols
+        ) ?? Number.POSITIVE_INFINITY
+      )) : void 0;
+      if (!expectedTypeName || nestedFieldDistance === void 0 || !Number.isFinite(nestedFieldDistance) || fieldDistance !== void 0 && fieldDistance <= nestedFieldDistance) {
+        nestedFields = [];
+      } else {
+        field = void 0;
+      }
     }
     if (index === fieldRanges.length - 1 && nestedFields.length > 1 && expectedTypeName) {
       const compatibleFields = nestedFields.map((field2) => ({

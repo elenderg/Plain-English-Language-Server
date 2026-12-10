@@ -4626,6 +4626,56 @@ test('resolves a nested pair field using the routine parameter type', () => {
   );
 });
 
+test('uses the routine parameter type to choose a full abbreviated field', () => {
+  const parsed = parseTypeDeclarations([
+    'A byte is a record.',
+    'A number is a record with a first byte, a second byte, a third byte and a fourth byte.',
+    'A column# is a number.',
+    'A row# is a number.',
+    'A pair is a record with an x number and a y number.',
+    'A position is a pair with a column# and a row#.',
+    'An anchor is a position.',
+    'A caret is a position.',
+    'A selection is a record with',
+    '  An anchor column#,',
+    '  An anchor row#,',
+    '  An anchor at the anchor column#,',
+    '  A caret column#,',
+    '  A caret row#,',
+    '  A caret at the caret column#.',
+    'A text is a record with a selection.',
+    'A spot is a pair.',
+    'To put a selection into another selection: Exit.',
+    'To get a spot given a position and a text: Exit.',
+    'To check a text:',
+    '  Put the text\'s selection into a selection.',
+    '  Get a spot given the selection\'s anchor and the text.',
+    '  Get a spot given the selection\'s caret and the text.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'check'
+  );
+  const calls = caller?.calls.filter(call =>
+    call.target?.name.normalizedName === 'get'
+  ) ?? [];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(
+    calls.map(call => call.arguments.map(argument => argument.name)),
+    [
+      ['spot', 'the selection\'s anchor', 'the text'],
+      ['spot', 'the selection\'s caret', 'the text']
+    ]
+  );
+  assert.ok(calls[0].fieldAccesses?.some(access =>
+    access.target.name?.normalizedName === 'anchor at the anchor column#'
+  ));
+  assert.ok(calls[1].fieldAccesses?.some(access =>
+    access.target.name?.normalizedName === 'caret at the caret column#'
+  ));
+});
+
 test('resolves a list last selector before nested abbreviated fields', () => {
   const parsed = parseTypeDeclarations([
     'A byte is a record.',

@@ -11391,7 +11391,38 @@ function resolveStructureFieldAccessCore(
       nestedFields.length > 0 &&
       normalizeTypeName(field.name.name) !== fieldName
     ) {
-      nestedFields = [];
+      const fieldType = field.kind === 'named'
+        ? field.type
+        : field.elementType;
+      const fieldDistance = expectedTypeName
+        ? getRoutineArgumentTypeDistance(
+          fieldType,
+          expectedTypeName,
+          symbols
+        )
+        : undefined;
+      const nestedFieldDistance = expectedTypeName
+        ? Math.min(...nestedFields.map(nestedField =>
+          getRoutineArgumentTypeDistance(
+            nestedField.type,
+            expectedTypeName,
+            symbols
+          ) ?? Number.POSITIVE_INFINITY
+        ))
+        : undefined;
+      if (
+        !expectedTypeName ||
+        nestedFieldDistance === undefined ||
+        !Number.isFinite(nestedFieldDistance) ||
+        (
+          fieldDistance !== undefined &&
+          fieldDistance <= nestedFieldDistance
+        )
+      ) {
+        nestedFields = [];
+      } else {
+        field = undefined;
+      }
     }
     if (
       index === fieldRanges.length - 1 &&
