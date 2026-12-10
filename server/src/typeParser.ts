@@ -5034,7 +5034,9 @@ function resolveBooleanConditionCore(
     const suffix = trimRange(conditionSource, nameEnd, argumentsEnd);
     if (parameters.length === 0) {
       if (
-        normalizeTypeName(conditionSource.slice(prefix.start, prefix.end)) === 'algo' &&
+        ['something', 'there'].includes(
+          normalizeTypeName(conditionSource.slice(prefix.start, prefix.end))
+        ) &&
         suffix.start === suffix.end
       ) {
         matches.push({

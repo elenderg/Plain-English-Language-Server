@@ -486,6 +486,26 @@ test('resolves a negative contracted condition against its positive boolean func
   assert.equal(condition?.predicateCall?.arguments[0].normalizedName, 'the choice');
 });
 
+test('resolves positive and negative existential conditions without parameters', () => {
+  const parsed = parseTypeDeclarations([
+    'A text is a record.',
+    'To decide if there is text on the windows clipboard:',
+    '  Say yes.',
+    'To handle paste given a text:',
+    '  If there is text on the windows clipboard, exit.',
+    '  If there is not text on the windows clipboard, exit.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'handle paste given'
+  );
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(caller?.conditionals.length, 2);
+  assert.ok(caller?.conditionals.every(condition =>
+    condition.target?.name.normalizedName === 'is text on the windows clipboard'
+  ));
+});
+
 test('rejects the cross-file call with incompatible sibling scalar types', () => {
   const typeSource = [
     'An pointer is an record with 4 bytes.',
