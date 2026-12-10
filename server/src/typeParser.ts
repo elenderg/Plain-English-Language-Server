@@ -6126,18 +6126,12 @@ function validateRoutineAddressStatement(
   const computedFieldAccesses: RoutineComputedFieldAccess[] = [];
   let searchStart = typeArticle.end;
   while (searchStart < statement.end) {
-    const preposition = findWord(source, searchStart, statement.end, 'para');
+    const preposition = findWord(source, searchStart, statement.end, 'to');
     if (!preposition) {
       break;
     }
-    const routineArticle = readWord(source, preposition.end, statement.end);
-    const routineWord = routineArticle
-      ? readWord(source, routineArticle.end, statement.end)
-      : undefined;
-    if (
-      routineArticle?.value.toLowerCase() === 'a' &&
-      routineWord?.value.toLowerCase() === 'routine'
-    ) {
+    const routineWord = readWord(source, preposition.end, statement.end);
+    if (routineWord?.value.toLowerCase() === 'routine') {
       const candidateRange = trimRange(source, typeArticle.end, preposition.start);
       const candidateType = symbols.lookup(source.slice(candidateRange.start, candidateRange.end))
         ? createTypeReference(source, candidateRange)

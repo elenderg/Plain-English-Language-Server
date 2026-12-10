@@ -659,6 +659,26 @@ test('resolves pointer fields through contracted local variable owners', () => {
   ));
 });
 
+test('points a generic pointer to a compatible routine', () => {
+  const parsed = parseTypeDeclarations([
+    'A pointer is a record.',
+    'A process is a record.',
+    'A process pointer is a pointer to a process.',
+    'To compatibly wait for a process pointer:',
+    '  Exit.',
+    'To start:',
+    '  Point a pointer to routine wait for a process pointer.'
+  ].join('\n'));
+  const start = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'start'
+  );
+  const call = start?.calls[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(call?.target?.name.normalizedName, 'wait for');
+  assert.equal(call?.addressType?.normalizedName, 'pointer');
+});
+
 test('preserves the full symbol catalog for large comment-free documents', () => {
   const alphabeticName = index => {
     let name = '';
