@@ -11387,6 +11387,13 @@ function resolveStructureFieldAccessCore(
       lookupType = pointedType;
     }
     if (
+      field?.name &&
+      nestedFields.length > 0 &&
+      normalizeTypeName(field.name.name) !== fieldName
+    ) {
+      nestedFields = [];
+    }
+    if (
       index === fieldRanges.length - 1 &&
       nestedFields.length > 1 &&
       expectedTypeName

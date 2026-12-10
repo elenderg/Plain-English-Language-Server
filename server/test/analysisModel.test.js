@@ -4514,6 +4514,42 @@ test('resolves a bare list last field before accessing an item field', () => {
   assert.ok(fieldNames?.includes('row#'));
 });
 
+test('prefers an abbreviated direct field over repeated nested field matches', () => {
+  const parsed = parseTypeDeclarations([
+    'A byte is a record.',
+    'A number is a record with a first byte, a second byte, a third byte and a fourth byte.',
+    'A string is a record.',
+    'A date/time is a record with',
+    '  A year number,',
+    '  A month number,',
+    '  A week day number,',
+    '  A day number,',
+    '  An hour number,',
+    '  A minute number,',
+    '  A second number,',
+    '  A millisecond number.',
+    'To zero fill a number given a number called count and append it to a string:',
+    '  Exit.',
+    'To put a date/time\'s string into a string:',
+    '  Zero fill the date/time\'s second given 2 and append it to the string.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'put a date/time\'s string'
+  );
+  const call = caller?.calls[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(call?.target?.name.normalizedName, 'zero fill');
+  assert.equal(
+    call?.fieldAccesses[0].target.name?.normalizedName,
+    'second number'
+  );
+  assert.equal(
+    call?.fieldAccesses[0].target.type?.normalizedName,
+    'number'
+  );
+});
+
 test('resolves a list last selector before nested abbreviated fields', () => {
   const parsed = parseTypeDeclarations([
     'A byte is a record.',
