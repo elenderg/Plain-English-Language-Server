@@ -431,6 +431,30 @@ test('does not split conditional statements at semicolons inside strings', () =>
   );
 });
 
+test('resolves a negative contracted condition against its positive boolean function', () => {
+  const parsed = parseTypeDeclarations([
+    'A string is a record.',
+    'A number is a record.',
+    'A box is a record.',
+    'A pointer is a record.',
+    'A thing record is a record.',
+    'A thing is a pointer to a thing record.',
+    'A choice is a thing with a string called name and a box.',
+    'To decide if a pointer can be found:',
+    '  Say yes.',
+    'To test given a choice:',
+    '  If the choice can\'t be found, exit.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test given'
+  );
+  const condition = caller?.conditionals[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(condition?.predicateCall?.target?.name.normalizedName, 'can be found');
+  assert.equal(condition?.predicateCall?.arguments[0].normalizedName, 'the choice');
+});
+
 test('rejects the cross-file call with incompatible sibling scalar types', () => {
   const typeSource = [
     'An pointer is an record with 4 bytes.',

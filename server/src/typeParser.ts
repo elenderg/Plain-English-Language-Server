@@ -1569,30 +1569,30 @@ const routineWordReplacements = new Map([
   ['on', 'at'],
   ['another', 'an other'],
   ['nothing', 'something'],
-  ['isn\'t', 'is not'],
-  ['ain\'t', 'is not'],
-  ['are\'nt', 'is not'],
-  ['wasn\'t', 'is not'],
-  ['weren\'t', 'is not'],
-  ['can\'t', 'can not'],
-  ['cannot', 'can not'],
-  ['couldn\'t', 'can not'],
-  ['didn\'t', 'do not'],
-  ['doesn\'t', 'do not'],
-  ['don\'t', 'do not'],
-  ['hasn\'t', 'has not'],
-  ['haven\'t', 'has not'],
-  ['hadn\'t', 'has not'],
-  ['mustn\'t', 'must not'],
-  ['needn\'t', 'need not'],
-  ['shouldn\'t', 'should not'],  
-  ['won\'t', 'will not'],
-  ['wouldn\'t', 'will not'],
-  ['daren\'t', 'dare not'],
-  ['mayn\'t', 'may not'],
-  ['mightn\'t', 'may not'],
-  ['oughtn\'t', 'ought not'],
-  ['shan\'t', 'shall not']
+  ['isn\'t', 'is'],
+  ['ain\'t', 'is'],
+  ['are\'nt', 'is'],
+  ['wasn\'t', 'is'],
+  ['weren\'t', 'is'],
+  ['can\'t', 'can'],
+  ['cannot', 'can'],
+  ['couldn\'t', 'can'],
+  ['didn\'t', 'do'],
+  ['doesn\'t', 'do'],
+  ['don\'t', 'do'],
+  ['hasn\'t', 'has'],
+  ['haven\'t', 'has'],
+  ['hadn\'t', 'has'],
+  ['mustn\'t', 'must'],
+  ['needn\'t', 'need'],
+  ['shouldn\'t', 'should'],  
+  ['won\'t', 'will'],
+  ['wouldn\'t', 'will'],
+  ['daren\'t', 'dare'],
+  ['mayn\'t', 'may'],
+  ['mightn\'t', 'may'],
+  ['oughtn\'t', 'ought'],
+  ['shan\'t', 'shall']
 ]);
 const routineContractions = new Map([
   ['isn\'t', 'is not'],
@@ -4922,7 +4922,7 @@ function resolveBooleanConditionCore(
     };
   }
 
-  const conditionSource = maskWordInRange(source, condition, 'not');
+  const conditionSource = maskBooleanConditionNegation(source, condition);
   const conditionName = normalizeRoutineName(
     conditionSource.slice(condition.start, condition.end)
   );
@@ -5286,6 +5286,31 @@ function maskWordInRange(
     }
   }
   return source.slice(0, range.start) + characters.join('') + source.slice(range.end);
+}
+
+function maskBooleanConditionNegation(
+  source: string,
+  range: SourceRange
+): string {
+  const maskedSource = maskWordInRange(source, range, 'not');
+  const rangeText = maskedSource.slice(range.start, range.end);
+  const characters = rangeText.split('');
+  const contractions = /[\p{L}]+(?:'[\p{L}]+)?/gu;
+  let match: RegExpExecArray | null;
+  while ((match = contractions.exec(rangeText))) {
+    const expansion = routineContractions.get(match[0].toLowerCase());
+    if (!expansion?.endsWith(' not')) {
+      continue;
+    }
+
+    const positiveForm = expansion.slice(0, -4);
+    for (let index = 0; index < match[0].length; index++) {
+      characters[match.index + index] = positiveForm[index] ?? ' ';
+    }
+  }
+  return source.slice(0, range.start) +
+    characters.join('') +
+    source.slice(range.end);
 }
 
 function parseRoutineAssignment(
