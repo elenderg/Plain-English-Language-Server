@@ -12481,6 +12481,20 @@ function resolveRoutineExpressionTypeCore(
       if (node.operator === 'times') {
         const leftSymbol = symbols.lookup(leftType.name);
         const rightSymbol = symbols.lookup(rightType.name);
+        if (
+          leftSymbol?.isScalar &&
+          rightBase === 'number' &&
+          !rightSymbol?.isScalar
+        ) {
+          return leftType;
+        }
+        if (
+          rightSymbol?.isScalar &&
+          leftBase === 'number' &&
+          !leftSymbol?.isScalar
+        ) {
+          return rightType;
+        }
         if (leftSymbol?.isScalar && rightBase === 'fraction') {
           return leftType;
         }

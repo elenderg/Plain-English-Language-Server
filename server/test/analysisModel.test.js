@@ -3127,6 +3127,45 @@ test('preserves the shared scalar scale through multiplication and division', ()
   );
 });
 
+test('preserves a scalar type when multiplied by a unitless number', () => {
+  const source = [
+    'A byte is a record.',
+    'A number is a record with a first byte, a second byte, a third byte and a fourth byte.',
+    'A twip is a number.',
+    'A coord is some twips.',
+    'A rise is a number.',
+    'A run is a number.',
+    'A pair is a record with an x number and a y number.',
+    'A spot is a pair with an x coord and a y coord.',
+    'A line is a record with an end spot.',
+    'To add a number to another number: Exit.',
+    'To test given a run and a rise and some numbers called twips and a line:',
+    '  Add the run times the twips divided by 10000 to the line\'s end\'s x.',
+    '  Add the rise times the twips divided by 10000 to the line\'s end\'s y.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test given'
+  );
+  const calls = caller?.calls ?? [];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(calls.length, 2);
+  assert.ok(calls.every(call =>
+    call.target?.name.normalizedName === 'add'
+  ));
+  assert.deepEqual(
+    calls.map(call => call.arguments.map(argument => argument.name)),
+    [[
+      'the run times the twips divided by 10000',
+      'the line\'s end\'s x'
+    ], [
+      'the rise times the twips divided by 10000',
+      'the line\'s end\'s y'
+    ]]
+  );
+});
+
 test('matches trailing suffixes from alternate routine headers', () => {
   const source = [
     'An pointer is an record.',
