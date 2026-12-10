@@ -6275,6 +6275,11 @@ function resolveRoutineArgumentTypeCore(source, argument, caller, globalVariable
     if (scalarLiteralType) {
         return scalarLiteralType;
     }
+    const booleanLiteral = normalizeTypeName(source.slice(argument.start, argument.end));
+    if ((booleanLiteral === 'yes' || booleanLiteral === 'no') &&
+        symbols.lookup('flag')) {
+        return createSyntheticTypeReference('flag', argument);
+    }
     const literal = parseGlobalVariableLiteral(source, argument);
     if (literal) {
         if (literal.kind === 'null') {

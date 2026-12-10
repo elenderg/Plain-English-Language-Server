@@ -2285,6 +2285,33 @@ test('resolves nothing as something in parameterized boolean conditions', () => 
   );
 });
 
+test('resolves yes and no as flag literals in boolean conditions', () => {
+  const source = [
+    'A flag has 4 bytes.',
+    'To decide if a flag is another flag:',
+    '  Say yes.',
+    'To invert a flag:',
+    '  If the flag is yes, put no into the flag; exit.',
+    '  Put yes into the flag.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const predicate = parsed.routines.find(routine =>
+    routine.isBooleanFunction
+  );
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'invert'
+  );
+  const conditional = caller?.conditionals[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(conditional?.target, predicate);
+  assert.deepEqual(
+    conditional?.conditionArguments.map(argument => argument.name),
+    ['the flag', 'yes']
+  );
+  assert.equal(caller?.assignments.length, 2);
+});
+
 test('resolves boolean conditions with the trailing routine-name suffix', () => {
   const parsed = parseTypeDeclarations([
     'An type is an record.',
