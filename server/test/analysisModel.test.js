@@ -2947,8 +2947,8 @@ test('keeps contracted division by computed fields inside routine arguments', ()
     'To put a text box\'s grid into an grid: Exit.',
     'To put an pair into an other pair: Exit.',
     'To atualize an text box:',
-    '  Put the text box\'s origin dividided by the text box\'s grid into an pair.',
-    '  Put the text box\'s origin dividided by the text box\'s grid into an pair.'
+    '  Put the text box\'s origin divided by the text box\'s grid into a pair.',
+    '  Put the text box\'s origin divided by the text box\'s grid into a pair.'
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine => routine.name.name === 'atualize');
@@ -2960,11 +2960,11 @@ test('keeps contracted division by computed fields inside routine arguments', ()
     calls.map(call => call.arguments.map(argument => argument.name)),
     [
       [
-        'the text box\'s origin dividided by the text box\'s grid',
+        'the text box\'s origin divided by the text box\'s grid',
         'pair'
       ],
       [
-        'the text box\'s origin dividided by the text box\'s grid',
+        'the text box\'s origin divided by the text box\'s grid',
         'pair'
       ]
     ]

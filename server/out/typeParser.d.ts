@@ -75,7 +75,7 @@ export interface PreservedRoutineParameter {
     scope?: number;
     range: SourceRange;
 }
-export type ExpressionOperator = 'plus' | 'minus' | 'times' | 'dividided by' | 'then' | '/';
+export type ExpressionOperator = 'plus' | 'minus' | 'times' | 'divided by' | 'then' | '/';
 export interface RoutineExpressionOperand {
     kind: 'operand';
     text: string;

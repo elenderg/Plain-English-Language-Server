@@ -102,7 +102,7 @@ export type ExpressionOperator =
   | 'plus'
   | 'minus'
   | 'times'
-  | 'dividided by'
+  | 'divided by'
   | 'then'
   | '/';
 
@@ -5395,7 +5395,7 @@ function parseRoutineExpressionCore(
       continue;
     }
     const word = match[0].toLowerCase();
-    if (!['plus', 'minus', 'times', 'dividided', 'then'].includes(word)) {
+    if (!['plus', 'minus', 'times', 'divided', 'then'].includes(word)) {
       continue;
     }
     const wordEnd = match.index + match[0].length;
@@ -5405,7 +5405,7 @@ function parseRoutineExpressionCore(
       continue;
     }
 
-    if (word === 'dividided') {
+    if (word === 'divided' || word === 'divided') {
       const nextWord = readWord(source, wordEnd, range.end);
       const nextWordValue = nextWord?.value.toLowerCase();
       const contraction = nextWordValue
@@ -5423,7 +5423,7 @@ function parseRoutineExpressionCore(
         continue;
       }
       operators.push({
-        operator: 'dividided by',
+        operator: 'divided by',
         range: { start: match.index, end: nextWord.end },
         implicitDefiniteArticle
       });
@@ -8695,7 +8695,7 @@ function findScalarRoutineLiteral(
         'plus',
         'minus',
         'times',
-        'dividided by',
+        'divided by',
         'then'
       ].includes(normalizeTypeName(typeMatch[0])) &&
       parseRoutineExpression(source, { start, end }, [])?.kind === 'binary'
@@ -10084,7 +10084,7 @@ function splitRoutineArgumentsCore(
     }
     if (
       separatedByWhitespace &&
-      previousWord === 'dividided' &&
+      previousWord === 'divided' &&
       (word === 'by' || getRoutineContractionFirstWord(word) === 'by')
     ) {
       previousWord = word;
@@ -12149,7 +12149,7 @@ function resolveRoutineExpressionTypeCore(
       'plus',
       'minus',
       'times',
-      'dividided by',
+      'divided by',
       'then',
       '/'
     ].includes(node.operator)) {
@@ -12186,7 +12186,7 @@ function resolveRoutineExpressionTypeCore(
     }
 
     if (
-      ['plus', 'minus', 'times', 'dividided by'].includes(node.operator)
+      ['plus', 'minus', 'times', 'divided by'].includes(node.operator)
     ) {
       const leftIsPointer =
         getPointerTypeDistance(leftType.name, symbols) !== undefined;
@@ -12260,7 +12260,7 @@ function resolveRoutineExpressionTypeCore(
     }
 
     if (
-      node.operator === 'dividided by' &&
+      node.operator === 'divided by' &&
       leftBase !== 'fraction' &&
       rightBase !== 'fraction' &&
       symbols.lookup(leftType.name)?.isScalar &&
@@ -12273,7 +12273,7 @@ function resolveRoutineExpressionTypeCore(
       return undefined;
     }
 
-    const resultBase = node.operator === 'dividided by' ||
+    const resultBase = node.operator === 'divided by' ||
       leftBase === 'fraction' || rightBase === 'fraction'
       ? 'fraction'
       : leftBase === 'number' || rightBase === 'number'
