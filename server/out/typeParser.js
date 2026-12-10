@@ -3692,16 +3692,12 @@ function validateRoutineAddressStatement(source, statement, caller, routines, gl
     const computedFieldAccesses = [];
     let searchStart = typeArticle.end;
     while (searchStart < statement.end) {
-        const preposition = findWord(source, searchStart, statement.end, 'para');
+        const preposition = findWord(source, searchStart, statement.end, 'to');
         if (!preposition) {
             break;
         }
-        const routineArticle = readWord(source, preposition.end, statement.end);
-        const routineWord = routineArticle
-            ? readWord(source, routineArticle.end, statement.end)
-            : undefined;
-        if (routineArticle?.value.toLowerCase() === 'a' &&
-            routineWord?.value.toLowerCase() === 'routine') {
+        const routineWord = readWord(source, preposition.end, statement.end);
+        if (routineWord?.value.toLowerCase() === 'routine') {
             const candidateRange = trimRange(source, typeArticle.end, preposition.start);
             const candidateType = symbols.lookup(source.slice(candidateRange.start, candidateRange.end))
                 ? createTypeReference(source, candidateRange)
@@ -4915,9 +4911,25 @@ function hasArticleBeforeScalarLiteral(source, range) {
     return result;
 }
 function hasArticleBeforeScalarLiteralCore(source, range) {
-    const words = [...source.slice(range.start, range.end).matchAll(/[\p{L}]+|[+-]?\d+/gu)];
+    const quotedRanges = findQuotedRanges(source, range);
+    let quotedRangeIndex = 0;
+    const words = [];
+    for (const word of source.slice(range.start, range.end).matchAll(/[\p{L}]+|[+-]?\d+/gu)) {
+        const wordStart = range.start + (word.index ?? 0);
+        while (quotedRangeIndex < quotedRanges.length &&
+            quotedRanges[quotedRangeIndex].end <= wordStart) {
+            quotedRangeIndex++;
+        }
+        const quotedRange = quotedRanges[quotedRangeIndex];
+        if (quotedRange &&
+            wordStart >= quotedRange.start &&
+            wordStart < quotedRange.end) {
+            continue;
+        }
+        words.push(word[0]);
+    }
     return words.some((word, index) => indefiniteArticles.has(word[0].toLowerCase()) &&
-        /^\s*[+-]?\d/u.test(words[index + 1]?.[0] ?? ''));
+        /^\s*[+-]?\d/u.test(words[index + 1] ?? ''));
 }
 function splitRoutineArgumentsUsingParameterSeparators(source, range, parameters, routine) {
     if (!activeRoutineResolutionProfileCounters) {
