@@ -4231,6 +4231,40 @@ test('projects special list fields as typed field accesses and type references',
   }
 });
 
+test('resolves a bare list last field before accessing an item field', () => {
+  const parsed = parseTypeDeclarations([
+    'A number is a record.',
+    'A count is a number.',
+    'A string is a record.',
+    'A pointer is a record.',
+    'A thing record is a record.',
+    'A thing is a pointer to a thing record.',
+    'A row# is a number.',
+    'A row is a thing with a row# and a string.',
+    'A text is a thing with some rows.',
+    'To put a number into another number:',
+    '  Exit.',
+    'To check a text:',
+    '  Put the text\'s rows\' last\'s row# into a count.'
+  ].join('\n'));
+  const getter = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'check'
+  );
+  const call = getter?.calls[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(call?.target?.name.normalizedName, 'put');
+  assert.deepEqual(
+    getter?.listSpecialFieldAccesses.map(access => access.kind),
+    ['last']
+  );
+  const fieldNames = call?.fieldAccesses.map(
+    access => access.target.name?.normalizedName
+  );
+  assert.ok(fieldNames?.includes('rows'));
+  assert.ok(fieldNames?.includes('row#'));
+});
+
 test.skip('projects explicit and implicit local declarations from assignments', () => {
   const source = [
     'An byte is an byte.',

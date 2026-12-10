@@ -6666,7 +6666,7 @@ function resolveListSpecialField(source, listType, range, symbols, caller) {
         return undefined;
     }
     const rawFieldName = source.slice(range.start, range.end);
-    const prefixForm = /^(first|last|next|previous)\s+(.+)$/iu.exec(rawFieldName);
+    const prefixForm = /^(first|last|next|previous)(?:\s+(.+))?$/iu.exec(rawFieldName);
     if (!prefixForm) {
         return undefined;
     }
@@ -6679,9 +6679,15 @@ function resolveListSpecialField(source, listType, range, symbols, caller) {
             : accessWord === 'next'
                 ? 'next'
                 : 'previous';
-    const elementNameStart = rawFieldName.indexOf(elementName);
-    const elementRange = trimRange(source, range.start + elementNameStart, range.start + elementNameStart + elementName.length);
-    const elementSymbol = symbols.lookup(elementName);
+    const elementNameStart = elementName
+        ? rawFieldName.indexOf(elementName)
+        : 0;
+    const elementRange = elementName
+        ? trimRange(source, range.start + elementNameStart, range.start + elementNameStart + elementName.length)
+        : range;
+    const elementSymbol = elementName
+        ? symbols.lookup(elementName)
+        : symbols.lookup(listType.name);
     if (!elementSymbol) {
         return undefined;
     }
