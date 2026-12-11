@@ -6597,6 +6597,29 @@ test('resolves string concatenation with the converted structure field', () => {
   ));
 });
 
+test('keeps string concatenation together in a multi-parameter routine call', () => {
+  const source = [
+    'A byte is a record.',
+    'A pointer is a record with 4 bytes.',
+    'A byte pointer is a pointer to a byte.',
+    'A string is a record with a first byte pointer and a last byte pointer.',
+    'A locus is a byte pointer.',
+    'A parameter is a record with a string called name and a locus.',
+    'To abort with a string and a byte pointer:',
+    '  Exit.',
+    'To compile a parameter:',
+    '  Abort with "Dude, you already have a parameter called \'" then the parameter\'s name then "\'." and the parameter\'s locus.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const call = parsed.routines[1].calls[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(call.target, parsed.routines[0]);
+  assert.equal(call.arguments.length, 2);
+  assert.match(call.arguments[0].name, / then /u);
+  assert.equal(call.arguments[1].name, "the parameter's locus");
+});
+
 test('resolves unary negative expressions in every routine argument position', () => {
   const source = [
     'An number is an record.',

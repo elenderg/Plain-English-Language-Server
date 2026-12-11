@@ -6179,6 +6179,7 @@ function splitRoutineArgumentsCore(source, range) {
         }
         const isArgumentSeparator = reservedIdentifierWords.has(word);
         if (!isArgumentSeparator ||
+            word === 'then' ||
             isWordCharacter(match.index > range.start ? source[match.index - 1] : '') ||
             isWordCharacter(wordEnd < range.end ? source[wordEnd] : '') &&
                 separatedByWhitespace &&
@@ -7696,10 +7697,23 @@ function parseLocalVariableDeclarationUncached(source, argumentsRange, symbols, 
         ? argumentsRange.start + castMatch.index
         : argumentsRange.end;
     const articles = /\p{L}+/gu;
+    const quotedRanges = findQuotedRanges(source, argumentsRange);
+    let quotedRangeIndex = 0;
     articles.lastIndex = argumentsRange.start;
     let articleMatch;
     let localVariable;
     while ((articleMatch = articles.exec(source)) && articleMatch.index < declarationEnd) {
+        while (quotedRangeIndex < quotedRanges.length &&
+            quotedRanges[quotedRangeIndex].end <= articleMatch.index) {
+            quotedRangeIndex++;
+        }
+        const quotedRange = quotedRanges[quotedRangeIndex];
+        if (quotedRange &&
+            articleMatch.index >= quotedRange.start &&
+            articleMatch.index < quotedRange.end) {
+            articles.lastIndex = quotedRange.end;
+            continue;
+        }
         const article = articleMatch[0].toLowerCase();
         if (!(allowDeContractedArticle
             ? isIndefiniteArticleOrDeContraction(article)
