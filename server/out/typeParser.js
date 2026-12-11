@@ -1674,24 +1674,25 @@ function findDeclarationStart(source, start, end) {
         }
         if (articleStart < end && !/\s/u.test(source[articleStart])) {
             const article = readWord(source, articleStart, end);
-            let isIndentedTypeDeclaration = false;
+            let isIndentedDeclaration = false;
             if (article &&
                 articleStart > lineStart &&
-                indefiniteArticles.has(article.value.toLowerCase())) {
+                (indefiniteArticles.has(article.value.toLowerCase()) ||
+                    definiteArticles.has(article.value.toLowerCase()))) {
                 let lineEnd = article.end;
                 while (lineEnd < end &&
                     source[lineEnd] !== '\n' &&
                     source[lineEnd] !== '\r') {
                     lineEnd++;
                 }
-                isIndentedTypeDeclaration =
+                isIndentedDeclaration =
                     findOperator(source, article.end, lineEnd) !== undefined;
             }
             if (article &&
                 (articleStart === lineStart &&
                     (indefiniteArticles.has(article.value.toLowerCase()) ||
                         definiteArticles.has(article.value.toLowerCase())) ||
-                    isIndentedTypeDeclaration)) {
+                    isIndentedDeclaration)) {
                 return articleStart;
             }
         }

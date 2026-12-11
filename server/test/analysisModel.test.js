@@ -190,6 +190,41 @@ test('parses has as shorthand for global record variables', () => {
   ));
 });
 
+test('parses indented global record declarations and resolves their fields', () => {
+  for (const indentation of ['', ' ', '  ']) {
+    const source = [
+      `${indentation}A flag is a record.`,
+      `${indentation}The compiler has`,
+      '  A flag called abort flag.',
+      'To decide if a flag is another flag:',
+      '  Say yes.',
+      'To decide if a flag is set:',
+      '  If the flag is yes, say yes.',
+      '  Say no.',
+      'To test:',
+      "  If the compiler's abort flag is set, exit.",
+      '  Exit.'
+    ].join('\n');
+    const parsed = parseTypeDeclarations(source);
+    const compiler = parsed.globalVariables.find(variable =>
+      variable.name.normalizedName === 'compiler'
+    );
+    const caller = parsed.routines.find(routine =>
+      routine.name.normalizedName === 'test'
+    );
+
+    assert.deepEqual(parsed.diagnostics, []);
+    assert.ok(parsed.declarations.some(declaration =>
+      declaration.name.normalizedName === 'flag'
+    ));
+    assert.equal(compiler?.fields?.[0]?.name?.name, 'abort flag');
+    assert.equal(caller?.conditionals[0]?.target?.name.normalizedName, 'is set');
+    assert.ok(caller?.conditionals[0]?.predicateCall?.fieldAccesses?.some(access =>
+      access.target.name.normalizedName === 'abort flag'
+    ));
+  }
+});
+
 test('expands another into an other in implicit record field names', () => {
   const source = [
     'A fraction is a record.',
