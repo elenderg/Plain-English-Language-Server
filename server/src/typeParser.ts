@@ -4947,7 +4947,11 @@ function resolveBooleanConditionCore(
     };
   }
 
-  const conditionSource = maskBooleanConditionNegation(source, condition);
+  const conditionSource = maskBooleanConditionNegation(
+    source,
+    condition,
+    routines
+  );
   const conditionName = normalizeRoutineName(
     conditionSource.slice(condition.start, condition.end)
   );
@@ -5317,14 +5321,58 @@ function maskWordInRange(
 
 function maskBooleanConditionNegation(
   source: string,
-  range: SourceRange
+  range: SourceRange,
+  routines: RoutineDeclaration[]
 ): string {
-  const maskedSource = maskWordInRange(source, range, 'not');
-  const rangeText = maskedSource.slice(range.start, range.end);
+  const rangeText = source.slice(range.start, range.end);
   const characters = rangeText.split('');
+  const words = /\p{L}+/gu;
+  let previousWord: string | undefined;
+  let previousWordEnd = 0;
+  let wordMatch: RegExpExecArray | null;
+  while ((wordMatch = words.exec(rangeText))) {
+    if (
+      wordMatch[0].toLowerCase() === 'not' &&
+      previousWord &&
+      !articles.has(previousWord) &&
+      rangeText.slice(previousWordEnd, wordMatch.index).trim() === ''
+    ) {
+      const candidateCharacters = [...characters];
+      for (let index = wordMatch.index; index < words.lastIndex; index++) {
+        candidateCharacters[index] = ' ';
+      }
+      const candidateSource = source.slice(0, range.start) +
+        candidateCharacters.join('') +
+        source.slice(range.end);
+      const wordRange = {
+        start: range.start + wordMatch.index,
+        end: range.start + words.lastIndex
+      };
+      const belongsToBooleanPredicate = findRoutineNameMatches(
+        candidateSource,
+        range,
+        routines,
+        true
+      ).some(match =>
+        match.routine.isBooleanFunction &&
+        match.nameStart < wordRange.start &&
+        match.nameEnd > wordRange.end
+      );
+      if (belongsToBooleanPredicate) {
+        for (let index = wordMatch.index; index < words.lastIndex; index++) {
+          characters[index] = ' ';
+        }
+      }
+    }
+    previousWord = wordMatch[0].toLowerCase();
+    previousWordEnd = wordMatch.index + wordMatch[0].length;
+  }
+
+  const maskedRangeText = characters.join('');
+  const maskedCharacters = maskedRangeText.split('');
   const contractions = /[\p{L}]+(?:'[\p{L}]+)?/gu;
   let match: RegExpExecArray | null;
-  while ((match = contractions.exec(rangeText))) {
+  while ((match = contractions.exec(maskedRangeText))) {
     const expansion = routineContractions.get(match[0].toLowerCase());
     if (!expansion?.endsWith(' not')) {
       continue;
@@ -5332,11 +5380,11 @@ function maskBooleanConditionNegation(
 
     const positiveForm = expansion.slice(0, -4);
     for (let index = 0; index < match[0].length; index++) {
-      characters[match.index + index] = positiveForm[index] ?? ' ';
+      maskedCharacters[match.index + index] = positiveForm[index] ?? ' ';
     }
   }
   return source.slice(0, range.start) +
-    characters.join('') +
+    maskedCharacters.join('') +
     source.slice(range.end);
 }
 

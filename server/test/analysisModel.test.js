@@ -2577,6 +2577,37 @@ test('resolves boolean condition contractions as parameter separators', () => {
   );
 });
 
+test('preserves not in definite-article variable names while masking predicate negation', () => {
+  const parsed = parseTypeDeclarations([
+    'A number is a record.',
+    'A tag is a number.',
+    'The not tag is a tag equal to 16.',
+    'A fragment is a record with a tag.',
+    'To decide if a number is another number:',
+    '  Say yes.',
+    'To decide if a tag is defenestrated:',
+    '  Say yes.',
+    'To test a fragment and a tag:',
+    "  If the fragment's tag is the not tag, exit.",
+    '  If the tag is not defenestrated, exit.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test'
+  );
+  const [comparison, negatedPredicate] = caller?.conditionals ?? [];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(comparison?.target?.name.normalizedName, 'is');
+  assert.deepEqual(
+    comparison?.conditionArguments.map(argument => argument.name),
+    ["the fragment's tag", 'the not tag']
+  );
+  assert.equal(
+    negatedPredicate?.target?.name.normalizedName,
+    'is defenestrated'
+  );
+});
+
 test('resolves boolean conditions with a definite-article of-prefix', () => {
   const source = [
     'A text is a record.',
