@@ -1653,25 +1653,23 @@ const pluralArticles = new Set([
   // 'those',  
 ]);
 const builtInStatementStarts = new Set([
-
-  //'put', // atribua não é um built-in statement.
-
+  //'put', // put is not a built-in statement.
   'say', 'exit',  'if',
    'loop', 'break', 'repeat'
-  //, 'allocate', 'point', 'point', 'point'
+  //, 'allocate', 'point', 'point', 'point' // those are not needed here
   // 'push', 'privatize' , 'call' , 'Intel',
 
 ]);
 const reservedStatementKeywordDisplayNames = new Map<string, string>([
   ['exit', 'exit'],
   ['privatize', 'privatize'],
-  ['push', 'push'],
+  //['push', 'push'],
   ['call', 'call'],
   ['loop', 'loop'],
   ['break', 'break'],
   ['repeat', 'repeat'],
-  ['allocate', 'allocate'],
-  ['deallocate', 'deallocate'],
+  //['allocate', 'allocate'],
+  //['deallocate', 'deallocate'],
   ['point', 'point'],
 ]);
 const routineNameDelimiters = new Set([
@@ -1683,7 +1681,9 @@ const reservedIdentifierWords = new Set([
   ...routineNameDelimiters,
   ...conjunctions,
   'called', 
-  'to', 'if', 'decide'
+  'to', 
+  //'if', 
+  'decide'
 ]);
 
 const normalizedTypeNameCache = new Map<string, string>();
