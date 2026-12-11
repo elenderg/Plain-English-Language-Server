@@ -2428,6 +2428,32 @@ function processRoutineStatement(source, statement, caller, routines, globalVari
 function processRoutineStatementCore(source, statement, caller, routines, globalVariables, symbols, diagnostics, cacheRoutineArgumentTypes = true) {
     const statementDiagnosticStart = diagnostics.length;
     const statementKeyword = readWord(source, statement.start, statement.end);
+    if (statementKeyword?.value.toLowerCase() === 'employ') {
+        if (activeRoutineResolutionProfileCounters) {
+            activeRoutineResolutionProfileCounters.callAttempts++;
+        }
+        const employedRoutine = trimRange(source, statementKeyword.end, statement.end);
+        const routineNameMatches = {
+            matches: []
+        };
+        const call = resolveRoutineCall(source, employedRoutine, routines, caller, globalVariables, symbols, diagnostics, routineNameMatches, cacheRoutineArgumentTypes);
+        if (call) {
+            if (activeRoutineResolutionProfileCounters) {
+                activeRoutineResolutionProfileCounters.callsResolved++;
+            }
+            caller.calls.push(call);
+            if (call.localVariables) {
+                caller.localVariables.push(...call.localVariables);
+            }
+            return false;
+        }
+        if (activeRoutineResolutionProfileCounters) {
+            activeRoutineResolutionProfileCounters.callsUnresolved++;
+        }
+        diagnostics.length = statementDiagnosticStart;
+        diagnoseUnresolvedRoutineCall(source, employedRoutine, caller, globalVariables, symbols, diagnostics, routines, routineNameMatches.matches);
+        return false;
+    }
     for (const localVariable of parseRoutineStatementLocalVariables(source, statement, symbols, routines)) {
         const existingVariable = findRoutineVariableExact(caller, localVariable.name.normalizedName);
         if (existingVariable &&
