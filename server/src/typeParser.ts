@@ -11282,7 +11282,18 @@ function resolveStructureFieldAccessCore(
     }
 
     const operator = fieldName.match(/^(whereabouts|magnitude|target)\s+(.+)$/u);
-    if (operator) {
+    const exactField = findStructureField(
+      currentType.name,
+      fieldName,
+      symbols
+    );
+    if (
+      operator &&
+      (
+        !exactField?.name ||
+        normalizeTypeName(exactField.name.name) !== fieldName
+      )
+    ) {
       const memberName = normalizeTypeName(operator[2]);
       const member = findStructureField(currentType.name, memberName, symbols);
       if (!member) {

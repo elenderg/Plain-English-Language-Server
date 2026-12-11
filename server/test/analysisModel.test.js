@@ -4363,6 +4363,36 @@ test('projects base types, pointer targets, and explicit scalar factors distinct
   ));
 });
 
+test('resolves target type as a field name in nested possessive access', () => {
+  const parsed = parseTypeDeclarations([
+    'A number is a record.',
+    'A string is a record.',
+    'A pointer is a record.',
+    'A thing record is a record.',
+    'A thing is a pointer to a thing record.',
+    'A type is a thing with a number called length and a type called target type.',
+    'A routine is a record with a string called body string.',
+    'To append a number then a string to another string:',
+    '  Exit.',
+    'To test given a type and a routine:',
+    "  Append the type's target type's length then \".\" to the routine's body string."
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test given'
+  );
+  const call = caller?.calls.find(item =>
+    item.arguments[0]?.name === "the type's target type's length"
+  );
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(call?.target?.name.normalizedName, 'append');
+  const resolvedFields = call?.fieldAccesses.map(access =>
+    access.target.name?.normalizedName
+  ) ?? [];
+  assert.ok(resolvedFields.includes('target type'));
+  assert.ok(resolvedFields.includes('length'));
+});
+
 test('projects inferred global literal initializers for every supported literal kind', () => {
   const source = [
     'The integer is 1.',
