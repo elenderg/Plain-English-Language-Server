@@ -5002,7 +5002,10 @@ function splitRoutineArgumentsUsingParameterSeparatorsCore(source, range, parame
             let matchedSeparator;
             while (wordIndex < words.length) {
                 const word = words[wordIndex++];
-                if (word.index === firstArgumentWord?.start) {
+                const wordEnd = word.index + word[0].length;
+                if (word.index === firstArgumentWord?.start ||
+                    word.index > range.start && source[word.index - 1] === '-' ||
+                    source[wordEnd] === '-') {
                     continue;
                 }
                 if (normalizeRoutineSeparatorWord(word[0]) ===

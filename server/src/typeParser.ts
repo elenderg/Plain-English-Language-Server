@@ -8359,7 +8359,12 @@ function splitRoutineArgumentsUsingParameterSeparatorsCore(
       let matchedSeparator: RegExpExecArray | undefined;
       while (wordIndex < words.length) {
         const word = words[wordIndex++];
-        if (word.index === firstArgumentWord?.start) {
+        const wordEnd = word.index + word[0].length;
+        if (
+          word.index === firstArgumentWord?.start ||
+          word.index > range.start && source[word.index - 1] === '-' ||
+          source[wordEnd] === '-'
+        ) {
           continue;
         }
         if (

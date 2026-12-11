@@ -4676,6 +4676,44 @@ test('uses the routine parameter type to choose a full abbreviated field', () =>
   ));
 });
 
+test('does not split routine arguments on a word inside a hyphenated type name', () => {
+  const parsed = parseTypeDeclarations([
+    'A string is a record.',
+    'A name is a string.',
+    'A plural name is a name.',
+    'A number is a record.',
+    'A type is a record.',
+    'The types are some types.',
+    'A built-in type is a type.',
+    'A length is a number.',
+    'To add a type to some types given a name and a name called plural name and a name called base name:',
+    '  Exit.',
+    'To add a built-in type given a name and a plural name and a length:',
+    '  Add the built-in type to the types given the name and the plural name and the name.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.parameters[0]?.type.normalizedName === 'built-in type'
+  );
+  const call = caller?.calls[0];
+
+  assert.equal(call?.target?.name.normalizedName, 'add');
+  assert.ok(!parsed.diagnostics.some(diagnostic =>
+    diagnostic.message.includes(
+      'No compatible routine found for "Add the built-in type to the types given'
+    )
+  ));
+  assert.deepEqual(
+    call?.arguments.map(argument => argument.name),
+    [
+      'the built-in type',
+      'the types',
+      'the name',
+      'the plural name',
+      'the name'
+    ]
+  );
+});
+
 test('resolves a list last selector before nested abbreviated fields', () => {
   const parsed = parseTypeDeclarations([
     'A byte is a record.',
