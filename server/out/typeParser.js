@@ -3083,34 +3083,63 @@ function maskBooleanConditionNegation(source, range, routines) {
     const words = /\p{L}+/gu;
     let previousWord;
     let previousWordEnd = 0;
+    const negationRanges = [];
+    const quotedRanges = findQuotedRanges(source, range);
+    let quotedRangeIndex = 0;
     let wordMatch;
     while ((wordMatch = words.exec(rangeText))) {
+        const wordEnd = words.lastIndex;
+        const wordStartInSource = range.start + wordMatch.index;
+        const wordEndInSource = range.start + wordEnd;
+        while (quotedRangeIndex < quotedRanges.length &&
+            quotedRanges[quotedRangeIndex].end <= wordStartInSource) {
+            quotedRangeIndex++;
+        }
+        const isQuoted = quotedRanges[quotedRangeIndex] &&
+            quotedRanges[quotedRangeIndex].start <= wordStartInSource &&
+            quotedRanges[quotedRangeIndex].end > wordStartInSource;
+        const previousCharacter = rangeText[wordMatch.index - 1] ?? '';
+        const nextCharacter = rangeText[wordEnd] ?? '';
         if (wordMatch[0].toLowerCase() === 'not' &&
             previousWord &&
             !articles.has(previousWord) &&
+            !isQuoted &&
+            !isWordCharacter(previousCharacter) &&
+            !isIdentifierJoiner(previousCharacter) &&
+            !isWordCharacter(nextCharacter) &&
+            !isIdentifierJoiner(nextCharacter) &&
             rangeText.slice(previousWordEnd, wordMatch.index).trim() === '') {
-            const candidateCharacters = [...characters];
-            for (let index = wordMatch.index; index < words.lastIndex; index++) {
+            negationRanges.push({
+                start: wordStartInSource,
+                end: wordEndInSource
+            });
+        }
+        previousWord = wordMatch[0].toLowerCase();
+        previousWordEnd = wordEnd;
+    }
+    if (negationRanges.length > 0) {
+        const candidateCharacters = [...characters];
+        for (const negationRange of negationRanges) {
+            for (let index = negationRange.start - range.start; index < negationRange.end - range.start; index++) {
                 candidateCharacters[index] = ' ';
             }
-            const candidateSource = source.slice(0, range.start) +
-                candidateCharacters.join('') +
-                source.slice(range.end);
-            const wordRange = {
-                start: range.start + wordMatch.index,
-                end: range.start + words.lastIndex
-            };
-            const belongsToBooleanPredicate = findRoutineNameMatches(candidateSource, range, routines, true).some(match => match.routine.isBooleanFunction &&
-                match.nameStart < wordRange.start &&
-                match.nameEnd > wordRange.end);
+        }
+        const candidateSource = source.slice(0, range.start) +
+            candidateCharacters.join('') +
+            source.slice(range.end);
+        const booleanPredicateMatches = findRoutineNameMatches(candidateSource, range, routines, true).filter(match => match.routine.isBooleanFunction);
+        for (const negationRange of negationRanges) {
+            const belongsToBooleanPredicate = booleanPredicateMatches.some(match => match.nameStart < negationRange.start &&
+                (match.nameEnd > negationRange.end ||
+                    (match.parameters.length > 1 &&
+                        match.nameEnd <= negationRange.start &&
+                        candidateSource.slice(match.nameEnd, negationRange.start).trim() === '')));
             if (belongsToBooleanPredicate) {
-                for (let index = wordMatch.index; index < words.lastIndex; index++) {
+                for (let index = negationRange.start - range.start; index < negationRange.end - range.start; index++) {
                     characters[index] = ' ';
                 }
             }
         }
-        previousWord = wordMatch[0].toLowerCase();
-        previousWordEnd = wordMatch.index + wordMatch[0].length;
     }
     const maskedRangeText = characters.join('');
     const maskedCharacters = maskedRangeText.split('');

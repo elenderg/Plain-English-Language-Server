@@ -2589,18 +2589,28 @@ test('preserves not in definite-article variable names while masking predicate n
     '  Say yes.',
     'To test a fragment and a tag:',
     "  If the fragment's tag is the not tag, exit.",
+    '  If the tag is not 0, exit.',
     '  If the tag is not defenestrated, exit.'
   ].join('\n'));
   const caller = parsed.routines.find(routine =>
     routine.name.normalizedName === 'test'
   );
-  const [comparison, negatedPredicate] = caller?.conditionals ?? [];
+  const [
+    comparison,
+    negatedComparison,
+    negatedPredicate
+  ] = caller?.conditionals ?? [];
 
   assert.deepEqual(parsed.diagnostics, []);
   assert.equal(comparison?.target?.name.normalizedName, 'is');
   assert.deepEqual(
     comparison?.conditionArguments.map(argument => argument.name),
     ["the fragment's tag", 'the not tag']
+  );
+  assert.equal(negatedComparison?.target?.name.normalizedName, 'is');
+  assert.deepEqual(
+    negatedComparison?.conditionArguments.map(argument => argument.name),
+    ['the tag', '0']
   );
   assert.equal(
     negatedPredicate?.target?.name.normalizedName,
