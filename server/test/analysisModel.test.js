@@ -5562,6 +5562,45 @@ test('resolves the computed field whose owner is named by its type', () => {
   ));
 });
 
+test('prefers a computed field owner over an abbreviated result parameter', () => {
+  const parsed = parseTypeDeclarations([
+    'A number is a record.',
+    'A width is a number.',
+    'A string is a record.',
+    'A canvas is a record.',
+    'A font is a record.',
+    'The memory canvas is a canvas.',
+    'The default font is a font.',
+    'To get a width given a string and a canvas and a font:',
+    '  Exit.',
+    'To put a string\'s width into a number called string width:',
+    '  Get the string width as a width given the string and the memory canvas and the default font.'
+  ].join('\n'));
+  const routine = parsed.routines.find(candidate =>
+    candidate.name.normalizedName === "put a string's width"
+  );
+  const call = routine?.calls[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(call?.target?.name.normalizedName, 'get');
+  assert.deepEqual(
+    call?.arguments.map(argument => argument.name),
+    [
+      'the string width as a width',
+      'the string',
+      'the memory canvas',
+      'the default font'
+    ]
+  );
+  assert.ok(call?.variableAccesses?.some(access =>
+    access.reference.name === 'string width' &&
+    access.type.normalizedName === 'number'
+  ));
+  assert.ok(!call?.variableAccesses?.some(access =>
+    access.reference.name === 'string'
+  ));
+});
+
 test('resolves the computed field through the compatible nested field type', () => {
   const { documents } = createWorkspace([
     {

@@ -6415,8 +6415,9 @@ function resolveRoutineArgumentTypeCore(source, argument, caller, globalVariable
             definiteArticles.has(firstWord.value.toLowerCase());
         const variableRange = trimRange(source, hasDefiniteArticle ? firstWord.end : argument.start, argument.end);
         const variableName = normalizeTypeName(source.slice(variableRange.start, variableRange.end));
-        const localVariable = findRoutineVariable(caller, variableName);
-        const globalVariable = findGlobalVariable(globalVariables, variableName);
+        const computedFieldOwner = findComputedFieldOwner(caller, variableName);
+        const localVariable = findRoutineVariableWithComputedFieldPriority(caller, variableName);
+        const globalVariable = findGlobalVariableWithComputedFieldPriority(caller, globalVariables, variableName);
         if (localVariable) {
             variableAccesses.push({
                 reference: createTypeReference(source, variableRange),
@@ -6430,16 +6431,11 @@ function resolveRoutineArgumentTypeCore(source, argument, caller, globalVariable
                 type: createSyntheticTypeReference(globalVariable.typeName, argument)
             });
         }
-        const variableType = resolveVariableType(caller, globalVariables, variableName);
-        if (variableType) {
-            return variableType;
-        }
-        if (caller.computedField &&
-            normalizeTypeName(caller.computedField.structureType.name) ===
-                variableName) {
-            return caller.computedField.structureType;
-        }
-        return undefined;
+        return localVariable?.type ??
+            (globalVariable?.typeName
+                ? createSyntheticTypeReference(globalVariable.typeName, globalVariable.type?.range ?? globalVariable.declaration.name.range)
+                : undefined) ??
+            computedFieldOwner;
     }
     return resolveIndefiniteTypeArgument(source, argument, symbols);
 }
@@ -6671,10 +6667,9 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
         : rootRange;
     const rootName = normalizeTypeName(source.slice(rootNameRange.start, rootNameRange.end));
     const rootLiteral = parseGlobalVariableLiteral(source, rootNameRange);
-    const rootLocalVariable = findRoutineVariable(caller, rootName);
-    const globalVariable = rootLocalVariable
-        ? undefined
-        : findGlobalVariable(globalVariables, rootName);
+    const computedFieldOwner = findComputedFieldOwner(caller, rootName);
+    const rootLocalVariable = findRoutineVariableWithComputedFieldPriority(caller, rootName);
+    const globalVariable = findGlobalVariableWithComputedFieldPriority(caller, globalVariables, rootName);
     if (rootLocalVariable) {
         variableAccesses.push({
             reference: createTypeReference(source, rootNameRange),
@@ -6688,10 +6683,11 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
             type: createSyntheticTypeReference(globalVariable.typeName, rootNameRange)
         });
     }
-    let rootType = resolveVariableType(caller, globalVariables, rootName) ?? (caller.computedField &&
-        normalizeTypeName(caller.computedField.structureType.name) === rootName
-        ? caller.computedField.structureType
-        : undefined);
+    let rootType = rootLocalVariable?.type ??
+        (globalVariable?.typeName
+            ? createSyntheticTypeReference(globalVariable.typeName, globalVariable.type?.range ?? globalVariable.declaration.name.range)
+            : undefined) ??
+        computedFieldOwner;
     const rootLiteralTypeName = rootLiteral && rootLiteral.kind !== 'null'
         ? inferGlobalVariableTypeName(rootLiteral)
         : undefined;
@@ -7315,6 +7311,26 @@ function resolveVariableType(routine, globalVariables, name) {
             range: globalVariable.type?.range ?? globalVariable.declaration.name.range
         }
         : undefined;
+}
+function findComputedFieldOwner(routine, name) {
+    const owner = routine.computedField?.structureType;
+    return owner?.normalizedName === normalizeTypeName(name)
+        ? owner
+        : undefined;
+}
+function findRoutineVariableWithComputedFieldPriority(routine, name) {
+    const exactVariable = findRoutineVariableExact(routine, name);
+    if (exactVariable || findComputedFieldOwner(routine, name)) {
+        return exactVariable;
+    }
+    return findRoutineVariable(routine, name);
+}
+function findGlobalVariableWithComputedFieldPriority(routine, globalVariables, name) {
+    const exactVariable = globalVariables.lookup(name);
+    if (exactVariable || findComputedFieldOwner(routine, name)) {
+        return exactVariable;
+    }
+    return findGlobalVariable(globalVariables, name);
 }
 function findRoutineVariable(routine, name) {
     const exactVariable = findRoutineVariableExact(routine, name);
