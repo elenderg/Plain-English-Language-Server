@@ -1774,6 +1774,10 @@ const languageKeywordHovers = new Map<string, string>([
     'In a record declaration, *has* is shorthand for *is a record with*. List the record fields after *has*.\n\n**Example**\n\n```plain\nA person has\n  A byte called age and\n  A string called name.\n```'
   ] as const,
   [
+    'employ',
+    'The *employ* instruction is fully functional, but it may be deprecated in a future language version. Prefer alternative routine headers whenever they are suitable.'
+  ],
+  [
     'original',
     'The *original* keyword accesses the copy of a variable or parameter that was previously protected by the *privatize* instruction. After privatizing a variable, references to its original name can be modified without altering the copy accessed by *original*.\n\n**Example**\n\n```plain\nPrivatize the variable.\nModify the original variable.\n```'
   ],

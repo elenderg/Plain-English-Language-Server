@@ -1557,6 +1557,7 @@ test('excludes the current document base routines from contextual candidates', a
         ),
         '  Write a byte\'s whereabouts to StdOut.',
         '  Write a byte\'s magnitude to StdOut.',
+        '  Employ make something.',
         '  Write "\'s" to StdOut.',
         '  \\ magnitude',
         '  Exit.'
@@ -1797,7 +1798,8 @@ test('excludes the current document base routines from contextual candidates', a
           ['Put the people\'s first person\'s name', 'first', 'select an item'],
           ['Put the people\'s last person\'s name', 'last', 'select an item'],
           ['Put the people\'s next person\'s name', 'next', 'select an item'],
-          ['Put the people\'s previous person\'s name', 'previous', 'select an item']
+          ['Put the people\'s previous person\'s name', 'previous', 'select an item'],
+          ['Employ make something', 'Employ', 'fully functional']
         ];
         for (const [needle, word, expected] of keywordHoverChecks) {
           const phraseOffset = source.indexOf(needle, routineStart);

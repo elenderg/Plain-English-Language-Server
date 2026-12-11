@@ -526,6 +526,44 @@ test('does not split conditional statements at semicolons inside strings', () =>
   );
 });
 
+test('employs a matching routine and diagnoses a missing employed routine', () => {
+  const parsed = parseTypeDeclarations([
+    'A string is a record.',
+    'A hex string is a string.',
+    'To attach a hex string to another hex string:',
+    '  Employ append a string to another string.',
+    'To append a string to another string:',
+    '  Exit.',
+    'To test:',
+    '  Employ missing routine.'
+  ].join('\n'));
+  const attach = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'attach'
+  );
+  const testRoutine = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test'
+  );
+  const unresolvedDiagnostic = parsed.diagnostics.find(diagnostic =>
+    diagnostic.message.includes('missing routine')
+  );
+
+  assert.equal(attach?.calls[0]?.target?.name.normalizedName, 'append');
+  assert.ok(unresolvedDiagnostic);
+  assert.equal(
+    parsed.diagnostics.some(diagnostic =>
+      diagnostic.message.includes('employ append a string')
+    ),
+    false
+  );
+  assert.equal(
+    parsed.diagnostics.some(diagnostic =>
+      diagnostic.message.includes('Employ missing routine')
+    ),
+    false
+  );
+  assert.equal(testRoutine?.calls.length, 0);
+});
+
 test('resolves a negative contracted condition against its positive boolean function', () => {
   const parsed = parseTypeDeclarations([
     'A string is a record.',
