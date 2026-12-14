@@ -8361,10 +8361,11 @@ function hasArticleBeforeScalarLiteralCore(
   const quotedRanges = findQuotedRanges(source, range);
   let quotedRangeIndex = 0;
   const words: string[] = [];
-  for (const word of source.slice(range.start, range.end).matchAll(
-    /[\p{L}]+|[+-]?\d+/gu
-  )) {
-    const wordStart = range.start + (word.index ?? 0);
+  const wordPattern = /[\p{L}]+|[+-]?\d+/gu;
+  const rangeText = source.slice(range.start, range.end);
+  let word: RegExpExecArray | null;
+  while ((word = wordPattern.exec(rangeText))) {
+    const wordStart = range.start + word.index;
     while (
       quotedRangeIndex < quotedRanges.length &&
       quotedRanges[quotedRangeIndex].end <= wordStart
@@ -8377,6 +8378,22 @@ function hasArticleBeforeScalarLiteralCore(
       wordStart >= quotedRange.start &&
       wordStart < quotedRange.end
     ) {
+      wordPattern.lastIndex = quotedRange.end - range.start;
+      continue;
+    }
+    const hexadecimalStart = wordStart > range.start &&
+      source[wordStart - 1] === '$'
+      ? wordStart - 1
+      : -1;
+    const hexadecimalEnd = hexadecimalStart === -1
+      ? undefined
+      : getHexadecimalRoutineArgumentLiteralEnd(
+        source,
+        hexadecimalStart,
+        range.end
+      );
+    if (hexadecimalEnd !== undefined) {
+      wordPattern.lastIndex = hexadecimalEnd - range.start;
       continue;
     }
     words.push(word[0]);

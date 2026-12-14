@@ -3881,6 +3881,29 @@ test('does not treat hexadecimal digits as routine argument separators', () => {
   );
 });
 
+test('does not treat hexadecimal digits as articles before scalar literals', () => {
+  const parsed = parseTypeDeclarations([
+    'An number is an record.',
+    'An hex string is an record.',
+    'To attach an hex string and an number and another hex string to a third hex string:',
+    '  Exit.',
+    'To test with an number and an hex string:',
+    '  Attach $B9 and the number and $6A004975FB to the hex string.',
+    '  Exit.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test with'
+  );
+  const call = caller?.calls[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(call?.target?.name.normalizedName, 'attach');
+  assert.deepEqual(
+    call?.arguments.map(argument => argument.name),
+    ['$B9', 'the number', '$6A004975FB', 'the hex string']
+  );
+});
+
 test('tries the derived-type overload first and stops after an exact match', () => {
   const source = [
     'An character is an byte.',
