@@ -4849,8 +4849,61 @@ function findBooleanConditionArgumentStart(
   routines: RoutineDeclaration[]
 ): SourceRange | undefined {
   const firstWord = readWord(source, argument.start, argument.end);
+  const argumentText = source.slice(argument.start, argument.end);
+  const quotedRanges = findQuotedRanges(source, argument);
+  let quotedRangeIndex = 0;
+  const candidateWords = /\p{L}+/gu;
+  candidateWords.lastIndex = argument.start;
+  let candidateMatch: RegExpExecArray | null;
+  while (
+    (candidateMatch = candidateWords.exec(source)) &&
+    candidateMatch.index < argument.end
+  ) {
+    while (
+      quotedRangeIndex < quotedRanges.length &&
+      quotedRanges[quotedRangeIndex].end <= candidateMatch.index
+    ) {
+      quotedRangeIndex++;
+    }
+    const quotedRange = quotedRanges[quotedRangeIndex];
+    if (
+      quotedRange &&
+      candidateMatch.index >= quotedRange.start &&
+      candidateMatch.index < quotedRange.end
+    ) {
+      continue;
+    }
+    const candidateRange = trimRange(
+      source,
+      candidateMatch.index,
+      argument.end
+    );
+    const actualType = resolveRoutineArgumentType(
+      source,
+      candidateRange,
+      caller,
+      globalVariables,
+      symbols,
+      [],
+      routines,
+      [],
+      [],
+      false
+    );
+    if (
+      actualType &&
+      getRoutineArgumentTypeDistance(
+        actualType,
+        parameter.type.name,
+        symbols
+      ) !== undefined
+    ) {
+      return candidateRange;
+    }
+  }
+
   const hasCaretOfPrefix = /^the\s+(?:\p{L}+\s+)*caret\s+of\b/iu.test(
-    source.slice(argument.start, argument.end)
+    argumentText
   );
   if (
     firstWord &&
@@ -4860,8 +4913,7 @@ function findBooleanConditionArgumentStart(
     return undefined;
   }
 
-  const quotedRanges = findQuotedRanges(source, argument);
-  let quotedRangeIndex = 0;
+  quotedRangeIndex = 0;
   const wordPattern = /\p{L}+/gu;
   wordPattern.lastIndex = argument.start;
   const words: RegExpExecArray[] = [];

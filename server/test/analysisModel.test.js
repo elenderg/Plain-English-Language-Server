@@ -2541,6 +2541,7 @@ test('resolves boolean conditions with the trailing routine-name suffix', () => 
 test('resolves boolean conditions with plural partitive arguments', () => {
   const parsed = parseTypeDeclarations([
     'An elemento is an record.',
+    'An elements is an record with some elemento.',
     'To decide if any of some elements are valid:',
     '  Say yes.',
     'To test some elements:',
@@ -2561,6 +2562,38 @@ test('resolves boolean conditions with plural partitive arguments', () => {
     conditional?.conditionArguments.map(argument => argument.name),
     ['the elements']
   );
+});
+
+test('resolves generalized quantifier conditions using a possessive list argument', () => {
+  const parsed = parseTypeDeclarations([
+    'A string is a record.',
+    'A type is a record.',
+    'A variable is a record.',
+    'A monikette is a record with a string and a type and a variable.',
+    'A routine is a record with some monikettes.',
+    'To decide if any of some monikettes are negative words:',
+    '  Say yes.',
+    'To test a routine:',
+    "  If any of the routine's monikettes are negative words, exit.",
+    "  If all of the routine's monikettes are negative words, exit.",
+    "  If none of the routine's monikettes are negative words, exit."
+  ].join('\n'));
+  const predicate = parsed.routines.find(routine =>
+    routine.isBooleanFunction
+  );
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'test'
+  );
+  const conditions = caller?.conditionals ?? [];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  for (const condition of conditions) {
+    assert.equal(condition.target, predicate);
+    assert.deepEqual(
+      condition.conditionArguments.map(argument => argument.name),
+      ["the routine's monikettes"]
+    );
+  }
 });
 
 test('does not split conditional conditions at commas inside string literals', () => {

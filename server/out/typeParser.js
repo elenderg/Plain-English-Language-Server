@@ -2820,14 +2820,38 @@ function findNilComparison(source, condition) {
 }
 function findBooleanConditionArgumentStart(source, argument, parameter, caller, globalVariables, symbols, routines) {
     const firstWord = readWord(source, argument.start, argument.end);
-    const hasCaretOfPrefix = /^the\s+(?:\p{L}+\s+)*caret\s+of\b/iu.test(source.slice(argument.start, argument.end));
+    const argumentText = source.slice(argument.start, argument.end);
+    const quotedRanges = findQuotedRanges(source, argument);
+    let quotedRangeIndex = 0;
+    const candidateWords = /\p{L}+/gu;
+    candidateWords.lastIndex = argument.start;
+    let candidateMatch;
+    while ((candidateMatch = candidateWords.exec(source)) &&
+        candidateMatch.index < argument.end) {
+        while (quotedRangeIndex < quotedRanges.length &&
+            quotedRanges[quotedRangeIndex].end <= candidateMatch.index) {
+            quotedRangeIndex++;
+        }
+        const quotedRange = quotedRanges[quotedRangeIndex];
+        if (quotedRange &&
+            candidateMatch.index >= quotedRange.start &&
+            candidateMatch.index < quotedRange.end) {
+            continue;
+        }
+        const candidateRange = trimRange(source, candidateMatch.index, argument.end);
+        const actualType = resolveRoutineArgumentType(source, candidateRange, caller, globalVariables, symbols, [], routines, [], [], false);
+        if (actualType &&
+            getRoutineArgumentTypeDistance(actualType, parameter.type.name, symbols) !== undefined) {
+            return candidateRange;
+        }
+    }
+    const hasCaretOfPrefix = /^the\s+(?:\p{L}+\s+)*caret\s+of\b/iu.test(argumentText);
     if (firstWord &&
         getRoutineArgumentArticle(firstWord.value) &&
         !hasCaretOfPrefix) {
         return undefined;
     }
-    const quotedRanges = findQuotedRanges(source, argument);
-    let quotedRangeIndex = 0;
+    quotedRangeIndex = 0;
     const wordPattern = /\p{L}+/gu;
     wordPattern.lastIndex = argument.start;
     const words = [];
