@@ -164,7 +164,7 @@ After installation, open any `.plain` file to activate the language server.
 
 ## Related Projects
 
-- [Plain English](https://github.com/ElenderG/plain-english) — The programming language, compiler, and documentation.
+- [Plain English](https://github.com/elenderg/Plain-English-Compiler — The programming language, compiler, and documentation.
 
 ## Development
 
@@ -189,7 +189,9 @@ npm test
 
 ## Related Projects
 
-- [Plain English](https://github.com/elenderg/plain-english) — The programming language, compiler, and documentation.
+- [Plain English](https://github.com/elenderg/Plain-English-Compiler) — The programming language, compiler, and documentation.
+
+- [osmosian](https://github.com/Folds/osmosian) — the CAL IDE includin a compiler, editor, writer, and desktop.
 
 ## Support and Feedback
 
