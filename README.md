@@ -65,12 +65,15 @@ For more information about the language, visit the [official documentation](http
 Example:
 
 ```plain
-Um caractere é um byte.
-Uma quantidade é um número.
+A name is a string.
+An age is a number.
 
-Uma pessoa é uma estrutura com
-    Uma string denominada nome,
-    Um número denominado idade.
+A person has
+  A name,
+  A string called last name and
+  An age.
+
+The customer is a person.
 ```
 
 ### Routines and Functions
@@ -86,33 +89,41 @@ Uma pessoa é uma estrutura com
 Example:
 
 ```plain
-Rotina para que se apresente uma pessoa:
-    Escreva o nome da pessoa para StdOut.
+To run:
+  Put "John" in the customer's name.
+  Put "Doe" in the customer's last name.
+  Put 18 in the customer's age.
+  If the customer is a minor,
+    Write "The customer is a minor.".
+
+To decide if a person is a minor:
+  If the person's age is less than 18, say yes.
+  Say no.
 ```
 
 ### Statements and Expressions
 
 - Conditional statements.
-- Loop control with `Itere`, `Pare`, and `Reitere`.
+- Loop control with `Loop`, `break`, and `repeat`.
 - Early returns.
 - Arithmetic and string expressions.
 - Null values and pointer operations.
 - Structure field access, including chained access.
 - Computed structure fields.
-- Type operators such as `endereçamento`, `magnitude`, and `conteúdo`.
+- Type operators such as `whereabouts`, `magnitude`, and `target`.
 
 ### Built-in Instructions
 
 The language server recognizes and validates special instructions, including:
 
-- `Decodifique`
-- `Empilhe`
-- `Aloque memória para`
-- `Direcione`, `Aponte`, and `Redirecione`
-- `Processe`
-- `Retorne`
-- `Preserve`
-- `Diga`
+- `Intel`
+- `Push`
+- `Allocate memory for`
+- `Point`
+- `Call`
+- `Exit`
+- `Privatize`
+- `Say`
 
 ### Comments and Literals
 
