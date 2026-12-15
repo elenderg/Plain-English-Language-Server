@@ -14,9 +14,9 @@
   "version": "1.1.1",
   "repository": {
     "type": "git",
-    "url": "https://github.com/elenderg/plain-LSP"
+    "url": "https://github.com/elenderg/Plain-English-Language-Server"
   },
-  "homepage": "https://github.com/elenderg/plain-LSP/blob/main/README.md",
+  "homepage": "https://github.com/elenderg/Plain-English-Language-Server/blob/main/README.md",
   "publisher": "ElenderGoisGallas",
   "categories": [
     "Education",
@@ -68,7 +68,7 @@
     "theme": "dark"
   },
   "bugs": {
-    "url": "https://github.com/elenderg/plain-LSP/issues",
+    "url": "https://github.com/elenderg/Plain-English-Language-Server/issues",
     "email": "help@osmosian.com"
   },
   "engines": {

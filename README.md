@@ -100,7 +100,7 @@ To decide if a person is a minor:
   If the person's age is less than 18, say yes.
   Say no.
 ```
-
+<div class="border rounded-2 repository-og-image js-repository-image-container" style="background-image: url('https://repository-images.githubusercontent.com/708089439/a8197328-7d2b-4c04-82a0-ad01f62d9fdb')"></div>
 ### Statements and Expressions
 
 - Conditional statements.

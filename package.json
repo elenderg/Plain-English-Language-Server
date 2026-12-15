@@ -14,10 +14,10 @@
   "version": "0.0.1",
   "repository": {
     "type": "git",
-    "url": "https://github.com/elenderg/plain-LSP"
+    "url": "https://github.com/elenderg/Plain-English-Language-Server"
   },
-  "homepage": "https://github.com/elenderg/plain-LSP/blob/main/README.md",
-  "publisher": "ElenderGoisGallas",
+  "homepage": "https://github.com/elenderg/Plain-English-Language-Server/blob/main/README.md",
+  "publisher": "PlainEnglish",
   "categories": [
     "Education",
     "Formatters",
@@ -63,7 +63,7 @@
     "theme": "dark"
   },
   "bugs": {
-    "url": "https://github.com/elenderg/plain-LSP/issues",
+    "url": "https://github.com/elenderg/Plain-English-Language-Server/issues",
     "email": "help@osmosian.com"
   },
   "engines": {
